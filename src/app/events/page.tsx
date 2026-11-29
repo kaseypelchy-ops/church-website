@@ -1,13 +1,13 @@
 import Image from "next/image";
 import { Suspense } from "react";
 import Link from "next/link";
-import { EventList } from "@/components/events/event-list";
+import { EventExplorer } from "@/components/events/event-explorer";
 import { listPublicEvents } from "@/lib/church-events";
 
 
 async function PublicEvents() {
-  const events = await listPublicEvents();
-  return <EventList events={events} />;
+  const events = await listPublicEvents(500);
+  return <EventExplorer events={events} initialDate={new Date().toISOString()} />;
 }
 
 export default function EventsPage() {
