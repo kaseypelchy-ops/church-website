@@ -4317,3 +4317,7 @@ footer {
  .church-month-controls h3 { min-width: 0; font-size: 1.5rem; }
  .church-calendar-cell { min-height: 100px; padding: 7px; }
 }
+
+/* Recurring event scheduling controls */
+.church-recurrence-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; padding: 18px; border: 1px solid #d2d5cd; border-radius: 4px; background: #f7f5ef; }
+.church-recurrence-options .church-form-hint { grid-column: 1 / -1; line-height: 1.6; }

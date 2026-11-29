@@ -38,6 +38,8 @@ export default function EventManager() {
   const [events, setEvents] = useState<ChurchEvent[]>([]);
   const [form, setForm] = useState<Editable>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [frequency, setFrequency] = useState<"none" | "weekly" | "monthly">("none");
+  const [repeatCount, setRepeatCount] = useState(8);
   const [login, setLogin] = useState({ email: "", password: "" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -73,6 +75,7 @@ export default function EventManager() {
 
   function edit(event: ChurchEvent) {
     setEditingId(event.id);
+    setFrequency("none");
     setForm({ title: event.title, description: event.description, category: event.category, location: event.location,
       starts_at: toDatetimeLocal(event.starts_at), ends_at: toDatetimeLocal(event.ends_at),
       registration_url: event.registration_url ?? "", status: event.status });
@@ -90,12 +93,14 @@ export default function EventManager() {
         ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
         registration_url: form.registration_url.trim() || null,
       };
-      await requestJson(editingId ? `/api/admin/events/${editingId}` : "/api/admin/events", {
+      const recurring = !editingId && frequency !== "none";
+      await requestJson(recurring ? "/api/admin/events/series" : editingId ? `/api/admin/events/${editingId}` : "/api/admin/events", {
         method: editingId ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(recurring ? { event: body, frequency, count: repeatCount } : body),
       });
-      await refresh(); setForm(emptyForm); setEditingId(null);
-      setNotice("Event saved successfully.");
+      await refresh(); setForm(emptyForm); setEditingId(null); setFrequency("none");
+      setNotice(recurring ? `${repeatCount} occurrences created successfully.` : "Event saved successfully.");
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not save event."); }
     finally { setBusy(false); }
   }
@@ -146,6 +151,21 @@ export default function EventManager() {
               <label>Ends (optional)<input type="datetime-local" value={form.ends_at} onChange={(e) => setForm({ ...form, ends_at: e.target.value })}/></label>
             </div>
             <p className="church-form-hint">Enter times in your device’s time zone. Public event times are displayed in Eastern Time.</p>
+            {!editingId && <div className="church-recurrence-options">
+              <label>Repeat event
+                <select value={frequency} onChange={(e) => setFrequency(e.target.value as "none" | "weekly" | "monthly")}>
+                  <option value="none">Does not repeat</option>
+                  <option value="weekly">Every week</option>
+                  <option value="monthly">Every month</option>
+                </select>
+              </label>
+              {frequency !== "none" && <>
+                <label>Number of occurrences (including first)
+                  <input type="number" min={2} max={52} step={1} required value={repeatCount} onChange={(e) => setRepeatCount(Number(e.target.value))}/>
+                </label>
+                <p className="church-form-hint">This will create {repeatCount || 0} separate {frequency} events at the same Eastern Time. Each can be edited or deleted individually afterward. Monthly dates on the 29th–31st use the last day of shorter months.</p>
+              </>}
+            </div>}
             <label>Registration link (optional, HTTPS)<input type="url" placeholder="https://…" value={form.registration_url} onChange={(e) => setForm({ ...form, registration_url: e.target.value })}/></label>
             <label>Publication status<select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Editable["status"] })}><option value="draft">Draft — staff only</option><option value="published">Published — visible on website</option></select></label>
             <div className="church-admin-toolbar"><button type="submit" disabled={busy} className="salt-button salt-button--dark">{busy ? "Saving…" : editingId ? "Save changes" : "Create event"}</button>{editingId && <button type="button" onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancel editing</button>}</div>
