@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { SiteButtonLink } from "@/components/ui/site-button";
 import { EventList } from "@/components/events/event-list";
 import { listPublicEvents } from "@/lib/church-events";
@@ -84,7 +85,7 @@ export default async function Home() {
           <strong>Port Allegany, Pennsylvania</strong>
         </div>
 
-        <a href="/visit">Plan Your Visit →</a>
+        <Link href="/visit">Plan Your Visit →</Link>
       </section>
 
       <section className="intro-section" id="about">
@@ -109,7 +110,7 @@ export default async function Home() {
             simply looking for a place to begin, there is a place for you here.
           </p>
 
-          <a href="/about">Learn About Our Church →</a>
+          <Link href="/about">Learn About Our Church →</Link>
         </div>
       </section>
 
@@ -134,7 +135,7 @@ export default async function Home() {
                 <p>{ministry.description}</p>
               </div>
 
-              <a href="/ministries">Explore →</a>
+              <Link href="/ministries">Explore →</Link>
             </article>
           ))}
         </div>
@@ -164,7 +165,7 @@ export default async function Home() {
             difference outside the walls of the church.
           </p>
 
-          <div className="mission-links"><a href="/missions">Explore Community Outreach →</a></div>
+          <div className="mission-links"><Link href="/missions">Explore Community Outreach →</Link></div>
 
           <SiteButtonLink href="/missions" variant="light">Explore Our Missions</SiteButtonLink>
         </div>
@@ -177,7 +178,7 @@ export default async function Home() {
             <h2>Upcoming events.</h2>
           </div>
 
-          <a href="/events">View All Events →</a>
+          <Link href="/events">View All Events →</Link>
         </div>
 
         <EventList events={events} compact />
@@ -209,7 +210,7 @@ export default async function Home() {
             shape our worship experience.
           </p>
 
-          <a href="/worship">Meet the Worship Team →</a>
+          <Link href="/worship">Meet the Worship Team →</Link>
         </div>
       </section>
 
@@ -241,7 +242,7 @@ export default async function Home() {
           <span>for you here.</span>
         </h2>
 
-        <a className="button dark-button" href="/visit">
+        <Link className="button dark-button" href="/visit">
           Plan Your First Visit
         </a>
       </section>
