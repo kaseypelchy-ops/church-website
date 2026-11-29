@@ -3,7 +3,6 @@ import Link from "next/link";
 import { EventList } from "@/components/events/event-list";
 import { listPublicEvents } from "@/lib/church-events";
 
-export const dynamic = "force-dynamic";
 
 export default async function EventsPage() {
   const events = await listPublicEvents();

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authFailure, authorizedToken, forwardEventRequest, sameOrigin, validateEvent } from "@/lib/event-admin";
-export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const token = await authorizedToken(request);

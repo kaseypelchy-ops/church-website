@@ -4,7 +4,6 @@ import { SiteButtonLink } from "@/components/ui/site-button";
 import { EventList } from "@/components/events/event-list";
 import { listPublicEvents } from "@/lib/church-events";
 
-export const dynamic = "force-dynamic";
 const ministries = [
   {
     title: "Bible Studies",
