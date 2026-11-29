@@ -63,19 +63,17 @@ export default function GivePage() {
           <div>
             <p className="eyebrow">ONLINE GIVING</p>
 
-            <h2>Give securely through Tithe.ly.</h2>
+            <h2>Support the work of our church.</h2>
 
             <p>
-              Salt & Light Church uses Tithe.ly for online giving. Your
-              generosity helps support ministry, missions, outreach, and the
-              ongoing work of the church.
+              Online giving details will be added after the church confirms its official donation link. Gifts support ministry, missions, outreach, and the ongoing work of the church.
             </p>
           </div>
 
           <div className="giving-action">
-            <SiteButtonLink href="#" variant="light">Give Online</SiteButtonLink>
+            <SiteButtonLink href="/visit" variant="light">Ask About Giving</SiteButtonLink>
 
-            <small>Secure online giving powered by Tithe.ly</small>
+            <small>Online giving link pending confirmation from church leadership.</small>
           </div>
         </div>
       </section>

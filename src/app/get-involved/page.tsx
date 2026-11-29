@@ -135,49 +135,7 @@ export default function GetInvolvedPage() {
           </p>
         </div>
 
-        <form className="church-form involvement-form">
-          <div className="form-row">
-            <label>
-              First Name
-              <input type="text" name="firstName" />
-            </label>
-
-            <label>
-              Last Name
-              <input type="text" name="lastName" />
-            </label>
-          </div>
-
-          <label>
-            Email
-            <input type="email" name="email" />
-          </label>
-
-          <label>
-            I&apos;m interested in
-            <select name="interest" defaultValue="">
-              <option value="" disabled>
-                Choose an area
-              </option>
-              <option value="ministry">Serving in a Ministry</option>
-              <option value="missions">Missions & Outreach</option>
-              <option value="study">Bible Study</option>
-              <option value="worship">Worship Ministry</option>
-              <option value="children">Children&apos;s Ministry</option>
-              <option value="prayer">Prayer</option>
-              <option value="other">Something Else</option>
-            </select>
-          </label>
-
-          <label>
-            Anything you&apos;d like us to know?
-            <textarea name="message" rows={6} />
-          </label>
-
-          <SiteButton variant="dark">
-            Send Interest
-          </SiteButton>
-        </form>
+        <div className="church-form involvement-form"><p>Online volunteer interest submissions are coming soon. To learn about opportunities to serve, speak with church leadership during Sunday worship.</p><SiteButtonLink href="/visit" variant="dark">Plan Your Visit</SiteButtonLink></div>
       </section>
 
       <section className="prayer-section">

@@ -1,11 +1,5 @@
 import Image from "next/image";
 
-const team = [
-  { name: "Team Member", role: "Vocals" },
-  { name: "Team Member", role: "Guitar" },
-  { name: "Team Member", role: "Keys" },
-  { name: "Team Member", role: "Drums" },
-];
 
 export default function WorshipPage() {
   return (
@@ -42,33 +36,12 @@ export default function WorshipPage() {
           </p>
 
           <p>
-            This page will eventually feature the musicians and vocalists who
-            serve in the worship ministry, along with their stories and roles.
+            We look forward to introducing the musicians and vocalists who help lead our services.
           </p>
         </div>
       </section>
 
-      <section className="people-grid-section">
-        <div className="people-grid">
-          {team.map((person, index) => (
-            <article className="person-card" key={index}>
-              <div className="person-photo landscape-person-photo">
-                <Image
-                  src="/images/placeholders/landscape/worship-band.jpg"
-                  alt={`${person.name} placeholder`}
-                  width={1000}
-                  height={1000}
-                />
-              </div>
-
-              <div className="person-info">
-                <h2>{person.name}</h2>
-                <p>{person.role}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <section className="people-grid-section"><div className="people-grid"><p>Meet-the-team profiles will be added once the church approves the names, roles, and photographs.</p></div></section>
     </main>
   );
 }
