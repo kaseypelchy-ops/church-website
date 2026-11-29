@@ -9,6 +9,7 @@ export type ChurchEvent = {
   starts_at: string;
   ends_at: string | null;
   registration_url: string | null;
+  registration_enabled: boolean;
   status: "draft" | "published";
   created_at?: string;
 };

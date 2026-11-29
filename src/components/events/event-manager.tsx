@@ -11,12 +11,13 @@ type Editable = {
   starts_at: string;
   ends_at: string;
   registration_url: string;
+  registration_enabled: boolean;
   status: "draft" | "published";
 };
 
 const emptyForm: Editable = {
   title: "", description: "", category: "", location: "", starts_at: "",
-  ends_at: "", registration_url: "", status: "draft",
+  ends_at: "", registration_url: "", registration_enabled: false, status: "draft",
 };
 
 function toDatetimeLocal(value: string | null) {
@@ -41,6 +42,9 @@ export default function EventManager() {
   const [frequency, setFrequency] = useState<"none" | "weekly" | "monthly">("none");
   const [repeatCount, setRepeatCount] = useState(8);
   const [login, setLogin] = useState({ email: "", password: "" });
+  const [attendeeEvent, setAttendeeEvent] = useState<ChurchEvent | null>(null);
+  const [registrations, setRegistrations] = useState<{id:string;attendee_name:string;attendee_email:string;checked_in_at:string|null;created_at:string}[]>([]);
+  const [registrationBusy, setRegistrationBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -78,7 +82,7 @@ export default function EventManager() {
     setFrequency("none");
     setForm({ title: event.title, description: event.description, category: event.category, location: event.location,
       starts_at: toDatetimeLocal(event.starts_at), ends_at: toDatetimeLocal(event.ends_at),
-      registration_url: event.registration_url ?? "", status: event.status });
+      registration_url: event.registration_url ?? "", registration_enabled: event.registration_enabled ?? false, status: event.status });
     setNotice(""); setError("");
     document.getElementById("event-editor")?.scrollIntoView({ behavior: "smooth" });
   }
@@ -105,6 +109,21 @@ export default function EventManager() {
     finally { setBusy(false); }
   }
 
+  async function loadRegistrations(event: ChurchEvent) {
+    setAttendeeEvent(event); setRegistrationBusy(true); setError("");
+    try { setRegistrations(await requestJson(`/api/admin/events/${event.id}/registrations`)); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to load registrations."); }
+    finally { setRegistrationBusy(false); }
+  }
+  async function checkIn(registrationId: string, attended: boolean) {
+    if (!attendeeEvent) return;
+    setRegistrationBusy(true); setError("");
+    try {
+      await requestJson(`/api/admin/events/${attendeeEvent.id}/registrations`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({registrationId,attended})});
+      setRegistrations(await requestJson(`/api/admin/events/${attendeeEvent.id}/registrations`));
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to update attendance."); }
+    finally { setRegistrationBusy(false); }
+  }
   async function remove(event: ChurchEvent) {
     if (!window.confirm(`Delete "${event.title}" permanently? This cannot be undone.`)) return;
     setBusy(true); setError(""); setNotice("");
@@ -166,7 +185,9 @@ export default function EventManager() {
                 <p className="church-form-hint">This will create {repeatCount || 0} separate {frequency} events at the same Eastern Time. Each can be edited or deleted individually afterward. Monthly dates on the 29th–31st use the last day of shorter months.</p>
               </>}
             </div>}
-            <label>Registration link (optional, HTTPS)<input type="url" placeholder="https://…" value={form.registration_url} onChange={(e) => setForm({ ...form, registration_url: e.target.value })}/></label>
+            <label className="church-admin-checkbox"><input type="checkbox" checked={form.registration_enabled} disabled={Boolean(form.registration_url)} onChange={(e) => setForm({ ...form, registration_enabled: e.target.checked })}/> Enable on-site event registration</label>
+            <p className="church-form-hint">Attendee names and emails will only be visible to approved church administrators.</p>
+            <label>External registration link (optional, HTTPS)<input type="url" placeholder="https://…" disabled={form.registration_enabled} value={form.registration_url} onChange={(e) => setForm({ ...form, registration_url: e.target.value })}/></label>
             <label>Publication status<select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Editable["status"] })}><option value="draft">Draft — staff only</option><option value="published">Published — visible on website</option></select></label>
             <div className="church-admin-toolbar"><button type="submit" disabled={busy} className="salt-button salt-button--dark">{busy ? "Saving…" : editingId ? "Save changes" : frequency !== "none" ? `Create ${repeatCount} events` : "Create event"}</button>{editingId && <button type="button" onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancel editing</button>}</div>
           </form>
@@ -176,10 +197,16 @@ export default function EventManager() {
           {events.length === 0 ? <p>No events have been created yet.</p> : <div className="church-admin-events">
             {events.map((event) => <article className="church-admin-event" key={event.id}>
               <div><strong>{event.title}</strong><p>{eventDate(event.starts_at)}</p><small>{event.status === "published" ? "Published" : "Draft"}</small></div>
-              <div className="church-admin-toolbar"><button type="button" disabled={busy} onClick={() => edit(event)}>Edit</button><button type="button" disabled={busy} onClick={() => remove(event)}>Delete</button></div>
+              <div className="church-admin-toolbar">{event.registration_enabled && <button type="button" disabled={busy} onClick={() => loadRegistrations(event)}>Registrations</button>}<button type="button" disabled={busy} onClick={() => edit(event)}>Edit</button><button type="button" disabled={busy} onClick={() => remove(event)}>Delete</button></div>
             </article>)}
           </div>}
         </section>
+        {attendeeEvent && <section className="church-admin-panel" aria-label="Event registrations">
+          <div className="church-admin-toolbar"><h2>Registrations — {attendeeEvent.title}</h2><button type="button" onClick={() => {setAttendeeEvent(null);setRegistrations([]);}}>Close</button></div>
+          <p>{registrations.length} registered · {registrations.filter(r => r.checked_in_at).length} attended</p>
+          {registrationBusy && <p>Updating…</p>}
+          {registrations.length === 0 ? <p>No registrations yet.</p> : <div className="church-admin-events">{registrations.map((r) => <article key={r.id} className="church-admin-event"><div><strong>{r.attendee_name}</strong><p>{r.attendee_email}</p><small>{r.checked_in_at ? "Attended" : "Not checked in"}</small></div><div className="church-admin-toolbar"><button type="button" disabled={registrationBusy} onClick={() => checkIn(r.id,!r.checked_in_at)}>{r.checked_in_at ? "Undo check-in" : "Mark attended"}</button></div></article>)}</div>}
+        </section>}
       </>
     )}
     {error && <p role="alert" className="church-admin-error">{error}</p>}

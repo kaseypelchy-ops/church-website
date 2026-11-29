@@ -4321,3 +4321,12 @@ footer {
 /* Recurring event scheduling controls */
 .church-recurrence-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; padding: 18px; border: 1px solid #d2d5cd; border-radius: 4px; background: #f7f5ef; }
 .church-recurrence-options .church-form-hint { grid-column: 1 / -1; line-height: 1.6; }
+
+.church-registration { margin: 35px 0; padding: 25px; border: 1px solid #d6d7cd; border-radius: 5px; background: #fff; }
+.church-registration h2 { margin-bottom: 12px; }
+.church-registration .church-event-form { max-width: 520px; }
+.church-registration .church-event-form input { width: 100%; padding: 12px; border: 1px solid #aab4ad; border-radius: 4px; color: #0e211c; background: #fff; }
+.church-registration .church-event-form button { justify-self: start; }
+.church-admin-checkbox { display: flex !important; align-items: center; gap: 12px !important; }
+.church-admin-checkbox input { width: auto; min-width: 18px; min-height: 18px; }
+.church-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

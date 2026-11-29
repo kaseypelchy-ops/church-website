@@ -83,5 +83,7 @@ export function validateEvent(input: unknown): { value?: Record<string, unknown>
       registration = parsed.toString();
     } catch { return { error: "Enter a valid HTTPS registration link." }; }
   }
-  return { value: { title, description, category, location, starts_at: starts.toISOString(), ends_at: ends?.toISOString() ?? null, status: item.status, registration_url: registration } };
+  if (typeof item.registration_enabled !== "boolean") return { error: "Invalid registration option." };
+  if (item.registration_enabled && registration) return { error: "Use on-site registration or an external link, not both." };
+  return { value: { title, description, category, location, starts_at: starts.toISOString(), ends_at: ends?.toISOString() ?? null, status: item.status, registration_url: registration, registration_enabled: item.registration_enabled } };
 }
