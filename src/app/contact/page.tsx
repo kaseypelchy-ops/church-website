@@ -62,61 +62,11 @@ export default function ContactPage() {
           <h2>How can we help?</h2>
 
           <p>
-            This form is currently the front-end design. We&apos;ll connect it
-            to the site&apos;s database and church admin tools when we build the
-            dynamic layer.
+            Online message submissions are being prepared. Until then, please connect with church leadership in person at Sunday worship.
           </p>
         </div>
 
-        <form className="church-form">
-          <div className="form-row">
-            <label>
-              First Name
-              <input type="text" name="firstName" autoComplete="given-name" />
-            </label>
-
-            <label>
-              Last Name
-              <input type="text" name="lastName" autoComplete="family-name" />
-            </label>
-          </div>
-
-          <div className="form-row">
-            <label>
-              Email
-              <input type="email" name="email" autoComplete="email" />
-            </label>
-
-            <label>
-              Phone
-              <input type="tel" name="phone" autoComplete="tel" />
-            </label>
-          </div>
-
-          <label>
-            What can we help with?
-            <select name="topic" defaultValue="">
-              <option value="" disabled>
-                Select a topic
-              </option>
-              <option value="visit">Planning a Visit</option>
-              <option value="ministry">Ministry Question</option>
-              <option value="event">Event Question</option>
-              <option value="missions">Missions & Outreach</option>
-              <option value="giving">Giving Question</option>
-              <option value="general">General Question</option>
-            </select>
-          </label>
-
-          <label>
-            Message
-            <textarea name="message" rows={7} />
-          </label>
-
-          <SiteButton type="button" variant="dark">
-            Send Message
-          </SiteButton>
-        </form>
+        <div className="church-form"><p>Contact form coming soon. Visit us on Sunday at 10:00 AM to speak with a member of the church team.</p><SiteButtonLink href="/visit" variant="dark">Plan Your Visit</SiteButtonLink></div>
       </section>
 
       <section className="contact-next-steps">

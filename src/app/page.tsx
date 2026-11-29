@@ -18,26 +18,6 @@ const ministries = [
   },
 ];
 
-const events = [
-  {
-    month: "NOV",
-    day: "12",
-    title: "Community Food Drive",
-    meta: "9:00 AM · Fellowship Hall",
-  },
-  {
-    month: "NOV",
-    day: "19",
-    title: "Wednesday Bible Study",
-    meta: "6:30 PM · Church Library",
-  },
-  {
-    month: "NOV",
-    day: "24",
-    title: "Night of Worship",
-    meta: "7:00 PM · Sanctuary",
-  },
-];
 
 export default function Home() {
   return (
@@ -99,7 +79,7 @@ export default function Home() {
           <strong>Port Allegany, Pennsylvania</strong>
         </div>
 
-        <a href="#">Get Directions →</a>
+        <a href="/visit">Plan Your Visit →</a>
       </section>
 
       <section className="intro-section" id="about">
@@ -149,7 +129,7 @@ export default function Home() {
                 <p>{ministry.description}</p>
               </div>
 
-              <a href="#">Explore →</a>
+              <a href="/ministries">Explore →</a>
             </article>
           ))}
         </div>
@@ -179,14 +159,9 @@ export default function Home() {
             difference outside the walls of the church.
           </p>
 
-          <div className="mission-links">
-            <a href="#">Food Drives</a>
-            <a href="#">Winter Coat Drive</a>
-            <a href="#">Shoe Drive</a>
-            <a href="#">Mission Projects</a>
-          </div>
+          <div className="mission-links"><a href="/missions">Explore Community Outreach →</a></div>
 
-          <SiteButtonLink href="#" variant="light">Explore Our Missions</SiteButtonLink>
+          <SiteButtonLink href="/missions" variant="light">Explore Our Missions</SiteButtonLink>
         </div>
       </section>
 
@@ -197,28 +172,10 @@ export default function Home() {
             <h2>Upcoming events.</h2>
           </div>
 
-          <a href="#">View All Events →</a>
+          <a href="/events">View All Events →</a>
         </div>
 
-        <div className="events-list">
-          {events.map((event) => (
-            <article className="event-row" key={event.title}>
-              <div className="event-date">
-                <span>{event.month}</span>
-                <strong>{event.day}</strong>
-              </div>
-
-              <div className="event-details">
-                <h3>{event.title}</h3>
-                <p>{event.meta}</p>
-              </div>
-
-              <a href="#" aria-label={`View ${event.title}`}>
-                →
-              </a>
-            </article>
-          ))}
-        </div>
+        <div className="events-list"><p>Upcoming events will appear here once dates and details are confirmed by church leadership.</p></div>
       </section>
 
       <section className="worship-section" id="worship">
@@ -267,7 +224,7 @@ export default function Home() {
             the work our church does throughout the community.
           </p>
 
-          <SiteButtonLink href="#" variant="light">Give Through Tithe.ly</SiteButtonLink>
+          <SiteButtonLink href="/give" variant="light">Learn About Giving</SiteButtonLink>
         </div>
       </section>
 
@@ -279,7 +236,7 @@ export default function Home() {
           <span>for you here.</span>
         </h2>
 
-        <a className="button dark-button" href="#">
+        <a className="button dark-button" href="/visit">
           Plan Your First Visit
         </a>
       </section>

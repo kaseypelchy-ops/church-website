@@ -22,8 +22,6 @@ export default function SiteFooter() {
 
       <div>
         <span>Connect</span>
-        <Link href="#">Facebook</Link>
-        <Link href="#">YouTube</Link>
         <Link href="/contact">Contact Us</Link>
       </div>
 

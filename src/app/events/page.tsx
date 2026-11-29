@@ -1,32 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const events = [
-  {
-    month: "NOV",
-    day: "16",
-    title: "Sunday Worship",
-    time: "10:00 AM",
-    description:
-      "Join us for worship, teaching, prayer, and community. Children's Church meets at the same time in the Kid Zone.",
-  },
-  {
-    month: "NOV",
-    day: "19",
-    title: "Midweek Bible Study",
-    time: "6:30 PM",
-    description:
-      "A relaxed opportunity to study Scripture, ask questions, and grow together during the week.",
-  },
-  {
-    month: "NOV",
-    day: "23",
-    title: "Sunday Worship",
-    time: "10:00 AM",
-    description:
-      "Gather with us for Sunday worship and Children's Church at 10:00 AM.",
-  },
-];
 
 export default function EventsPage() {
   return (
@@ -55,26 +29,7 @@ export default function EventsPage() {
           <h2>Upcoming at Salt & Light.</h2>
         </div>
 
-        <div className="event-list">
-          {events.map((event) => (
-            <article className="event-row" key={`${event.month}-${event.day}-${event.title}`}>
-              <div className="event-date-block">
-                <span>{event.month}</span>
-                <strong>{event.day}</strong>
-              </div>
-
-              <div className="event-row-copy">
-                <p>{event.time}</p>
-                <h3>{event.title}</h3>
-                <span>{event.description}</span>
-              </div>
-
-              <div className="event-row-action">
-                <Link href="/visit">Plan Your Visit →</Link>
-              </div>
-            </article>
-          ))}
-        </div>
+        <div className="event-list"><p>We are preparing the church calendar. Confirmed worship services, gatherings, and community events will be added here.</p></div>
       </section>
 
       <section className="event-highlight">
