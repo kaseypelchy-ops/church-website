@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { SiteButton, SiteButtonLink } from "@/components/ui/site-button";
+import { SiteButtonLink } from "@/components/ui/site-button";
 
 const opportunities = [
   {

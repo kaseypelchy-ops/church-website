@@ -48,7 +48,7 @@ export async function forwardEventRequest(path: string, method: "GET" | "POST" |
   if (!endpoint) return NextResponse.json({ error: "Event database is not configured." }, { status: 503 });
   const response = await fetch(endpoint, {
     method,
-    headers: { ...publicHeaders(token), Prefer: "return=representation" },
+    headers: Object.assign({}, publicHeaders(token), { Prefer: "return=representation" }),
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });

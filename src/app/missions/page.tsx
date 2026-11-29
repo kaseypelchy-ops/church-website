@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { SiteButtonLink } from "@/components/ui/site-button";
 
 const outreachPrograms = [
