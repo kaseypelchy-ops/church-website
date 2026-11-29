@@ -6,7 +6,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 
 export async function POST(request: NextRequest, context: Context) {
   const origin = request.headers.get("origin");
-  if (!origin || new URL(origin).origin !== request.nextUrl.origin) {
+  let validOrigin = false;
+  try { validOrigin = Boolean(origin && new URL(origin).origin === request.nextUrl.origin); } catch { validOrigin = false; }
+  if (!validOrigin) {
     return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
   const { id } = await context.params;

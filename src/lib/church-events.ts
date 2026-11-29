@@ -42,7 +42,7 @@ export async function listPublicEvents(limit = 30): Promise<ChurchEvent[]> {
   const endpoint = publicApiUrl("/rest/v1/church_events");
   if (!endpoint) return [];
   const query = new URL(endpoint);
-  query.searchParams.set("select", "id,title,description,category,location,starts_at,ends_at,registration_url,registration_enabled,status");
+  query.searchParams.set("select", "id,title,description,category,location,starts_at,ends_at,registration_url,status");
   query.searchParams.set("status", "eq.published");
   query.searchParams.set("starts_at", `gte.${new Date().toISOString()}`);
   query.searchParams.set("order", "starts_at.asc");
