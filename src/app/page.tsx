@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import Link from "next/link";
 import { SiteButtonLink } from "@/components/ui/site-button";
 import { EventList } from "@/components/events/event-list";
@@ -23,8 +24,12 @@ const ministries = [
 ];
 
 
-export default async function Home() {
+async function HomeUpcomingEvents() {
   const events = await listPublicEvents(3);
+  return <EventList events={events} compact />;
+}
+
+export default function Home() {
   return (
     <main>
       <section className="hero">
@@ -180,7 +185,7 @@ export default async function Home() {
           <Link href="/events">View All Events →</Link>
         </div>
 
-        <EventList events={events} compact />
+        <Suspense fallback={<p className="church-empty-events">Loading upcoming events…</p>}><HomeUpcomingEvents /></Suspense>
       </section>
 
       <section className="worship-section" id="worship">
