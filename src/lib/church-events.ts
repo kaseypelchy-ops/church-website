@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+
 export type ChurchEvent = {
   id: string;
   title: string;
@@ -34,6 +36,8 @@ export function publicHeaders(token?: string): HeadersInit {
 }
 
 export async function listPublicEvents(limit = 30): Promise<ChurchEvent[]> {
+  // Event filtering depends on the current request time and must not run during prerendering.
+  await connection();
   const endpoint = publicApiUrl("/rest/v1/church_events");
   if (!endpoint) return [];
   const query = new URL(endpoint);
@@ -56,6 +60,7 @@ export async function listPublicEvents(limit = 30): Promise<ChurchEvent[]> {
 }
 
 export async function getPublicEvent(id: string): Promise<ChurchEvent | null> {
+  await connection();
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const endpoint = publicApiUrl("/rest/v1/church_events");
   if (!endpoint) return null;
