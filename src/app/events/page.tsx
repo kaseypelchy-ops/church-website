@@ -1,59 +1,32 @@
 import Image from "next/image";
 import Link from "next/link";
+import { EventList } from "@/components/events/event-list";
+import { listPublicEvents } from "@/lib/church-events";
 
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const events = await listPublicEvents();
   return (
     <main className="interior-page">
       <section className="interior-hero">
         <Image
           src="/images/placeholders/landscape/community-event.jpg"
           alt="Church community gathering placeholder"
-          fill
-          priority
-          className="interior-hero-image"
+          fill priority className="interior-hero-image"
         />
         <div className="interior-hero-overlay" />
-
-        <div className="interior-hero-content">
-          <h1>
-            Gather. Connect.
-            <span>Be part of what&apos;s happening.</span>
-          </h1>
-        </div>
+        <div className="interior-hero-content"><h1>Gather. Connect.<span>Be part of what&apos;s happening.</span></h1></div>
       </section>
-
       <section className="events-directory">
-        <div className="events-directory-heading">
-          <p className="eyebrow dark">WHAT&apos;S COMING UP</p>
-          <h2>Upcoming at Salt & Light.</h2>
-        </div>
-
-        <div className="event-list"><p>We are preparing the church calendar. Confirmed worship services, gatherings, and community events will be added here.</p></div>
+        <div className="events-directory-heading"><p className="eyebrow dark">WHAT&apos;S COMING UP</p><h2>Upcoming at Salt & Light.</h2></div>
+        <EventList events={events} />
       </section>
-
       <section className="event-highlight">
-        <div className="event-highlight-image">
-          <Image
-            src="/images/placeholders/landscape/missions-outreach.jpg"
-            alt="Church outreach placeholder"
-            width={1600}
-            height={1000}
-          />
-        </div>
-
+        <div className="event-highlight-image"><Image src="/images/placeholders/landscape/missions-outreach.jpg" alt="Church outreach placeholder" width={1600} height={1000}/></div>
         <div className="event-highlight-copy">
           <p className="eyebrow dark">SERVE WITH US</p>
-          <h2>
-            Some of our most important events happen
-            <span>out in the community.</span>
-          </h2>
-
-          <p>
-            Food drives, coat collections, shoe drives, mission projects, and
-            service days are all part of how we put faith into action.
-          </p>
-
+          <h2>Some of our most important events happen<span>out in the community.</span></h2>
+          <p>Food drives, coat collections, shoe drives, mission projects, and service days are all part of how we put faith into action.</p>
           <Link href="/missions">Explore Missions & Outreach →</Link>
         </div>
       </section>

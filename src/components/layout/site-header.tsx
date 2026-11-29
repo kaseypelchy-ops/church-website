@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import { SiteButtonLink } from "@/components/ui/site-button";
 
 const navigation = [
@@ -17,12 +16,7 @@ const navigation = [
 ];
 
 export default function SiteHeader() {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   return (
     <header className="site-header shared-header">
@@ -42,7 +36,7 @@ export default function SiteHeader() {
 
       <nav className="desktop-nav" aria-label="Primary navigation">
         {navigation.map((item) => (
-          <Link key={item.href} href={item.href}>
+          <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
             {item.label}
           </Link>
         ))}
@@ -69,7 +63,7 @@ export default function SiteHeader() {
       <div className={`mobile-menu ${open ? "mobile-menu-open" : ""}`}>
         <nav aria-label="Mobile navigation">
           {navigation.map((item) => (
-            <Link key={item.href} href={item.href}>
+            <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
               {item.label}
             </Link>
           ))}
