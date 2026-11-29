@@ -168,7 +168,7 @@ export default function EventManager() {
             </div>}
             <label>Registration link (optional, HTTPS)<input type="url" placeholder="https://…" value={form.registration_url} onChange={(e) => setForm({ ...form, registration_url: e.target.value })}/></label>
             <label>Publication status<select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Editable["status"] })}><option value="draft">Draft — staff only</option><option value="published">Published — visible on website</option></select></label>
-            <div className="church-admin-toolbar"><button type="submit" disabled={busy} className="salt-button salt-button--dark">{busy ? "Saving…" : editingId ? "Save changes" : "Create event"}</button>{editingId && <button type="button" onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancel editing</button>}</div>
+            <div className="church-admin-toolbar"><button type="submit" disabled={busy} className="salt-button salt-button--dark">{busy ? "Saving…" : editingId ? "Save changes" : frequency !== "none" ? `Create ${repeatCount} events` : "Create event"}</button>{editingId && <button type="button" onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancel editing</button>}</div>
           </form>
         </section>
         <section className="church-admin-panel">
