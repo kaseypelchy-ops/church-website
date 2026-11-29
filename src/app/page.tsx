@@ -244,7 +244,7 @@ export default async function Home() {
 
         <Link className="button dark-button" href="/visit">
           Plan Your First Visit
-        </a>
+        </Link>
       </section>
     </main>
   );
