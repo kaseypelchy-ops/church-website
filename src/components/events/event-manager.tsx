@@ -1,0 +1,168 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { ChurchEvent, eventDate } from "@/lib/church-events";
+
+type Editable = {
+  title: string;
+  description: string;
+  category: string;
+  location: string;
+  starts_at: string;
+  ends_at: string;
+  registration_url: string;
+  status: "draft" | "published";
+};
+
+const emptyForm: Editable = {
+  title: "", description: "", category: "", location: "", starts_at: "",
+  ends_at: "", registration_url: "", status: "draft",
+};
+
+function toDatetimeLocal(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}
+
+async function requestJson(url: string, init?: RequestInit) {
+  const response = await fetch(url, { ...init, credentials: "same-origin", cache: "no-store" });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error ?? `Request failed (${response.status}).`);
+  return data;
+}
+
+export default function EventManager() {
+  const [signedIn, setSignedIn] = useState(false);
+  const [events, setEvents] = useState<ChurchEvent[]>([]);
+  const [form, setForm] = useState<Editable>(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [login, setLogin] = useState({ email: "", password: "" });
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    requestJson("/api/admin/events")
+      .then((rows) => { setEvents(rows as ChurchEvent[]); setSignedIn(true); })
+      .catch(() => { setSignedIn(false); });
+  }, []);
+
+  const refresh = async () => {
+    setEvents(await requestJson("/api/admin/events") as ChurchEvent[]);
+    setSignedIn(true);
+  };
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await requestJson("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(login) });
+      await refresh();
+      setLogin({ email: "", password: "" });
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not sign in."); }
+    finally { setBusy(false); }
+  }
+
+  async function signOut() {
+    setBusy(true);
+    try { await requestJson("/api/admin/logout", { method: "POST" }); }
+    finally { setSignedIn(false); setEvents([]); setBusy(false); setForm(emptyForm); setEditingId(null); }
+  }
+
+  function edit(event: ChurchEvent) {
+    setEditingId(event.id);
+    setForm({ title: event.title, description: event.description, category: event.category, location: event.location,
+      starts_at: toDatetimeLocal(event.starts_at), ends_at: toDatetimeLocal(event.ends_at),
+      registration_url: event.registration_url ?? "", status: event.status });
+    setNotice(""); setError("");
+    document.getElementById("event-editor")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); setError(""); setNotice("");
+    try {
+      if (!form.starts_at) throw new Error("Enter an event date.");
+      const body = {
+        ...form, starts_at: new Date(form.starts_at).toISOString(),
+        ends_at: form.ends_at ? new Date(form.ends_at).toISOString() : null,
+        registration_url: form.registration_url.trim() || null,
+      };
+      await requestJson(editingId ? `/api/admin/events/${editingId}` : "/api/admin/events", {
+        method: editingId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      await refresh(); setForm(emptyForm); setEditingId(null);
+      setNotice("Event saved successfully.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not save event."); }
+    finally { setBusy(false); }
+  }
+
+  async function remove(event: ChurchEvent) {
+    if (!window.confirm(`Delete "${event.title}" permanently? This cannot be undone.`)) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await requestJson(`/api/admin/events/${event.id}`, { method: "DELETE" });
+      await refresh();
+      if (editingId === event.id) { setEditingId(null); setForm(emptyForm); }
+      setNotice("Event deleted.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not delete event."); }
+    finally { setBusy(false); }
+  }
+
+  return <div className="church-admin-wrap">
+    <div className="church-admin-header">
+      <p className="eyebrow dark">SALT & LIGHT CHURCH</p>
+      <h1>Event management</h1>
+      <p>Manage upcoming events without editing website code.</p>
+    </div>
+    {!signedIn ? (
+      <section className="church-admin-panel">
+        <h2>Administrator sign in</h2>
+        <p>Church staff must be approved as event administrators before signing in.</p>
+        <form onSubmit={signIn} className="church-event-form">
+          <label>Email<input type="email" autoComplete="username" required value={login.email} onChange={(e) => setLogin({ ...login, email: e.target.value })}/></label>
+          <label>Password<input type="password" autoComplete="current-password" required value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })}/></label>
+          <button type="submit" disabled={busy} className="salt-button salt-button--dark">{busy ? "Signing in…" : "Sign in"}</button>
+        </form>
+      </section>
+    ) : (
+      <>
+        <div className="church-admin-toolbar"><a href="/events" target="_blank" rel="noopener noreferrer">View public calendar ↗</a><button type="button" disabled={busy} onClick={signOut}>Sign out</button></div>
+        <section className="church-admin-panel" id="event-editor">
+          <h2>{editingId ? "Edit event" : "Create an event"}</h2>
+          <p>Draft events stay private. Published events appear publicly when their start date is upcoming.</p>
+          <form onSubmit={save} className="church-event-form">
+            <label>Event name *<input required maxLength={150} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}/></label>
+            <label>Description<textarea rows={5} maxLength={5000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}/></label>
+            <div className="church-form-pair">
+              <label>Category<input maxLength={80} placeholder="Worship, Study, Outreach…" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}/></label>
+              <label>Location<input maxLength={200} placeholder="Sanctuary, Fellowship Hall…" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}/></label>
+            </div>
+            <div className="church-form-pair">
+              <label>Starts *<input type="datetime-local" required value={form.starts_at} onChange={(e) => setForm({ ...form, starts_at: e.target.value })}/></label>
+              <label>Ends (optional)<input type="datetime-local" value={form.ends_at} onChange={(e) => setForm({ ...form, ends_at: e.target.value })}/></label>
+            </div>
+            <p className="church-form-hint">Enter times in your device’s time zone. Public event times are displayed in Eastern Time.</p>
+            <label>Registration link (optional, HTTPS)<input type="url" placeholder="https://…" value={form.registration_url} onChange={(e) => setForm({ ...form, registration_url: e.target.value })}/></label>
+            <label>Publication status<select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Editable["status"] })}><option value="draft">Draft — staff only</option><option value="published">Published — visible on website</option></select></label>
+            <div className="church-admin-toolbar"><button type="submit" disabled={busy} className="salt-button salt-button--dark">{busy ? "Saving…" : editingId ? "Save changes" : "Create event"}</button>{editingId && <button type="button" onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancel editing</button>}</div>
+          </form>
+        </section>
+        <section className="church-admin-panel">
+          <h2>All events ({events.length})</h2>
+          {events.length === 0 ? <p>No events have been created yet.</p> : <div className="church-admin-events">
+            {events.map((event) => <article className="church-admin-event" key={event.id}>
+              <div><strong>{event.title}</strong><p>{eventDate(event.starts_at)}</p><small>{event.status === "published" ? "Published" : "Draft"}</small></div>
+              <div className="church-admin-toolbar"><button type="button" disabled={busy} onClick={() => edit(event)}>Edit</button><button type="button" disabled={busy} onClick={() => remove(event)}>Delete</button></div>
+            </article>)}
+          </div>}
+        </section>
+      </>
+    )}
+    {error && <p role="alert" className="church-admin-error">{error}</p>}
+    {notice && <p role="status" className="church-admin-notice">{notice}</p>}
+  </div>;
+}

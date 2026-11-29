@@ -1,5 +1,9 @@
 import Image from "next/image";
 import { SiteButtonLink } from "@/components/ui/site-button";
+import { EventList } from "@/components/events/event-list";
+import { listPublicEvents } from "@/lib/church-events";
+
+export const dynamic = "force-dynamic";
 const ministries = [
   {
     title: "Bible Studies",
@@ -19,7 +23,8 @@ const ministries = [
 ];
 
 
-export default function Home() {
+export default async function Home() {
+  const events = await listPublicEvents(3);
   return (
     <main>
       <section className="hero">
@@ -175,7 +180,7 @@ export default function Home() {
           <a href="/events">View All Events →</a>
         </div>
 
-        <div className="events-list"><p>Upcoming events will appear here once dates and details are confirmed by church leadership.</p></div>
+        <EventList events={events} compact />
       </section>
 
       <section className="worship-section" id="worship">
