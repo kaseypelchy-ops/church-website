@@ -1,11 +1,16 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import Link from "next/link";
 import { EventList } from "@/components/events/event-list";
 import { listPublicEvents } from "@/lib/church-events";
 
 
-export default async function EventsPage() {
+async function PublicEvents() {
   const events = await listPublicEvents();
+  return <EventList events={events} />;
+}
+
+export default function EventsPage() {
   return (
     <main className="interior-page">
       <section className="interior-hero">
@@ -19,7 +24,7 @@ export default async function EventsPage() {
       </section>
       <section className="events-directory">
         <div className="events-directory-heading"><p className="eyebrow dark">WHAT&apos;S COMING UP</p><h2>Upcoming at Salt & Light.</h2></div>
-        <EventList events={events} />
+        <Suspense fallback={<p className="church-empty-events">Loading church events…</p>}><PublicEvents /></Suspense>
       </section>
       <section className="event-highlight">
         <div className="event-highlight-image"><Image src="/images/placeholders/landscape/missions-outreach.jpg" alt="Church outreach placeholder" width={1600} height={1000}/></div>

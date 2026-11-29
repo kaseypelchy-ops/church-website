@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { eventDate, getPublicEvent } from "@/lib/church-events";
 
 type Props = { params: Promise<{ id: string }> };
 
-export default async function EventDetailPage({ params }: Props) {
+async function EventDetail({ params }: Props) {
   const { id } = await params;
   const event = await getPublicEvent(id);
   if (!event) notFound();
@@ -27,4 +28,8 @@ export default async function EventDetailPage({ params }: Props) {
       </div>
     </section>
   </main>;
+}
+
+export default function EventDetailPage({ params }: Props) {
+  return <Suspense fallback={<main className="interior-page"><section className="simple-page-header"><p>Loading event details…</p></section></main>}><EventDetail params={params} /></Suspense>;
 }
