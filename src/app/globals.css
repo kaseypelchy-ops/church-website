@@ -4726,3 +4726,21 @@ footer {
 .church-public-announcement-grid article>p:not(.eyebrow){white-space:pre-wrap;line-height:1.6;font-size:.95rem}
 .church-public-announcement-grid a{display:inline-block;margin-top:15px;text-decoration:underline;color:#17352d}
 @media(max-width:850px){.announcement-workspace,.church-public-announcement-grid,.announcement-fields{grid-template-columns:1fr}}
+
+/* Church media library */
+.church-media-upload{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-top:18px}
+.church-media-upload label{display:grid;gap:8px;font-size:.86rem}
+.church-media-upload input{max-width:100%}
+.church-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:16px;margin-top:20px}
+.church-media-tile{padding:10px;border:1px solid #d3d9d2;background:#fff}
+.church-media-thumb{aspect-ratio:1.5;background:#eeeee8;overflow:hidden}
+.church-media-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.church-media-tile small{display:block;margin:8px 0;color:#65766a}
+.church-media-actions{display:flex;gap:8px;flex-wrap:wrap}
+.church-media-actions :is(button,a),.church-media-picker>button{border:1px solid #a1b09f;padding:6px;color:#17352d;background:#fff;font:500 .78rem Arial,sans-serif;cursor:pointer}
+.church-media-picker{border:1px solid #d5d7ce;background:#f7f4ed;padding:14px;margin:12px 0}
+.church-media-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:8px;max-height:300px;overflow:auto;margin:12px 0}
+.church-media-picker-grid button{padding:3px;background:#fff;border:1px solid #ccc;cursor:pointer;aspect-ratio:1.5}
+.church-media-picker-grid button[aria-pressed="true"]{border:3px solid #17352d}
+.church-media-picker-grid img{display:block;width:100%;height:100%;object-fit:cover}
+.church-announcement-photo{width:100%;height:auto;max-height:300px;object-fit:cover;margin-bottom:18px}
