@@ -44,7 +44,7 @@ export function VolunteerManager(){
  <label>Password<input type="password" required autoComplete="current-password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})}/></label>
  <button type="submit" className="salt-button salt-button--dark" disabled={busy}>{busy?"Signing in…":"Sign in"}</button>
  </form></section>:<>
- <div className="church-admin-toolbar"><Link href="/admin/events">Events</Link><Link href="/admin/inquiries">Inquiries</Link><button type="button" disabled={busy} onClick={reload}>Refresh</button><button type="button" disabled={busy} onClick={signOut}>Sign out</button></div>
+ <div className="church-admin-toolbar"><Link href="/admin">Dashboard</Link><Link href="/admin/events">Events</Link><Link href="/admin/inquiries">Inquiries</Link><button type="button" disabled={busy} onClick={reload}>Refresh</button><button type="button" disabled={busy} onClick={signOut}>Sign out</button></div>
  <section className="church-admin-panel"><h2>Interest queue ({rows.length})</h2>
  <div className="church-admin-toolbar church-registration-filters" role="group" aria-label="Filter volunteer interests">
  {(["new","contacted","connected","closed","all"] as const).map(v=><button type="button" key={v} aria-pressed={status===v} onClick={()=>setStatus(v)}>{v==="all"?"All":volunteerStatuses[v]} ({v==="all"?rows.length:rows.filter(r=>r.status===v).length})</button>)}
