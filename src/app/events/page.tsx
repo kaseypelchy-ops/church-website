@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Events & Calendar",
+  description: "Explore upcoming events, worship gatherings, and opportunities to connect with Salt & Light Church.",
+  alternates: { canonical: "https://saltlightchurch.vercel.app/events" },
+};
+
 import Image from "next/image";
 import { Suspense } from "react";
 import Link from "next/link";

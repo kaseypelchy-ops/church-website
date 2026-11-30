@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Ministries",
+  description: "Explore children’s ministry, Bible studies, youth ministry, worship, and fellowship at Salt & Light Church.",
+  alternates: { canonical: "https://saltlightchurch.vercel.app/ministries" },
+};
+
 import Image from "next/image";
 import Link from "next/link";
 import { SiteButtonLink } from "@/components/ui/site-button";

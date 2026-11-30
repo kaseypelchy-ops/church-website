@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Welcome & Sunday Worship",
+  description: "Visit Salt & Light Church in Port Allegany, Pennsylvania. Join Sunday worship at 10:00 AM and discover opportunities to grow and serve.",
+  alternates: { canonical: "https://saltlightchurch.vercel.app/" },
+};
+
 import Image from "next/image";
 import { Suspense } from "react";
 import Link from "next/link";

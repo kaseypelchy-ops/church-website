@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Plan Your Visit",
+  description: "Plan your first visit to Salt & Light Church in Port Allegany. Sunday worship and Children’s Church begin at 10:00 AM.",
+  alternates: { canonical: "https://saltlightchurch.vercel.app/visit" },
+};
+
 import Image from "next/image";
 import Link from "next/link";
 import { SiteButtonLink } from "@/components/ui/site-button";

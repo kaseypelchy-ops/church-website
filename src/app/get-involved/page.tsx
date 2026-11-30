@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Get Involved",
+  description: "Explore volunteering and ministry opportunities at Salt & Light Church and share an interest in serving.",
+  alternates: { canonical: "https://saltlightchurch.vercel.app/get-involved" },
+};
+
 import Image from "next/image";
 import Link from "next/link";
 import { VolunteerForm } from "@/components/volunteers/volunteer-form";

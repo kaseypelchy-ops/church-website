@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -6,6 +7,18 @@ import { EventRegistration } from "@/components/events/event-registration";
 import { registrationEmailConfigured } from "@/lib/registration-email";
 
 type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const event = await getPublicEvent(id);
+  if (!event) return { title: "Event Not Found", robots: { index: false, follow: false } };
+  return {
+    title: event.title,
+    description: (event.description || "Upcoming church event at Salt & Light Church.").slice(0, 155),
+    alternates: { canonical: `https://saltlightchurch.vercel.app/events/${id}` },
+  };
+}
+
 
 async function EventDetail({ params }: Props) {
   const { id } = await params;

@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description: "Contact Salt & Light Church in Port Allegany, Pennsylvania with questions about worship, visiting, ministries, and events.",
+  alternates: { canonical: "https://saltlightchurch.vercel.app/contact" },
+};
+
 import Image from "next/image";
 import { SiteButtonLink } from "@/components/ui/site-button";
 import { ContactForm } from "@/components/contact/contact-form";
