@@ -4,13 +4,13 @@ import Link from "next/link";
 import {FormEvent,useCallback,useEffect,useState} from "react";
 import type {ChurchMedia} from "@/lib/church-media";
 const maxBytes=4194304;
-async function call(url:string,options?:RequestInit){const r=await fetch(url,{...options,credentials:"same-origin",cache:"no-store"});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Request failed.");return data;}
+async function call(url:string,options?:RequestInit){const r=await fetch(url,{...options,credentials:"same-origin",cache:"no-store"});const data=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(data.error||"Request failed."),{status:r.status});return data;}
 export function ChurchMediaLibrary(){
  const [items,setItems]=useState<ChurchMedia[]>([]),[ready,setReady]=useState(false),[authorized,setAuthorized]=useState(false),[busy,setBusy]=useState(false);
  const [file,setFile]=useState<File|null>(null),[credentials,setCredentials]=useState({email:"",password:""}),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const refresh=useCallback(async()=>{const list=await call("/api/admin/media") as ChurchMedia[];setItems(list);setAuthorized(true);},[]);
- useEffect(()=>{let live=true;call("/api/admin/media").then((list:ChurchMedia[])=>{if(live){setItems(list);setAuthorized(true);}}).catch(()=>{if(live)setAuthorized(false);}).finally(()=>{if(live)setReady(true);});return()=>{live=false;};},[]);
- async function signIn(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{await call("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(credentials)});await refresh();setCredentials({email:"",password:""});}catch(e){setError(e instanceof Error?e.message:"Sign-in failed.");}finally{setBusy(false);}}
+ const refresh=useCallback(async()=>{setError("");try{const list=await call("/api/admin/media") as ChurchMedia[];setItems(list);setAuthorized(true);}catch(e){setError(e instanceof Error?e.message:"Unable to refresh images.");throw e;}},[]);
+ useEffect(()=>{let live=true;call("/api/admin/media").then((list:ChurchMedia[])=>{if(live){setItems(list);setAuthorized(true);}}).catch((e:Error & {status?:number})=>{if(!live)return;if(e.status===401){setAuthorized(false);}else{setAuthorized(true);setError(e.message||"Media Library unavailable.");}}).finally(()=>{if(live)setReady(true);});return()=>{live=false;};},[]);
+ async function signIn(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{await call("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(credentials)});setAuthorized(true);setCredentials({email:"",password:""});await refresh();}catch(e){setError(e instanceof Error?e.message:"Sign-in failed.");}finally{setBusy(false);}}
  async function upload(e:FormEvent){e.preventDefault();if(!file)return;if(file.size>maxBytes){setError("Maximum file size is 4 MB.");return;}setBusy(true);setError("");setNotice("");
  try{const data=new FormData();data.set("file",file);await call("/api/admin/media",{method:"POST",body:data});setFile(null);await refresh();setNotice("Image uploaded. You can now use it in announcements and bulletins.");}
  catch(e){setError(e instanceof Error?e.message:"Upload failed.");}finally{setBusy(false);}}
