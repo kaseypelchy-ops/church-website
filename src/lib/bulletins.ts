@@ -11,7 +11,6 @@ export const initialBlocks=():BulletinBlock[]=>[
  {id:crypto.randomUUID(),kind:"heading",title:"This Week at Church",body:"",url:""},
  {id:crypto.randomUUID(),kind:"text",title:"",body:"Add upcoming events and announcements here.",url:""}
 ];
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[89ab][0-9a-f]{12}$/i;
 const validId=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const safe=(v:unknown,max:number)=>typeof v==="string"&&v.length<=max?v.trim():null;
 export function validateBulletin(input:unknown){

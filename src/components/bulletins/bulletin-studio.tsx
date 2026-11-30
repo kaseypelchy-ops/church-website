@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 import {Bulletin,BulletinBlock,BulletinKind,BulletinLayout,BulletinStatus,bulletinKinds,createBlock,initialBlocks,longDate,nextSunday} from "@/lib/bulletins";
 import type {ChurchEvent} from "@/lib/church-events";
@@ -12,7 +13,7 @@ async function json(url:string,init?:RequestInit){
 }
 function PrintedBlock({block}:{block:BulletinBlock}){
  if(block.kind==="divider")return <hr className="bulletin-rule"/>;
- if(block.kind==="image")return block.url?<figure className="bulletin-image"><img src={block.url} alt={block.title||"Church bulletin illustration"}/>{block.title&&<figcaption>{block.title}</figcaption>}</figure>:null;
+ if(block.kind==="image")return block.url?<figure className="bulletin-image"><Image unoptimized src={block.url} width={800} height={440} alt={block.title||"Church bulletin illustration"}/>{block.title&&<figcaption>{block.title}</figcaption>}</figure>:null;
  if(block.kind==="heading")return <h3>{block.title}</h3>;
  if(block.kind==="link")return <p className="bulletin-link"><strong>{block.title||"Learn more"}:</strong> {block.url||block.body}</p>;
  if(block.kind==="event")return <div className="bulletin-event"><strong>{block.title}</strong><p>{block.body}</p>{block.url&&<small>{block.url}</small>}</div>;
@@ -21,12 +22,15 @@ function PrintedBlock({block}:{block:BulletinBlock}){
 function BulletinPrint({value}:{value:Editor}){
  const cover=<div className="bulletin-cover"><div className="bulletin-mark">SALT & LIGHT CHURCH</div><h2>{value.title}</h2><p>{longDate(value.sunday_date)}</p><div className="bulletin-cover-bottom">WORSHIP · COMMUNITY · SERVICE</div></div>;
  const body=<div className="bulletin-print-content">{value.blocks.map(block=><PrintedBlock key={block.id} block={block}/>)}</div>;
+ const middle=Math.ceil(value.blocks.length/2);
+ const insideLeft=<div className="bulletin-print-content">{value.blocks.slice(0,middle).map(block=><PrintedBlock key={block.id} block={block}/>)}</div>;
+ const insideRight=<div className="bulletin-print-content">{value.blocks.slice(middle).map(block=><PrintedBlock key={block.id} block={block}/>)}</div>;
  const footer=<div className="bulletin-print-footer">Salt & Light Church · Port Allegany, Pennsylvania · Sunday Worship 10:00 AM</div>;
  if(value.layout==="letter")return <div className="bulletin-print bulletin-print--letter"><div className="bulletin-page">{cover}{body}{footer}</div></div>;
  // Four panels, printing landscape duplex and folding at the center. Panel order is cover/back on the outside.
  return <div className="bulletin-print bulletin-print--folded">
   <div className="bulletin-sheet"><div className="bulletin-panel bulletin-panel--back"><h3>Salt & Light Church</h3><p>Worship together. Grow in faith. Serve our neighbors.</p>{footer}</div><div className="bulletin-panel">{cover}</div></div>
-  <div className="bulletin-sheet"><div className="bulletin-panel">{body}</div><div className="bulletin-panel"><h3>Connect with us</h3><p>Sunday Worship · 10:00 AM</p><p>Children's Church · 10:00 AM</p><p>Port Allegany, Pennsylvania</p><p>Visit saltlightchurch.vercel.app for upcoming events and ways to serve.</p></div></div>
+  <div className="bulletin-sheet"><div className="bulletin-panel">{insideLeft}</div><div className="bulletin-panel">{insideRight}<h3>Connect with us</h3><p>Sunday Worship · 10:00 AM</p><p>Children's Church · 10:00 AM</p><p>Port Allegany, Pennsylvania</p><p>Visit saltlightchurch.vercel.app for upcoming events and ways to serve.</p></div></div>
  </div>;
 }
 export function BulletinStudio(){
@@ -35,29 +39,31 @@ export function BulletinStudio(){
  const [current,setCurrent]=useState<Editor|null>(null),[dirty,setDirty]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [drag,setDrag]=useState<string|null>(null);
  const saving=useRef(false);
+ const editVersion=useRef(0);
+ const [saveEpoch,setSaveEpoch]=useState(0);
  const refresh=useCallback(async()=>{const data=await json("/api/admin/bulletins") as Bulletin[];setItems(data);setSignedIn(true);return data;},[]);
  useEffect(()=>{let active=true;json("/api/admin/bulletins").then((data:Bulletin[])=>{if(active){setItems(data);setSignedIn(true);}}).catch(()=>{if(active)setSignedIn(false);}).finally(()=>{if(active)setReady(true);});return()=>{active=false;};},[]);
  useEffect(()=>{if(!signedIn)return;json("/api/admin/events").then((data:ChurchEvent[])=>setEvents(data.filter(e=>e.status==="published"))).catch(()=>setEvents([]));},[signedIn]);
- const edit=(change:(v:Editor)=>Editor)=>{setCurrent(v=>v?change(v):v);setDirty(true);setNotice("");};
+ const edit=(change:(v:Editor)=>Editor)=>{editVersion.current++;setCurrent(v=>v?change(v):v);setDirty(true);setNotice("");};
  const update=(id:string,part:Partial<BulletinBlock>)=>edit(v=>({...v,blocks:v.blocks.map(b=>b.id===id?{...b,...part}:b)}));
- const open=(b:Bulletin)=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;setCurrent({id:b.id,title:b.title,sunday_date:b.sunday_date,layout:b.layout,status:b.status,blocks:b.blocks});setDirty(false);setError("");setNotice("");};
- const newBulletin=()=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;setCurrent(makeEditor());setDirty(true);setError("");setNotice("");};
- const duplicate=()=>{if(!current)return;setCurrent({...current,id:null,title:current.title+" (copy)",status:"draft",sunday_date:nextSunday(),blocks:current.blocks.map(b=>({...b,id:crypto.randomUUID()}))});setDirty(true);setNotice("Copy prepared. Save to create it.");};
+ const open=(b:Bulletin)=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;editVersion.current++;setCurrent({id:b.id,title:b.title,sunday_date:b.sunday_date,layout:b.layout,status:b.status,blocks:b.blocks});setDirty(false);setError("");setNotice("");};
+ const newBulletin=()=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;editVersion.current++;setCurrent(makeEditor());setDirty(true);setError("");setNotice("");};
+ const duplicate=()=>{if(!current)return;editVersion.current++;setCurrent({...current,id:null,title:current.title+" (copy)",status:"draft",sunday_date:nextSunday(),blocks:current.blocks.map(b=>({...b,id:crypto.randomUUID()}))});setDirty(true);setNotice("Copy prepared. Save to create it.");};
  async function save(value:Editor,quiet=false){
-  if(saving.current)return; saving.current=true;if(!quiet)setBusy(true);setError("");
+  if(saving.current)return; saving.current=true;const version=editVersion.current;if(!quiet)setBusy(true);setError("");
   try {
    const url=value.id?"/api/admin/bulletins/"+value.id:"/api/admin/bulletins";
    const b=await json(url,{method:value.id?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)}) as Bulletin;
    setCurrent(v=>v&&v.id===value.id&&JSON.stringify({...v,id:null})===JSON.stringify({...value,id:null})?{...v,id:b.id}:v);
-   // Only clear dirty when the editor has not changed during the network request.
-   setDirty(previous=>{if(!previous)return false;return false;});
+   // Keep pending changes when editing continues during a save.
+   setDirty(editVersion.current!==version);
    setItems(list=>[b,...list.filter(x=>x.id!==b.id)].sort((a,z)=>z.sunday_date.localeCompare(a.sunday_date)));
    setNotice(quiet?"Saved automatically.":"Bulletin saved.");
   }catch(e){setError(e instanceof Error?e.message:"Save failed.");}
-  finally{saving.current=false;if(!quiet)setBusy(false);}
+  finally{saving.current=false;setSaveEpoch(v=>v+1);if(!quiet)setBusy(false);}
  }
  // Autosave an existing bulletin; new bulletins are saved explicitly to establish a record.
- useEffect(()=>{if(!dirty||!current?.id||!signedIn||saving.current)return;const copy=current;const timeout=setTimeout(()=>{void save(copy,true);},1800);return()=>clearTimeout(timeout);},[current,dirty,signedIn]);
+ useEffect(()=>{if(!dirty||!current?.id||!signedIn||saving.current)return;const copy=current;const timeout=setTimeout(()=>{void save(copy,true);},1800);return()=>clearTimeout(timeout);},[current,dirty,signedIn,saveEpoch]);
  async function signIn(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{await json("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(login)});await refresh();setLogin({email:"",password:""});}catch(err){setError(err instanceof Error?err.message:"Unable to sign in.");}finally{setBusy(false);}}
  async function signOut(){if(dirty&&!window.confirm("Discard unsaved changes?"))return;setBusy(true);try{await json("/api/admin/logout",{method:"POST"});}catch{}setSignedIn(false);setItems([]);setCurrent(null);setBusy(false);}
  async function remove(){if(!current?.id||!window.confirm("Permanently delete this bulletin?"))return;setBusy(true);try{await json("/api/admin/bulletins/"+current.id,{method:"DELETE"});setItems(v=>v.filter(x=>x.id!==current.id));setCurrent(null);setDirty(false);setNotice("Bulletin deleted.");}catch(e){setError(e instanceof Error?e.message:"Unable to delete.");}finally{setBusy(false);}}
@@ -96,7 +102,9 @@ export function BulletinStudio(){
  </>}
  {error&&<p role="alert" className="church-admin-error bulletin-no-print">{error}</p>}{notice&&<p role="status" className="church-admin-notice bulletin-no-print">{notice}</p>}
  {signedIn&&current&&<section className="bulletin-preview-wrap">
+ <style media="print">{`@page { size: ${current.layout==="folded"?"11in 8.5in":"8.5in 11in"}; margin: 0; }`}</style>
  <div className="bulletin-preview-toolbar bulletin-no-print"><h2>Print preview</h2><p>Folded: US Letter landscape, duplex flip on short edge. Full page: US Letter portrait. Use Print → Save as PDF to export.</p></div>
+ {current.blocks.length>12&&<p className="church-admin-error bulletin-no-print">This bulletin has many blocks. Review the print preview and check for overflow before printing.</p>}
  <BulletinPrint value={current}/>
  </section>}
  </div>;
