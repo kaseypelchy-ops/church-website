@@ -4,6 +4,7 @@ import Image from "next/image";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 import {Bulletin,BulletinBlock,BulletinKind,BulletinLayout,BulletinStatus,BulletinPanel,bulletinKinds,bulletinPanels,createBlock,initialBlocks,longDate,nextSunday,normalizePanels,panelBlocks} from "@/lib/bulletins";
 import type {ChurchEvent} from "@/lib/church-events";
+import {Announcement,availableForBulletin} from "@/lib/announcements";
 type Editor={id:string|null;title:string;sunday_date:string;layout:BulletinLayout;status:BulletinStatus;blocks:BulletinBlock[]};
 const makeEditor=():Editor=>({id:null,title:"Sunday Bulletin",sunday_date:nextSunday(),layout:"folded",status:"draft",blocks:initialBlocks()});
 const kindLabels:Record<BulletinKind,string>={heading:"Heading",text:"Paragraph",event:"Church event",image:"Image",divider:"Divider",link:"Link",qr:"QR code"};
@@ -50,7 +51,7 @@ function BulletinPrint({value}:{value:Editor}){
 }
 export function BulletinStudio(){
  const [ready,setReady]=useState(false),[signedIn,setSignedIn]=useState(false),[busy,setBusy]=useState(false);
- const [login,setLogin]=useState({email:"",password:""}),[items,setItems]=useState<Bulletin[]>([]),[events,setEvents]=useState<ChurchEvent[]>([]);
+ const [login,setLogin]=useState({email:"",password:""}),[items,setItems]=useState<Bulletin[]>([]),[events,setEvents]=useState<ChurchEvent[]>([]),[announcements,setAnnouncements]=useState<Announcement[]>([]);
  const [current,setCurrent]=useState<Editor|null>(null),[dirty,setDirty]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [historyQuery,setHistoryQuery]=useState("");
  const [historyStatus,setHistoryStatus]=useState<"all"|"draft"|"published">("all");
@@ -64,7 +65,7 @@ export function BulletinStudio(){
  const [saveEpoch,setSaveEpoch]=useState(0);
  const refresh=useCallback(async()=>{const data=await json("/api/admin/bulletins") as Bulletin[];setItems(data);setSignedIn(true);return data;},[]);
  useEffect(()=>{let active=true;json("/api/admin/bulletins").then((data:Bulletin[])=>{if(active){setItems(data);setSignedIn(true);}}).catch(()=>{if(active)setSignedIn(false);}).finally(()=>{if(active)setReady(true);});return()=>{active=false;};},[]);
- useEffect(()=>{if(!signedIn)return;json("/api/admin/events").then((data:ChurchEvent[])=>setEvents(data.filter(e=>e.status==="published"))).catch(()=>setEvents([]));},[signedIn]);
+ useEffect(()=>{if(!signedIn)return;json("/api/admin/events").then((data:ChurchEvent[])=>setEvents(data.filter(e=>e.status==="published"))).catch(()=>setEvents([]));json("/api/admin/announcements").then((data:Announcement[])=>setAnnouncements(data)).catch(()=>setAnnouncements([]));},[signedIn]);
  const edit=(change:(v:Editor)=>Editor)=>{editVersion.current++;setCurrent(v=>v?change(v):v);setDirty(true);setNotice("");};
  const update=(id:string,part:Partial<BulletinBlock>)=>edit(v=>({...v,blocks:v.blocks.map(b=>b.id===id?{...b,...part}:b)}));
  const open=(b:Bulletin)=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;editVersion.current++;setCurrent({id:b.id,title:b.title,sunday_date:b.sunday_date,layout:b.layout,status:b.status,blocks:normalizePanels(b.blocks)});setDirty(false);setError("");setNotice("");};
@@ -110,6 +111,11 @@ export function BulletinStudio(){
  async function signOut(){if(dirty&&!window.confirm("Discard unsaved changes?"))return;setBusy(true);try{await json("/api/admin/logout",{method:"POST"});}catch{}setSignedIn(false);setItems([]);setCurrent(null);setBusy(false);}
  async function remove(){if(!current?.id||!window.confirm("Permanently delete this bulletin?"))return;setBusy(true);try{await json("/api/admin/bulletins/"+current.id,{method:"DELETE"});setItems(v=>v.filter(x=>x.id!==current.id));setCurrent(null);setDirty(false);setNotice("Bulletin deleted.");}catch(e){setError(e instanceof Error?e.message:"Unable to delete.");}finally{setBusy(false);}}
 
+ const addAnnouncement=(id:string)=>{
+ const a=announcements.find(x=>x.id===id);
+ if(!a||!current||!availableForBulletin(a,current.sunday_date))return;
+ edit(v=>({...v,blocks:[...v.blocks,{id:crypto.randomUUID(),kind:"text",panel:activePanel,title:a.title,body:a.title+"\n"+a.body+(a.link_url?"\n"+a.link_url:""),url:""}]}));
+ };
  const addEvent=(eventId:string)=>{const e=events.find(v=>v.id===eventId);if(!e)return;const d=new Intl.DateTimeFormat("en-US",{dateStyle:"medium",timeStyle:"short",timeZone:"America/New_York"}).format(new Date(e.starts_at));edit(v=>({...v,blocks:[...v.blocks,{id:crypto.randomUUID(),kind:"event",panel:activePanel,title:e.title,body:d+(e.location?" · "+e.location:""),url:"https://saltlightchurch.vercel.app/events/"+e.id}]}));};
  useEffect(()=>{
   const panels=Array.from(document.querySelectorAll<HTMLElement>(".bulletin-print--folded .bulletin-panel"));
@@ -134,7 +140,7 @@ export function BulletinStudio(){
  return <div className="church-admin-wrap bulletin-studio">
  <div className="church-admin-header"><p className="eyebrow dark">SALT & LIGHT CHURCH</p><h1>Sunday Bulletin Studio</h1><p>Create, rearrange, reuse, and print church bulletins without design software.</p></div>
  {!ready?<p>Checking staff access…</p>:!signedIn?<section className="church-admin-panel"><h2>Administrator sign in</h2><form className="church-event-form" onSubmit={signIn}><label>Email<input required type="email" autoComplete="username" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})}/></label><label>Password<input required type="password" autoComplete="current-password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})}/></label><button className="salt-button salt-button--dark" disabled={busy}>Sign in</button></form></section>:<>
- <nav className="church-admin-toolbar bulletin-no-print" aria-label="Admin navigation"><Link href="/admin">Dashboard</Link><Link href="/admin/events">Events</Link><Link href="/admin/inquiries">Messages</Link><Link href="/admin/volunteers">Volunteers</Link><button onClick={signOut} disabled={busy}>Sign out</button></nav>
+ <nav className="church-admin-toolbar bulletin-no-print" aria-label="Admin navigation"><Link href="/admin">Dashboard</Link><Link href="/admin/events">Events</Link><Link href="/admin/announcements">Announcements</Link><Link href="/admin/inquiries">Messages</Link><Link href="/admin/volunteers">Volunteers</Link><button onClick={signOut} disabled={busy}>Sign out</button></nav>
  <div className="bulletin-workspace">
  <aside className="church-admin-panel bulletin-sidebar bulletin-no-print">
   <h2>Bulletin history</h2><button type="button" className="salt-button salt-button--dark" onClick={newBulletin}>+ New bulletin</button>
@@ -160,6 +166,8 @@ export function BulletinStudio(){
   <div className="bulletin-panel-tabs" role="group" aria-label="Select bulletin panel">{bulletinPanels.map(panel=><button type="button" key={panel} aria-pressed={activePanel===panel} onClick={()=>setActivePanel(panel)} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(drag)setBlockPanel(drag,panel);setDrag(null);}}>{panelNames[panel]} <span>({current.blocks.filter(b=>normalizePanels(current.blocks).find(x=>x.id===b.id)?.panel===panel).length})</span></button>)}</div>
   <div className="bulletin-add">{bulletinKinds.map(kind=><button type="button" key={kind} onClick={()=>edit(v=>({...v,blocks:[...v.blocks,createBlock(kind,activePanel)]}))}>+ {kindLabels[kind]}</button>)}</div>
   {events.length>0&&<label className="bulletin-event-picker">Insert upcoming event<select defaultValue="" onChange={e=>{addEvent(e.target.value);e.target.value="";}}><option value="">Choose event…</option>{events.filter(e=>new Date(e.starts_at)>new Date()).slice(0,100).map(e=><option key={e.id} value={e.id}>{e.title} — {new Date(e.starts_at).toLocaleDateString()}</option>)}</select></label>}
+  {current&&<label className="bulletin-event-picker">Insert approved announcement<select defaultValue="" onChange={e=>{addAnnouncement(e.target.value);e.target.value="";}}><option value="">Choose announcement…</option>{announcements.filter(a=>availableForBulletin(a,current.sunday_date)).map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>}
+  <p className="church-form-hint">Approved announcements are inserted as editable text snapshots; changes in the Announcements Center will not overwrite a saved bulletin.</p>
   <div className="bulletin-block-list">{panelContent.map((block,index)=><div className="bulletin-block-editor" key={block.id} draggable onDragStart={e=>{setDrag(block.id);e.dataTransfer.effectAllowed="move";}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(drag)moveWithin(drag,block.id);setDrag(null);}} onDragEnd={()=>setDrag(null)}>
    <div className="bulletin-block-bar"><span aria-hidden="true">⠿</span><strong>{kindLabels[block.kind]}</strong><div><button type="button" aria-label="Move block up" disabled={index===0} onClick={()=>moveWithin(block.id,panelContent[index-1].id)}>↑</button><button type="button" aria-label="Move block down" disabled={index===panelContent.length-1} onClick={()=>moveWithin(block.id,panelContent[index+1].id)}>↓</button><button type="button" aria-label="Remove block" onClick={()=>edit(v=>({...v,blocks:v.blocks.filter(b=>b.id!==block.id)}))}>Remove</button></div></div>
    <label>Panel<select value={block.panel||activePanel} onChange={e=>setBlockPanel(block.id,e.target.value as BulletinPanel)}>{bulletinPanels.map(p=><option key={p} value={p}>{panelNames[p]}</option>)}</select></label>
