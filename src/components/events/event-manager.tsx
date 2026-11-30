@@ -1,7 +1,8 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { ChurchEvent, eventDate } from "@/lib/church-events";
+import { RegistrationManager } from "@/components/events/registration-manager";
 
 type Editable = {
   title: string;
@@ -42,12 +43,17 @@ export default function EventManager() {
   const [frequency, setFrequency] = useState<"none" | "weekly" | "monthly">("none");
   const [repeatCount, setRepeatCount] = useState(8);
   const [login, setLogin] = useState({ email: "", password: "" });
-  const [attendeeEvent, setAttendeeEvent] = useState<ChurchEvent | null>(null);
-  const [registrations, setRegistrations] = useState<{id:string;attendee_name:string;attendee_email:string;checked_in_at:string|null;created_at:string}[]>([]);
-  const [registrationBusy, setRegistrationBusy] = useState(false);
+  const [attendeeEventId, setAttendeeEventId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const attendeeEvent = events.find((event) => event.id === attendeeEventId);
+
+  const handleSessionExpired = useCallback(() => {
+    setSignedIn(false); setEvents([]); setAttendeeEventId(null);
+    setForm(emptyForm); setEditingId(null); setNotice("");
+    setError("Your session ended. Sign in again to manage registrations.");
+  }, []);
 
   useEffect(() => {
     requestJson("/api/admin/events")
@@ -72,7 +78,7 @@ export default function EventManager() {
   }
 
   async function signOut() {
-    setBusy(true);
+    setBusy(true); setAttendeeEventId(null); setNotice(""); setError("");
     try { await requestJson("/api/admin/logout", { method: "POST" }); }
     finally { setSignedIn(false); setEvents([]); setBusy(false); setForm(emptyForm); setEditingId(null); }
   }
@@ -109,26 +115,12 @@ export default function EventManager() {
     finally { setBusy(false); }
   }
 
-  async function loadRegistrations(event: ChurchEvent) {
-    setAttendeeEvent(event); setRegistrationBusy(true); setError("");
-    try { setRegistrations(await requestJson(`/api/admin/events/${event.id}/registrations`)); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to load registrations."); }
-    finally { setRegistrationBusy(false); }
-  }
-  async function checkIn(registrationId: string, attended: boolean) {
-    if (!attendeeEvent) return;
-    setRegistrationBusy(true); setError("");
-    try {
-      await requestJson(`/api/admin/events/${attendeeEvent.id}/registrations`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({registrationId,attended})});
-      setRegistrations(await requestJson(`/api/admin/events/${attendeeEvent.id}/registrations`));
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to update attendance."); }
-    finally { setRegistrationBusy(false); }
-  }
   async function remove(event: ChurchEvent) {
     if (!window.confirm(`Delete "${event.title}" permanently? This cannot be undone.`)) return;
     setBusy(true); setError(""); setNotice("");
     try {
       await requestJson(`/api/admin/events/${event.id}`, { method: "DELETE" });
+      if (attendeeEventId === event.id) setAttendeeEventId(null);
       await refresh();
       if (editingId === event.id) { setEditingId(null); setForm(emptyForm); }
       setNotice("Event deleted.");
@@ -197,16 +189,16 @@ export default function EventManager() {
           {events.length === 0 ? <p>No events have been created yet.</p> : <div className="church-admin-events">
             {events.map((event) => <article className="church-admin-event" key={event.id}>
               <div><strong>{event.title}</strong><p>{eventDate(event.starts_at)}</p><small>{event.status === "published" ? "Published" : "Draft"}</small></div>
-              <div className="church-admin-toolbar">{event.registration_enabled && <button type="button" disabled={busy} onClick={() => loadRegistrations(event)}>Registrations</button>}<button type="button" disabled={busy} onClick={() => edit(event)}>Edit</button><button type="button" disabled={busy} onClick={() => remove(event)}>Delete</button></div>
+              <div className="church-admin-toolbar"><button type="button" disabled={busy} aria-expanded={attendeeEventId === event.id} onClick={() => { setAttendeeEventId(event.id); setError(""); setNotice(""); }}>Registrations</button><button type="button" disabled={busy} onClick={() => edit(event)}>Edit</button><button type="button" disabled={busy} onClick={() => remove(event)}>Delete</button></div>
             </article>)}
           </div>}
         </section>
-        {attendeeEvent && <section className="church-admin-panel" aria-label="Event registrations">
-          <div className="church-admin-toolbar"><h2>Registrations — {attendeeEvent.title}</h2><button type="button" onClick={() => {setAttendeeEvent(null);setRegistrations([]);}}>Close</button></div>
-          <p>{registrations.length} registered · {registrations.filter(r => r.checked_in_at).length} attended</p>
-          {registrationBusy && <p>Updating…</p>}
-          {registrations.length === 0 ? <p>No registrations yet.</p> : <div className="church-admin-events">{registrations.map((r) => <article key={r.id} className="church-admin-event"><div><strong>{r.attendee_name}</strong><p>{r.attendee_email}</p><small>{r.checked_in_at ? "Attended" : "Not checked in"}</small></div><div className="church-admin-toolbar"><button type="button" disabled={registrationBusy} onClick={() => checkIn(r.id,!r.checked_in_at)}>{r.checked_in_at ? "Undo check-in" : "Mark attended"}</button></div></article>)}</div>}
-        </section>}
+        {attendeeEvent && <RegistrationManager
+          key={attendeeEvent.id}
+          event={attendeeEvent}
+          onClose={() => setAttendeeEventId(null)}
+          onSessionExpired={handleSessionExpired}
+        />}
       </>
     )}
     {error && <p role="alert" className="church-admin-error">{error}</p>}

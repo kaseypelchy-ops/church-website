@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 
-export function EventRegistration({ eventId }: { eventId: string }) {
+export function EventRegistration({ eventId, confirmationEnabled = false }: { eventId: string; confirmationEnabled?: boolean }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
@@ -21,7 +21,7 @@ export function EventRegistration({ eventId }: { eventId: string }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error ?? "Registration could not be completed.");
-      setMessage("Registration received. Please keep the event details for your records.");
+      setMessage("Registration request received. Keep the event details for your records. For changes to an existing registration, contact church leadership.");
       setName(""); setEmail(""); setWebsite("");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to register.");
@@ -40,8 +40,9 @@ export function EventRegistration({ eventId }: { eventId: string }) {
       <div className="church-honeypot" aria-hidden="true">
         <label>Website<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)}/></label>
       </div>
-      <p className="church-form-hint">Your details are only available to authorized church event administrators.
-        Contact church leadership if you need your registration changed or removed.</p>
+      <p className="church-form-hint">Church event administrators use your details to manage this registration.
+        {confirmationEnabled && " New registrations also receive a confirmation through our email service."}
+        {" "}Contact church leadership if you need your registration changed or cancelled.</p>
       <button type="submit" disabled={busy} className="salt-button salt-button--dark">{busy ? "Submitting…" : "Register"}</button>
     </form>
     {message && <p role="status" className="church-admin-notice">{message}</p>}

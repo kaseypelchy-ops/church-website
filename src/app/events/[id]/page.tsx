@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { eventDate, getPublicEvent } from "@/lib/church-events";
 import { EventRegistration } from "@/components/events/event-registration";
+import { registrationEmailConfigured } from "@/lib/registration-email";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -25,7 +26,7 @@ async function EventDetail({ params }: Props) {
         <h2>About this event</h2>
         <p>{event.description || "We look forward to seeing you there."}</p>
         {event.registration_url && <a className="salt-button salt-button--dark" href={event.registration_url} target="_blank" rel="noopener noreferrer">Event Registration ↗</a>}
-        {event.registration_enabled && !event.registration_url && new Date(event.starts_at) > new Date() && <EventRegistration eventId={event.id} />}
+        {event.registration_enabled && !event.registration_url && new Date(event.starts_at) > new Date() && <EventRegistration eventId={event.id} confirmationEnabled={registrationEmailConfigured()} />}
         <p><Link href="/events">← All events</Link></p>
       </div>
     </section>
