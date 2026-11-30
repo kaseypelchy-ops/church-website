@@ -4374,3 +4374,9 @@ footer {
   .church-registration-export { width: 100%; }
   .church-registration-edit { padding: 13px; }
 }
+
+/* Church inquiry inbox */
+.church-inquiry-search { display:grid;gap:8px;margin:16px 0;font-weight:600;font-size:.9rem; }
+.church-inquiry-search input { padding:12px;border:1px solid #aab4ad;border-radius:4px;font:inherit;min-width:0;width:100%;background:white;color:#0e211c; }
+.church-inquiry-preview {min-width:0;overflow-wrap:anywhere;}
+.church-inquiry-message {white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;margin:20px 0;background:#f7f6f1;border-left:3px solid #c9a66b;line-height:1.7;}
