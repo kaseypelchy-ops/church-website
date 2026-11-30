@@ -70,7 +70,7 @@ export function AdminOverview(){
    <p>{card.detail}</p><Link href={card.href}>{card.action} →</Link>
   </article>)}</section>
   <section className="church-admin-panel church-admin-bulletin-panel" aria-label="Sunday bulletins">
-   <div className="church-admin-bulletin-heading"><div><p className="eyebrow dark">WEEKLY CHURCH OFFICE</p><h2>Sunday Bulletins</h2><p>Create this Sunday's bulletin or revisit previous editions.</p></div>
+   <div className="church-admin-bulletin-heading"><div><p className="eyebrow dark">WEEKLY CHURCH OFFICE</p><h2>Sunday Bulletins</h2><p>Create this Sunday&apos;s bulletin or revisit previous editions.</p></div>
     <Link className="salt-button salt-button--dark" href="/admin/bulletins?new=1">Create bulletin</Link></div>
    <div className="church-admin-bulletin-metrics">
     <div><strong>{bulletins.length}</strong><span>Saved editions</span></div>

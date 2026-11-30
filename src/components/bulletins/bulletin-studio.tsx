@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import {useSearchParams} from "next/navigation";
 import Image from "next/image";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 import {Bulletin,BulletinBlock,BulletinKind,BulletinLayout,BulletinStatus,BulletinPanel,bulletinKinds,bulletinPanels,createBlock,initialBlocks,longDate,nextSunday,normalizePanels,panelBlocks} from "@/lib/bulletins";
@@ -53,7 +52,6 @@ export function BulletinStudio(){
  const [ready,setReady]=useState(false),[signedIn,setSignedIn]=useState(false),[busy,setBusy]=useState(false);
  const [login,setLogin]=useState({email:"",password:""}),[items,setItems]=useState<Bulletin[]>([]),[events,setEvents]=useState<ChurchEvent[]>([]);
  const [current,setCurrent]=useState<Editor|null>(null),[dirty,setDirty]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const params=useSearchParams();
  const [historyQuery,setHistoryQuery]=useState("");
  const [historyStatus,setHistoryStatus]=useState<"all"|"draft"|"published">("all");
  const [historyYear,setHistoryYear]=useState("all");
@@ -71,17 +69,26 @@ export function BulletinStudio(){
  const update=(id:string,part:Partial<BulletinBlock>)=>edit(v=>({...v,blocks:v.blocks.map(b=>b.id===id?{...b,...part}:b)}));
  const open=(b:Bulletin)=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;editVersion.current++;setCurrent({id:b.id,title:b.title,sunday_date:b.sunday_date,layout:b.layout,status:b.status,blocks:normalizePanels(b.blocks)});setDirty(false);setError("");setNotice("");};
  useEffect(()=>{
-  if(!signedIn||!ready||handledQuery.current===params.toString())return;
-  const target=params.get("bulletin");
-  if(target){
-   const match=items.find(b=>b.id===target);
-   if(match){setCurrent({id:match.id,title:match.title,sunday_date:match.sunday_date,layout:match.layout,status:match.status,blocks:normalizePanels(match.blocks)});setDirty(false);setError("");}
-   else setError("That bulletin could not be found in the loaded archive.");
-  }else if(params.get("new")==="1"){
-   const next=makeEditor();setCurrent({...next,blocks:normalizePanels(next.blocks)});setDirty(true);setActivePanel("inside-left");
-  }
-  handledQuery.current=params.toString();
- },[ready,signedIn,params,items]);
+  if(!signedIn||!ready)return;
+  const query=window.location.search;
+  if(handledQuery.current===query)return;
+  let cancelled=false;
+  // A deferred state update avoids a cascading render from the effect body.
+  void Promise.resolve().then(()=>{
+   if(cancelled)return;
+   const params=new URLSearchParams(query);
+   const target=params.get("bulletin");
+   if(target){
+    const match=items.find(b=>b.id===target);
+    if(match){setCurrent({id:match.id,title:match.title,sunday_date:match.sunday_date,layout:match.layout,status:match.status,blocks:normalizePanels(match.blocks)});setDirty(false);setError("");}
+    else setError("That bulletin could not be found in the loaded archive.");
+   }else if(params.get("new")==="1"){
+    const next=makeEditor();setCurrent({...next,blocks:normalizePanels(next.blocks)});setDirty(true);setActivePanel("inside-left");
+   }
+   handledQuery.current=query;
+  });
+  return()=>{cancelled=true;};
+ },[ready,signedIn,items]);
  const newBulletin=()=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;editVersion.current++;setCurrent(v=>{void v;const n=makeEditor();return {...n,blocks:normalizePanels(n.blocks)};});setActivePanel("inside-left");setDirty(true);setError("");setNotice("");};
  const duplicate=()=>{if(!current)return;editVersion.current++;setCurrent({...current,id:null,title:current.title+" (copy)",status:"draft",sunday_date:nextSunday(),blocks:normalizePanels(current.blocks).map(b=>({...b,id:crypto.randomUUID()}))});setDirty(true);setNotice("Copy prepared. Save to create it.");};
  async function save(value:Editor,quiet=false){
