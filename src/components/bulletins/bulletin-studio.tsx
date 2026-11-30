@@ -4,7 +4,7 @@ import Image from "next/image";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 import {Bulletin,BulletinBlock,BulletinKind,BulletinLayout,BulletinStatus,BulletinPanel,bulletinKinds,bulletinPanels,createBlock,initialBlocks,longDate,nextSunday,normalizePanels,panelBlocks} from "@/lib/bulletins";
 import type {ChurchEvent} from "@/lib/church-events";
-import {Announcement,availableForBulletin} from "@/lib/announcements";
+import {Announcement,availableForBulletin,announcementEventDate} from "@/lib/announcements";
 type Editor={id:string|null;title:string;sunday_date:string;layout:BulletinLayout;status:BulletinStatus;blocks:BulletinBlock[]};
 const makeEditor=():Editor=>({id:null,title:"Sunday Bulletin",sunday_date:nextSunday(),layout:"folded",status:"draft",blocks:initialBlocks()});
 const kindLabels:Record<BulletinKind,string>={heading:"Heading",text:"Paragraph",event:"Church event",image:"Image",divider:"Divider",link:"Link",qr:"QR code"};
@@ -114,7 +114,7 @@ export function BulletinStudio(){
  const addAnnouncement=(id:string)=>{
  const a=announcements.find(x=>x.id===id);
  if(!a||!current||!availableForBulletin(a,current.sunday_date))return;
- edit(v=>({...v,blocks:[...v.blocks,{id:crypto.randomUUID(),kind:"text",panel:activePanel,title:a.title,body:a.title+"\n"+a.body+(a.link_url?"\n"+a.link_url:""),url:""}]}));
+ edit(v=>({...v,blocks:[...v.blocks,{id:crypto.randomUUID(),kind:"text",panel:activePanel,title:a.title,body:a.title+(a.event_starts_on?"\n"+announcementEventDate(a):"")+"\n"+a.body+(a.link_url?"\n"+a.link_url:""),url:""}]}));
  };
  const addEvent=(eventId:string)=>{const e=events.find(v=>v.id===eventId);if(!e)return;const d=new Intl.DateTimeFormat("en-US",{dateStyle:"medium",timeStyle:"short",timeZone:"America/New_York"}).format(new Date(e.starts_at));edit(v=>({...v,blocks:[...v.blocks,{id:crypto.randomUUID(),kind:"event",panel:activePanel,title:e.title,body:d+(e.location?" · "+e.location:""),url:"https://saltlightchurch.vercel.app/events/"+e.id}]}));};
  useEffect(()=>{
@@ -167,7 +167,7 @@ export function BulletinStudio(){
   <div className="bulletin-add">{bulletinKinds.map(kind=><button type="button" key={kind} onClick={()=>edit(v=>({...v,blocks:[...v.blocks,createBlock(kind,activePanel)]}))}>+ {kindLabels[kind]}</button>)}</div>
   {events.length>0&&<label className="bulletin-event-picker">Insert upcoming event<select defaultValue="" onChange={e=>{addEvent(e.target.value);e.target.value="";}}><option value="">Choose event…</option>{events.filter(e=>new Date(e.starts_at)>new Date()).slice(0,100).map(e=><option key={e.id} value={e.id}>{e.title} — {new Date(e.starts_at).toLocaleDateString()}</option>)}</select></label>}
   {current&&<label className="bulletin-event-picker">Insert approved announcement<select defaultValue="" onChange={e=>{addAnnouncement(e.target.value);e.target.value="";}}><option value="">Choose announcement…</option>{announcements.filter(a=>availableForBulletin(a,current.sunday_date)).map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>}
-  <p className="church-form-hint">Approved announcements are inserted as editable text snapshots; changes in the Announcements Center will not overwrite a saved bulletin.</p>
+  <p className="church-form-hint">Only announcements approved for this Sunday appear here. Select one to insert it as an editable text block; it is not added automatically. Later edits to the announcement do not overwrite saved bulletins.</p>
   <div className="bulletin-block-list">{panelContent.map((block,index)=><div className="bulletin-block-editor" key={block.id} draggable onDragStart={e=>{setDrag(block.id);e.dataTransfer.effectAllowed="move";}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(drag)moveWithin(drag,block.id);setDrag(null);}} onDragEnd={()=>setDrag(null)}>
    <div className="bulletin-block-bar"><span aria-hidden="true">⠿</span><strong>{kindLabels[block.kind]}</strong><div><button type="button" aria-label="Move block up" disabled={index===0} onClick={()=>moveWithin(block.id,panelContent[index-1].id)}>↑</button><button type="button" aria-label="Move block down" disabled={index===panelContent.length-1} onClick={()=>moveWithin(block.id,panelContent[index+1].id)}>↓</button><button type="button" aria-label="Remove block" onClick={()=>edit(v=>({...v,blocks:v.blocks.filter(b=>b.id!==block.id)}))}>Remove</button></div></div>
    <label>Panel<select value={block.panel||activePanel} onChange={e=>setBlockPanel(block.id,e.target.value as BulletinPanel)}>{bulletinPanels.map(p=><option key={p} value={p}>{panelNames[p]}</option>)}</select></label>
