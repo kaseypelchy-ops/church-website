@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 import Image from "next/image";
 import { Suspense } from "react";
 import Link from "next/link";
+import { PublicAnnouncements } from "@/components/announcements/public-announcements";
 import { EventExplorer } from "@/components/events/event-explorer";
 import { listPublicEvents } from "@/lib/church-events";
 
@@ -33,6 +34,7 @@ export default function EventsPage() {
         <div className="events-directory-heading"><p className="eyebrow dark">WHAT&apos;S COMING UP</p><h2>Upcoming at Salt & Light.</h2></div>
         <Suspense fallback={<p className="church-empty-events">Loading church events…</p>}><PublicEvents /></Suspense>
       </section>
+      <Suspense fallback={null}><PublicAnnouncements/></Suspense>
       <section className="event-highlight">
         <div className="event-highlight-image"><Image src="/images/placeholders/landscape/missions-outreach.jpg" alt="Church outreach placeholder" width={1600} height={1000}/></div>
         <div className="event-highlight-copy">
