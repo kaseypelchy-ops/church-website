@@ -31,7 +31,7 @@ function PrintedBlock({block}:{block:BulletinBlock}){
 }
 function BulletinPrint({value}:{value:Editor}){
  const cover=<div className="bulletin-cover">
-  <div className="bulletin-cover-inner"><div className="bulletin-cross">✝</div><div className="bulletin-mark">SALT & LIGHT CHURCH</div><h2>{value.title}</h2><div className="bulletin-cover-line"/><p>{longDate(value.sunday_date)}</p><div className="bulletin-cover-bottom">WORSHIP · COMMUNITY · SERVICE</div></div>
+  <div className="bulletin-cover-inner"><div className="bulletin-cover-logo"><Image src="/images/brand/salt-and-light-primary.png" alt="Salt & Light Church official logo" width={330} height={100} priority sizes="(max-width: 800px) 200px, 280px"/></div><div className="bulletin-cover-line"/><h2>{value.title}</h2><p className="bulletin-cover-date">{longDate(value.sunday_date)}</p><div className="bulletin-cover-bottom">WORSHIP · COMMUNITY · SERVICE</div></div>
   {panelBlocks(value.blocks,"cover").length>0&&<div className="bulletin-cover-added">{panelBlocks(value.blocks,"cover").map(b=><PrintedBlock block={b} key={b.id}/>)}</div>}
  </div>;
  const insideLeft=<div className="bulletin-print-content">{panelBlocks(value.blocks,"inside-left").map(b=><PrintedBlock block={b} key={b.id}/>)}</div>;
