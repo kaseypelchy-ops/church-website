@@ -13,3 +13,6 @@ Migration 006_church_bulletins.sql adds a staff-only RLS table. Staff access use
 Existing bulletins are preserved. Legacy blocks with no panel assignment are split between inside-left and inside-right when opened, then saved with explicit panel identifiers. The cover and back cover are composed automatically, with optional additional blocks. Staff choose a panel, drag/reorder blocks there, or change a block's panel dropdown. Event URLs render as compact scannable QR codes instead of multi-line raw URLs. Each sheet has fixed US Letter print dimensions. The editor checks overflow via scroll dimensions of the on-screen panels and prevents printing if overflow is detected (browser printing may still vary: always inspect paper output).
 
 QR codes are loaded from api.qrserver.com based only on publicly accessible URLs. No contact, member or pastoral data should ever be entered as a QR destination. Printing QR codes requires network access and must be checked by scanning a test print.
+
+## Official cover logo
+The front-cover layout uses the same official `public/images/brand/salt-and-light-primary.png` file as the website header. It is centered and scaled for both folded and full-page printing. No saved bulletin content or database schema changes are required. Ensure background graphics are enabled in browser print settings to retain the forest-green cover.

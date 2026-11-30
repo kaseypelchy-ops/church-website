@@ -4620,3 +4620,64 @@ footer {
  .bulletin-print--letter .bulletin-cover{min-height:1.8in;height:auto}
  .bulletin-qr img{print-color-adjust:exact}
 }
+
+/* Bulletin front cover: official church logo instead of decorative cross */
+.bulletin-cover-inner{
+  gap: clamp(16px, 2.3vw, 27px);
+  padding: clamp(25px, 3vw, 45px) clamp(24px, 3.3vw, 52px);
+}
+.bulletin-cover-logo{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:min(100%,310px);
+  margin:0 auto;
+}
+.bulletin-cover-logo img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:115px;
+  object-fit:contain;
+  object-position:center;
+}
+.bulletin-cover-inner h2{
+  max-width:100%;
+  font-size:clamp(1.85rem,3.1vw,2.85rem);
+  line-height:1.12;
+  font-weight:500;
+  text-wrap:balance;
+}
+.bulletin-cover-date{
+  letter-spacing:.025em;
+  font-size:.95rem!important;
+}
+.bulletin-cover-line{
+  width:78px;
+  height:1px;
+  background:#d7aa4a;
+}
+.bulletin-cover-bottom{
+  letter-spacing:.16em;
+  line-height:1.5;
+}
+@media(max-width:800px){
+ .bulletin-cover-logo{width:min(100%,230px)}
+ .bulletin-cover-inner{padding:20px 14px;gap:14px}
+ .bulletin-cover-inner h2{font-size:clamp(1.3rem,3vw,2rem)}
+ .bulletin-cover-date{font-size:.72rem!important}
+ .bulletin-cover-bottom{font-size:.5rem}
+}
+@media print{
+ .bulletin-cover-inner{
+   padding:.32in .3in!important;
+   gap:.18in!important;
+ }
+ .bulletin-cover-logo{width:2.8in;max-width:100%}
+ .bulletin-cover-logo img{max-height:1.05in}
+ .bulletin-cover-inner h2{font-size:23pt}
+ .bulletin-cover-date{font-size:10pt!important}
+ .bulletin-cover-bottom{font-size:7pt}
+ .bulletin-print--letter .bulletin-cover-logo{width:2.3in}
+ .bulletin-print--letter .bulletin-cover-logo img{max-height:.7in}
+}
