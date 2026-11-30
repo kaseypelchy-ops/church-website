@@ -1,6 +1,6 @@
 # Event registration, attendance, and confirmations
 
-The site supports visitor signup, a private attendee list, check-in, attendee corrections, reversible cancellation, and optional confirmation email. Registration and attendance work without an email provider.
+The site supports visitor signup, a private attendee list with search and CSV export, check-in, attendee corrections, reversible cancellation, and optional confirmation email. Registration and attendance work without an email provider.
 
 ## Enable registration management
 
@@ -15,12 +15,16 @@ For a fresh database, apply migrations 001, 002, then 003 in order. Follow [EVEN
 
 ## Organizer workflow
 
+- **Search attendees** finds a name or email within the selected **Active**, **Cancelled**, or **All** view. Search ignores capitalization and surrounding spaces. The filter counts always describe the whole event; the result count shows how many registrations match the current search.
+- **Export CSV** downloads exactly the registrations shown by the current status filter and search, using the most recently loaded attendee data. Choose **All** and clear the search for the complete event roster, or choose **Active** for the current guest list. Use **Refresh** first to pick up signups and changes from other admins. Export is unavailable when there are no matching registrations or while data is loading or being saved.
 - **Edit attendee** corrects the name or email. Saving does not send a message. If the email changes, the corrected address can receive a new confirmation through **Send confirmation**.
 - **Cancel registration** retains the record, clears attendance, and moves it to **Cancelled**. Active and attended counts exclude cancelled registrations.
 - **Restore registration** returns the attendee to Active without marking attendance. It does not send another message automatically.
 - **Mark attended / Undo check-in** works for active registrations.
 - **Registrations** remains available when you disable new signups for an event.
 - **Refresh** reloads saved status. Closing the panel, switching events, or signing out discards the attendee data from that panel.
+
+CSV files include the event title and date, attendee name and email, registration status, attendance status, and registration/check-in/cancellation dates. Dates use Eastern Time and include EST or EDT. Files open in spreadsheet applications with Unicode names preserved; text that could be interpreted as a spreadsheet formula is exported as text. Downloads are created in the administrator's browser from the private attendee list. They do not send email or create a public attendee link.
 
 An email can register only once per event, including cancelled records. Repeating a public signup leaves the original record unchanged; it never corrects details or restores a cancellation. Staff should edit or restore the existing registration. The public response intentionally does not disclose whether that email was already registered.
 

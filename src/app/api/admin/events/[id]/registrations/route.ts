@@ -26,6 +26,16 @@ type StoredRegistration = {
   confirmation?: { status: string; sent_at: string | null } | { status: string; sent_at: string | null }[] | null;
 };
 
+function isStoredRegistration(value: unknown): value is StoredRegistration {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.id === "string" && REGISTRATION_UUID.test(row.id)
+    && typeof row.attendee_name === "string" && typeof row.attendee_email === "string"
+    && typeof row.created_at === "string" && Number.isFinite(Date.parse(row.created_at))
+    && (row.checked_in_at === null || (typeof row.checked_in_at === "string" && Number.isFinite(Date.parse(row.checked_in_at))))
+    && (row.cancelled_at === undefined || row.cancelled_at === null || (typeof row.cancelled_at === "string" && Number.isFinite(Date.parse(row.cancelled_at))));
+}
+
 export async function GET(request: NextRequest, context: Context) {
   const { id } = await context.params;
   if (!REGISTRATION_UUID.test(id)) return json({ error: "Invalid event ID." }, 400);
@@ -37,19 +47,51 @@ export async function GET(request: NextRequest, context: Context) {
   query.searchParams.set("event_id", `eq.${id}`);
   query.searchParams.set("order", "created_at.asc,id.asc");
   query.searchParams.set("select", `${legacyFields},cancelled_at,confirmation:registration_confirmation_emails(status,sent_at)`);
+  query.searchParams.set("limit", "1000");
   try {
-    let response = await fetch(query, { headers: publicHeaders(token), cache: "no-store", signal: AbortSignal.timeout(10_000) });
-    let data = await response.json().catch(() => null);
+    const headers = new Headers(publicHeaders(token));
+    headers.set("Prefer", "count=exact");
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(25_000)]);
+    const rows: StoredRegistration[] = [];
+    const seen = new Set<string>();
+    let total: number | undefined;
     let managementReady = true;
-    if (!response.ok && schemaErrors.has(data?.code)) {
-      // Rollout can precede the SQL migration without hiding the current attendee list.
-      managementReady = false;
-      query.searchParams.set("select", legacyFields);
-      response = await fetch(query, { headers: publicHeaders(token), cache: "no-store", signal: AbortSignal.timeout(10_000) });
-      data = await response.json().catch(() => null);
+    while (true) {
+      query.searchParams.set("offset", String(rows.length));
+      const response = await fetch(query, { headers, cache: "no-store", signal });
+      const data = await response.json().catch(() => null);
+      if (!response.ok && rows.length === 0 && managementReady && schemaErrors.has(data?.code)) {
+        // Rollout can precede the SQL migration without hiding the current attendee list.
+        managementReady = false;
+        query.searchParams.set("select", legacyFields);
+        continue;
+      }
+      if (!response.ok || !Array.isArray(data)) return storageError(response.status, data?.code);
+
+      // A short page can mean the project's row cap, not the end of the list.
+      // Require the exact total so check-in search and CSV never silently omit a page.
+      const range = response.headers.get("Content-Range")?.match(/^(?:(\d+)-(\d+)|\*)\/(\d+)$/);
+      if (!range) return storageError(503);
+      const pageTotal = Number(range[3]);
+      if (!Number.isSafeInteger(pageTotal) || pageTotal < 0 || data.length > 1000) return storageError(503);
+      if (total !== undefined && total !== pageTotal) {
+        return json({ error: "Registrations changed while loading. Refresh and try again." }, 409);
+      }
+      total = pageTotal;
+      if (data.length === 0) {
+        if (range[1] !== undefined || total !== rows.length) return storageError(503);
+        break;
+      }
+      if (Number(range[1]) !== rows.length || Number(range[2]) !== rows.length + data.length - 1
+        || rows.length + data.length > total || !data.every(isStoredRegistration)) return storageError(503);
+      for (const row of data) {
+        if (seen.has(row.id)) return json({ error: "Registrations changed while loading. Refresh and try again." }, 409);
+        seen.add(row.id);
+        rows.push(row);
+      }
+      if (rows.length === total) break;
     }
-    if (!response.ok || !Array.isArray(data)) return storageError(response.status, data?.code);
-    const registrations = (data as StoredRegistration[]).map((row) => {
+    const registrations = rows.map((row) => {
       const confirmation = Array.isArray(row.confirmation) ? row.confirmation[0] : row.confirmation;
       return {
         id: row.id, attendee_name: row.attendee_name, attendee_email: row.attendee_email,
