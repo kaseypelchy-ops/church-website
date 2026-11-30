@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 export const metadata: Metadata = {
-  title: "Welcome & Sunday Worship",
+  title: "Salt & Light Church | Sunday Worship in Port Allegany",
   description: "Visit Salt & Light Church in Port Allegany, Pennsylvania. Join Sunday worship at 10:00 AM and discover opportunities to grow and serve.",
   alternates: { canonical: "https://saltlightchurch.vercel.app/" },
 };
