@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import {MediaPicker} from "@/components/admin/media-picker";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 import {Bulletin,BulletinBlock,BulletinKind,BulletinLayout,BulletinStatus,BulletinPanel,bulletinKinds,bulletinPanels,createBlock,initialBlocks,longDate,nextSunday,normalizePanels,panelBlocks} from "@/lib/bulletins";
 import type {ChurchEvent} from "@/lib/church-events";
@@ -140,7 +141,7 @@ export function BulletinStudio(){
  return <div className="church-admin-wrap bulletin-studio">
  <div className="church-admin-header"><p className="eyebrow dark">SALT & LIGHT CHURCH</p><h1>Sunday Bulletin Studio</h1><p>Create, rearrange, reuse, and print church bulletins without design software.</p></div>
  {!ready?<p>Checking staff access…</p>:!signedIn?<section className="church-admin-panel"><h2>Administrator sign in</h2><form className="church-event-form" onSubmit={signIn}><label>Email<input required type="email" autoComplete="username" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})}/></label><label>Password<input required type="password" autoComplete="current-password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})}/></label><button className="salt-button salt-button--dark" disabled={busy}>Sign in</button></form></section>:<>
- <nav className="church-admin-toolbar bulletin-no-print" aria-label="Admin navigation"><Link href="/admin">Dashboard</Link><Link href="/admin/events">Events</Link><Link href="/admin/announcements">Announcements</Link><Link href="/admin/inquiries">Messages</Link><Link href="/admin/volunteers">Volunteers</Link><button onClick={signOut} disabled={busy}>Sign out</button></nav>
+ <nav className="church-admin-toolbar bulletin-no-print" aria-label="Admin navigation"><Link href="/admin/media">Media Library</Link><Link href="/admin">Dashboard</Link><Link href="/admin/events">Events</Link><Link href="/admin/announcements">Announcements</Link><Link href="/admin/inquiries">Messages</Link><Link href="/admin/volunteers">Volunteers</Link><button onClick={signOut} disabled={busy}>Sign out</button></nav>
  <div className="bulletin-workspace">
  <aside className="church-admin-panel bulletin-sidebar bulletin-no-print">
   <h2>Bulletin history</h2><button type="button" className="salt-button salt-button--dark" onClick={newBulletin}>+ New bulletin</button>
@@ -173,6 +174,7 @@ export function BulletinStudio(){
    <label>Panel<select value={block.panel||activePanel} onChange={e=>setBlockPanel(block.id,e.target.value as BulletinPanel)}>{bulletinPanels.map(p=><option key={p} value={p}>{panelNames[p]}</option>)}</select></label>
    {block.kind!=="divider"&&block.kind!=="text"&&<label>{block.kind==="image"?"Caption":block.kind==="heading"?"Heading":"Title"}<input value={block.title} maxLength={180} onChange={e=>update(block.id,{title:e.target.value})}/></label>}
    {["text","event","link"].includes(block.kind)&&<label>{block.kind==="text"?"Paragraph":"Details"}<textarea rows={3} maxLength={3000} value={block.body} onChange={e=>update(block.id,{body:e.target.value})}/></label>}
+   {block.kind==="image"&&<MediaPicker value={block.url} onChoose={url=>update(block.id,{url})}/>}
    {["image","link","event","qr"].includes(block.kind)&&<label>{block.kind==="image"?"Image URL (https://…)":block.kind==="qr"?"QR destination (public URL)":"Web link (optional)"}<input type="url" maxLength={500} placeholder="https://" value={block.url} onChange={e=>update(block.id,{url:e.target.value})}/></label>}
   </div>)}</div>
  </section>

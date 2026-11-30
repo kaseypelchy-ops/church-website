@@ -1,0 +1,3 @@
+# Church Media Library
+The administrator-only Media Library is at /admin/media. Approved staff can upload JPEG/PNG/WebP images up to 4 MB. Public church media is served from Supabase Storage bucket church-media. Uploads and deletion use the existing event_admins allowlist and Storage RLS; no service-role key is used.
+Staff can select uploaded images from announcement editing and bulletin image blocks. Uploaded images are public: never upload private member, child, pastoral, or confidential photographs. The current list shows up to 100 images. Deleting used images breaks historical/public references; use deletion sparingly.
