@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Missions & Outreach",
+  description: "See how Salt & Light Church serves neighbors through missions, outreach, and practical community projects.",
+  alternates: { canonical: "https://saltlightchurch.vercel.app/missions" },
+};
+
 import Image from "next/image";
 import { SiteButtonLink } from "@/components/ui/site-button";
 

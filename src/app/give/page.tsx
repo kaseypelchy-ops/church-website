@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Giving",
+  description: "Learn about supporting ministry, missions, and community outreach through Salt & Light Church.",
+  alternates: { canonical: "https://saltlightchurch.vercel.app/give" },
+};
+
 import Image from "next/image";
 import Link from "next/link";
 import { SiteButtonLink } from "@/components/ui/site-button";
@@ -71,7 +78,7 @@ export default function GivePage() {
           </div>
 
           <div className="giving-action">
-            <SiteButtonLink href="/visit" variant="light">Ask About Giving</SiteButtonLink>
+            <SiteButtonLink href="/contact" variant="light">Ask About Giving</SiteButtonLink>
 
             <small>Online giving link pending confirmation from church leadership.</small>
           </div>

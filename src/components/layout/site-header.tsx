@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { SiteButtonLink } from "@/components/ui/site-button";
@@ -17,6 +17,12 @@ const navigation = [
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const handleEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [open]);
 
   return (
     <header className="site-header shared-header">
@@ -53,6 +59,7 @@ export default function SiteHeader() {
         type="button"
         aria-label={open ? "Close navigation" : "Open navigation"}
         aria-expanded={open}
+        aria-controls="site-mobile-navigation"
         onClick={() => setOpen((value) => !value)}
       >
         <span />
@@ -60,7 +67,7 @@ export default function SiteHeader() {
         <span />
       </button>
 
-      <div className={`mobile-menu ${open ? "mobile-menu-open" : ""}`}>
+      <div id="site-mobile-navigation" className={`mobile-menu ${open ? "mobile-menu-open" : ""}`}>
         <nav aria-label="Mobile navigation">
           {navigation.map((item) => (
             <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>

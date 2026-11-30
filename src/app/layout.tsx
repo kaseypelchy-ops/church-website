@@ -21,7 +21,8 @@ export const metadata: Metadata = {
     template: "%s | Salt & Light Church",
   },
   description:
-    "Salt & Light Church — worship, community, discipleship, missions, and service.",
+    "Salt & Light Church in Port Allegany, Pennsylvania — Sunday worship at 10:00 AM, ministries, events, and community service.",
+  metadataBase: new URL("https://saltlightchurch.vercel.app"),
   icons: {
     icon: "/images/brand/salt-and-light-mark.svg",
     shortcut: "/images/brand/salt-and-light-mark.svg",
@@ -37,8 +38,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${serif.variable} ${sans.variable}`}>
+        <a className="skip-to-content" href="#main-content">Skip to main content</a>
         <SiteHeader />
-        {children}
+        <div id="main-content" tabIndex={-1}>{children}</div>
         <SiteFooter />
       </body>
     </html>

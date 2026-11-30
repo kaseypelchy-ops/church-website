@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "About Our Church",
+  description: "Learn about Salt & Light Church, our community, and our commitment to worship, discipleship, and local service in Port Allegany.",
+  alternates: { canonical: "https://saltlightchurch.vercel.app/about" },
+};
+
 import Image from "next/image";
 import Link from "next/link";
 import { SiteButtonLink } from "@/components/ui/site-button";

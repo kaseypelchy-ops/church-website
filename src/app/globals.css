@@ -4503,3 +4503,9 @@ footer {
     line-height: 1.14 !important;
   }
 }
+
+/* Audit: keyboard access and responsive navigation refinements */
+.skip-to-content { position: fixed; z-index: 10000; top: 12px; left: 12px; transform: translateY(-160%); background: var(--brand-cream); color: var(--brand-green-deep); border: 2px solid var(--brand-gold); padding: 14px 18px; font-size: 1rem; font-weight: 700; text-decoration: none; }
+.skip-to-content:focus { transform: translateY(0); outline: 3px solid var(--brand-gold); outline-offset: 3px; }
+.mobile-menu-toggle:focus-visible, .mobile-menu a:focus-visible, .desktop-nav a:focus-visible { outline: 3px solid var(--brand-gold); outline-offset: 4px; }
+@media (max-width: 980px) { .mobile-menu-open { max-height: calc(100dvh - 88px); overflow-y: auto; overscroll-behavior: contain; } }
