@@ -25,7 +25,7 @@ function PrintedBlock({block}:{block:BulletinBlock}){
  if(block.kind==="qr")return <BulletinQr url={block.url} label={block.title||"Visit the church website"}/>;
  if(block.kind==="image")return block.url?<figure className="bulletin-image"><Image unoptimized src={block.url} width={800} height={440} alt={block.title||"Church bulletin illustration"}/>{block.title&&<figcaption>{block.title}</figcaption>}</figure>:null;
  if(block.kind==="heading")return <h3>{block.title}</h3>;
- if(block.kind==="link")return <p className="bulletin-link"><strong>{block.title||"Learn more"}:</strong> {block.body||"More information online."}{block.url&&<span className="bulletin-short-url"> {new URL(block.url).hostname}</span>}</p>;
+ if(block.kind==="link")return <p className="bulletin-link"><strong>{block.title||"Learn more"}:</strong> {block.body||"More information online."}{block.url&&<span className="bulletin-short-url"> {block.url.split("/")[2]||block.url}</span>}</p>;
  if(block.kind==="event")return <div className="bulletin-event"><div><strong>{block.title}</strong><p>{block.body}</p></div>{block.url&&<BulletinQr url={block.url} label="Event details" compact/>}</div>;
  return <p className="bulletin-paragraph">{block.body}</p>;
 }
@@ -37,12 +37,12 @@ function BulletinPrint({value}:{value:Editor}){
  const insideLeft=<div className="bulletin-print-content">{panelBlocks(value.blocks,"inside-left").map(b=><PrintedBlock block={b} key={b.id}/>)}</div>;
  const insideRight=<div className="bulletin-print-content">{panelBlocks(value.blocks,"inside-right").map(b=><PrintedBlock block={b} key={b.id}/>)}</div>;
  const back=<div className="bulletin-back">
-  <div><div className="bulletin-back-kicker">SALT & LIGHT CHURCH</div><h3>You're welcome here.</h3><p>Worship together. Grow in faith. Serve our neighbors.</p></div>
-  <div className="bulletin-back-details"><p><strong>Sunday Worship</strong><span>10:00 AM</span></p><p><strong>Children's Church</strong><span>10:00 AM · Kid Zone</span></p><p><strong>Location</strong><span>Port Allegany, Pennsylvania</span></p></div>
+  <div><div className="bulletin-back-kicker">SALT & LIGHT CHURCH</div><h3>You&apos;re welcome here.</h3><p>Worship together. Grow in faith. Serve our neighbors.</p></div>
+  <div className="bulletin-back-details"><p><strong>Sunday Worship</strong><span>10:00 AM</span></p><p><strong>Children&apos;s Church</strong><span>10:00 AM · Kid Zone</span></p><p><strong>Location</strong><span>Port Allegany, Pennsylvania</span></p></div>
   {panelBlocks(value.blocks,"back").map(b=><PrintedBlock block={b} key={b.id}/>)}
   <div className="bulletin-back-connect"><BulletinQr url="https://saltlightchurch.vercel.app" label="Events · Ministries · Contact" compact/><small>saltlightchurch.vercel.app</small></div>
  </div>;
- if(value.layout==="letter")return <div className="bulletin-print bulletin-print--letter"><div className="bulletin-page">{cover}<div className="bulletin-print-content">{value.blocks.filter(b=>b.panel!=="cover"&&b.panel!=="back").map(b=><PrintedBlock block={b} key={b.id}/>)}</div><div className="bulletin-print-footer">Salt & Light Church · Port Allegany, Pennsylvania · Sunday Worship 10:00 AM</div></div></div>;
+ if(value.layout==="letter")return <div className="bulletin-print bulletin-print--letter"><div className="bulletin-page">{cover}<div className="bulletin-print-content">{value.blocks.map(b=><PrintedBlock block={b} key={b.id}/>)}</div><div className="bulletin-print-footer">Salt & Light Church · Port Allegany, Pennsylvania · Sunday Worship 10:00 AM</div></div></div>;
  return <div className="bulletin-print bulletin-print--folded">
   <div className="bulletin-sheet"><div className="bulletin-panel bulletin-panel--back">{back}</div><div className="bulletin-panel bulletin-panel--cover">{cover}</div></div>
   <div className="bulletin-sheet"><div className="bulletin-panel bulletin-panel--inside-left">{insideLeft}</div><div className="bulletin-panel bulletin-panel--inside-right">{insideRight}</div></div>
