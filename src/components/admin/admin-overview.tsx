@@ -15,12 +15,13 @@ export function AdminOverview(){
  const [ready,setReady]=useState(false),[signedIn,setSignedIn]=useState(false);
  const [data,setData]=useState<Overview|null>(null);
  const [bulletins,setBulletins]=useState<Bulletin[]>([]);
+ const [today,setToday]=useState("");
  const [bulletinError,setBulletinError]=useState(false);
  const [login,setLogin]=useState({email:"",password:""});
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
  const refresh=useCallback(async()=>{
   const result=await request("/api/admin/overview") as Overview;
-  setData(result);setSignedIn(true);
+  setData(result);setSignedIn(true);setToday(new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"}));
   try{const list=await request("/api/admin/bulletins") as Bulletin[];setBulletins(list);setBulletinError(false);}
   catch{setBulletinError(true);}
  },[]);
@@ -28,6 +29,7 @@ export function AdminOverview(){
   let active=true;
   Promise.allSettled([request("/api/admin/overview"),request("/api/admin/bulletins")]).then(results=>{
    if(!active)return;
+   setToday(new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"}));
    if(results[0].status==="fulfilled"){setData(results[0].value as Overview);setSignedIn(true);}
    else setSignedIn(false);
    if(results[1].status==="fulfilled"){setBulletins(results[1].value as Bulletin[]);setBulletinError(false);}
@@ -44,8 +46,7 @@ export function AdminOverview(){
  const sortedBulletins=[...bulletins].sort((a,b)=>b.sunday_date.localeCompare(a.sunday_date)||b.updated_at.localeCompare(a.updated_at));
  const finalBulletins=sortedBulletins.filter(b=>b.status==="published");
  const drafts=sortedBulletins.filter(b=>b.status==="draft");
- const nowDate=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
- const pastBulletins=sortedBulletins.filter(b=>b.sunday_date<nowDate);
+ const pastBulletins=sortedBulletins.filter(b=>today&&b.sunday_date<today);
  const recent=sortedBulletins.slice(0,5);
  const cards=[
  {name:"Upcoming events",value:data?.upcomingEvents,href:"/admin/events",action:"Manage events",detail:"Published future events"},
