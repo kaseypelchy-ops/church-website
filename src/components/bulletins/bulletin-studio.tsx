@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import {useSearchParams} from "next/navigation";
 import Image from "next/image";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 import {Bulletin,BulletinBlock,BulletinKind,BulletinLayout,BulletinStatus,BulletinPanel,bulletinKinds,bulletinPanels,createBlock,initialBlocks,longDate,nextSunday,normalizePanels,panelBlocks} from "@/lib/bulletins";
@@ -52,6 +53,11 @@ export function BulletinStudio(){
  const [ready,setReady]=useState(false),[signedIn,setSignedIn]=useState(false),[busy,setBusy]=useState(false);
  const [login,setLogin]=useState({email:"",password:""}),[items,setItems]=useState<Bulletin[]>([]),[events,setEvents]=useState<ChurchEvent[]>([]);
  const [current,setCurrent]=useState<Editor|null>(null),[dirty,setDirty]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const params=useSearchParams();
+ const [historyQuery,setHistoryQuery]=useState("");
+ const [historyStatus,setHistoryStatus]=useState<"all"|"draft"|"published">("all");
+ const [historyYear,setHistoryYear]=useState("all");
+ const handledQuery=useRef<string|null>(null);
  const [drag,setDrag]=useState<string|null>(null);
  const [activePanel,setActivePanel]=useState<BulletinPanel>("inside-left");
  const [overflows,setOverflows]=useState<string[]>([]);
@@ -64,6 +70,18 @@ export function BulletinStudio(){
  const edit=(change:(v:Editor)=>Editor)=>{editVersion.current++;setCurrent(v=>v?change(v):v);setDirty(true);setNotice("");};
  const update=(id:string,part:Partial<BulletinBlock>)=>edit(v=>({...v,blocks:v.blocks.map(b=>b.id===id?{...b,...part}:b)}));
  const open=(b:Bulletin)=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;editVersion.current++;setCurrent({id:b.id,title:b.title,sunday_date:b.sunday_date,layout:b.layout,status:b.status,blocks:normalizePanels(b.blocks)});setDirty(false);setError("");setNotice("");};
+ useEffect(()=>{
+  if(!signedIn||!ready||handledQuery.current===params.toString())return;
+  const target=params.get("bulletin");
+  if(target){
+   const match=items.find(b=>b.id===target);
+   if(match){setCurrent({id:match.id,title:match.title,sunday_date:match.sunday_date,layout:match.layout,status:match.status,blocks:normalizePanels(match.blocks)});setDirty(false);setError("");}
+   else setError("That bulletin could not be found in the loaded archive.");
+  }else if(params.get("new")==="1"){
+   const next=makeEditor();setCurrent({...next,blocks:normalizePanels(next.blocks)});setDirty(true);setActivePanel("inside-left");
+  }
+  handledQuery.current=params.toString();
+ },[ready,signedIn,params,items]);
  const newBulletin=()=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;editVersion.current++;setCurrent(v=>{void v;const n=makeEditor();return {...n,blocks:normalizePanels(n.blocks)};});setActivePanel("inside-left");setDirty(true);setError("");setNotice("");};
  const duplicate=()=>{if(!current)return;editVersion.current++;setCurrent({...current,id:null,title:current.title+" (copy)",status:"draft",sunday_date:nextSunday(),blocks:normalizePanels(current.blocks).map(b=>({...b,id:crypto.randomUUID()}))});setDirty(true);setNotice("Copy prepared. Save to create it.");};
  async function save(value:Editor,quiet=false){
@@ -94,6 +112,11 @@ export function BulletinStudio(){
   document.fonts?.ready.then(inspect).catch(()=>{});
   return ()=>resize.disconnect();
  },[current]);
+ const years=Array.from(new Set(items.map(x=>x.sunday_date.slice(0,4)))).sort((a,b)=>b.localeCompare(a));
+ const matchingBulletins=items.filter(b=>(historyStatus==="all"||b.status===historyStatus)
+  &&(historyYear==="all"||b.sunday_date.startsWith(historyYear))
+  &&(!historyQuery.trim()||(b.title+" "+b.sunday_date).toLowerCase().includes(historyQuery.toLowerCase().trim())))
+  .sort((a,b)=>b.sunday_date.localeCompare(a.sunday_date)||b.updated_at.localeCompare(a.updated_at));
  const panelContent=current?panelBlocks(current.blocks,activePanel):[];
  const moveWithin=(id:string,target:string)=>{
   if(!current||id===target)return;
@@ -107,8 +130,15 @@ export function BulletinStudio(){
  <nav className="church-admin-toolbar bulletin-no-print" aria-label="Admin navigation"><Link href="/admin">Dashboard</Link><Link href="/admin/events">Events</Link><Link href="/admin/inquiries">Messages</Link><Link href="/admin/volunteers">Volunteers</Link><button onClick={signOut} disabled={busy}>Sign out</button></nav>
  <div className="bulletin-workspace">
  <aside className="church-admin-panel bulletin-sidebar bulletin-no-print">
-  <h2>Saved bulletins</h2><button type="button" className="salt-button salt-button--dark" onClick={newBulletin}>+ New bulletin</button>
-  {items.length===0?<p>No saved bulletins yet.</p>:<div className="bulletin-library">{items.map(b=><button key={b.id} type="button" className={current?.id===b.id?"is-active":""} onClick={()=>open(b)}><strong>{b.title}</strong><span>{longDate(b.sunday_date)} · {b.status}</span></button>)}</div>}
+  <h2>Bulletin history</h2><button type="button" className="salt-button salt-button--dark" onClick={newBulletin}>+ New bulletin</button>
+  <p className="church-form-hint">Browse saved editions, including previous Sundays.</p>
+  <div className="bulletin-history-filters">
+   <label>Search<input type="search" value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)} placeholder="Title or YYYY-MM-DD"/></label>
+   <label>Status<select value={historyStatus} onChange={e=>setHistoryStatus(e.target.value as "all"|"draft"|"published")}><option value="all">All statuses</option><option value="draft">Drafts</option><option value="published">Final / approved</option></select></label>
+   <label>Year<select value={historyYear} onChange={e=>setHistoryYear(e.target.value)}><option value="all">All years</option>{years.map(y=><option key={y} value={y}>{y}</option>)}</select></label>
+  </div>
+  <p className="church-form-hint" role="status">Showing {matchingBulletins.length} of {items.length} loaded bulletins</p>
+  {items.length===0?<p>No saved bulletins yet.</p>:matchingBulletins.length===0?<p>No bulletins match these filters.</p>:<div className="bulletin-library">{matchingBulletins.map(b=><button key={b.id} type="button" className={current?.id===b.id?"is-active":""} onClick={()=>open(b)}><strong>{b.title}</strong><span>{longDate(b.sunday_date)}</span><span>{b.status==="published"?"Final / approved":"Draft"}</span></button>)}</div>}
  </aside>
  <div className="bulletin-main">
  {!current?<section className="church-admin-panel bulletin-no-print"><h2>Start a Sunday bulletin</h2><p>Choose New bulletin, or open an existing edition from the library. New bulletins begin with editable sample blocks.</p></section>:<>
