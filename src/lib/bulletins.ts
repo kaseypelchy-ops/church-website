@@ -1,10 +1,12 @@
-export const bulletinKinds=["heading","text","event","image","divider","link"] as const;
+export const bulletinKinds=["heading","text","event","image","divider","link","qr"] as const;
+export const bulletinPanels=["cover","inside-left","inside-right","back"] as const;
+export type BulletinPanel=typeof bulletinPanels[number];
 export type BulletinKind=typeof bulletinKinds[number];
 export type BulletinLayout="folded"|"letter";
 export type BulletinStatus="draft"|"published";
-export type BulletinBlock={id:string;kind:BulletinKind;title:string;body:string;url:string};
+export type BulletinBlock={id:string;kind:BulletinKind;title:string;body:string;url:string;panel?:BulletinPanel};
 export type Bulletin={id:string;title:string;sunday_date:string;layout:BulletinLayout;status:BulletinStatus;blocks:BulletinBlock[];created_at:string;updated_at:string};
-export const createBlock=(kind:BulletinKind):BulletinBlock=>({id:crypto.randomUUID(),kind,title:kind==="heading"?"Section heading":kind==="event"?"Church event":kind==="link"?"Connect with us":"",body:kind==="text"?"Add your announcement or service information.":"",url:""});
+export const createBlock=(kind:BulletinKind,panel:BulletinPanel="inside-left"):BulletinBlock=>({id:crypto.randomUUID(),kind,panel,title:kind==="heading"?"Section heading":kind==="event"?"Church event":kind==="link"?"Connect with us":kind==="qr"?"Scan to connect":"",body:kind==="text"?"Add your announcement or service information.":"",url:kind==="qr"?"https://saltlightchurch.vercel.app":""});
 export const initialBlocks=():BulletinBlock[]=>[
  {id:crypto.randomUUID(),kind:"heading",title:"Welcome to Worship",body:"",url:""},
  {id:crypto.randomUUID(),kind:"text",title:"",body:"We're glad you've joined us this Sunday.",url:""},
@@ -25,9 +27,19 @@ export function validateBulletin(input:unknown){
   if(!id||!validId.test(id)||seen.has(id)||!kind||!bulletinKinds.includes(kind as BulletinKind)||heading===null||body===null||url===null)return null;
   seen.add(id);
   if(url){try{const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))return null;}catch{return null;}}
-  blocks.push({id,kind:kind as BulletinKind,title:heading,body,url});
+  const panel=b.panel===undefined?undefined:bulletinPanels.includes(b.panel as BulletinPanel)?b.panel as BulletinPanel:null;
+  if(panel===null)return null;
+  blocks.push({id,kind:kind as BulletinKind,title:heading,body,url,...(panel?{panel}:{})});
  }
  return {title,sunday_date:date,layout:r.layout as BulletinLayout,status:r.status as BulletinStatus,blocks};
 }
 export function nextSunday(from=new Date()){const d=new Date(from.getFullYear(),from.getMonth(),from.getDate());d.setDate(d.getDate()+((7-d.getDay())%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 export function longDate(date:string){return new Intl.DateTimeFormat("en-US",{dateStyle:"full",timeZone:"UTC"}).format(new Date(date+"T12:00:00Z"));}
+
+export function normalizePanels(blocks:BulletinBlock[]):BulletinBlock[]{
+ const half=Math.ceil(blocks.length/2);
+ return blocks.map((b,index)=>({...b,panel:b.panel??(index<half?"inside-left":"inside-right")}));
+}
+export function panelBlocks(blocks:BulletinBlock[],panel:BulletinPanel){
+ return normalizePanels(blocks).filter(b=>b.panel===panel);
+}
