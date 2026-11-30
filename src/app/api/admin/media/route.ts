@@ -9,7 +9,7 @@ export async function GET(req:NextRequest){
  const token=await authorizedToken(req);if(!token)return fail("Administrator sign-in required.",401);
  const endpoint=publicApiUrl("/storage/v1/object/list/"+BUCKET);if(!endpoint)return fail("Storage unavailable.",503);
  try{
-  const response=await fetch(endpoint,{method:"POST",headers:publicHeaders(token),body:JSON.stringify({limit:100,offset:0}),cache:"no-store",signal:AbortSignal.timeout(12000)});
+  const response=await fetch(endpoint,{method:"POST",headers:publicHeaders(token),body:JSON.stringify({prefix:"",limit:100,offset:0}),cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(!response.ok){console.error("Church media storage list returned HTTP",response.status);return fail("Media storage could not list images. Please try again.",503);}
   const rows:unknown=await response.json();if(!Array.isArray(rows))return fail("Media response invalid.",503);
   const items:ChurchMedia[]=rows.flatMap((row:unknown)=>{
