@@ -4444,3 +4444,62 @@ footer {
 .church-calendar-event{background:var(--brand-cream);border-left-color:var(--brand-gold);color:var(--brand-green-deep);}
 .church-calendar-cell--today{box-shadow:inset 0 0 0 2px var(--brand-gold);}
 @media(max-width:700px){.church-admin-toolbar{align-items:flex-start;}.church-admin-summary-card{min-height:0;}.church-admin-dashboard-grid{gap:14px;}}
+
+
+/* Public-page typography refinement: quieter hierarchy, no global zoom or body-text shrink. */
+@media (min-width: 701px) {
+  .hero h1 {
+    font-size: clamp(3.15rem, 4.75vw, 5.25rem);
+    line-height: 1.08;
+    max-width: 800px;
+  }
+  .interior-hero h1,
+  .interior-hero-content h1,
+  .simple-page-header h1 {
+    font-size: clamp(2.8rem, 4.65vw, 4.9rem) !important;
+    line-height: 1.09;
+    max-width: 780px;
+  }
+  .intro-section h2, .section-heading h2, .missions-content h2,
+  .worship-content h2, .giving-section h2, .visit-section h2,
+  .interior-intro h2, .interior-cta h2, .split-feature-copy h2,
+  .ministry-feature-copy h2, .outreach-feature-copy h2, .mission-event-banner h2,
+  .events-directory-heading h2, .event-highlight-copy h2,
+  .visit-expect-heading h2, .visit-image-section h2, .visit-primary h2,
+  .giving-purpose h2, .online-giving-card h2, .giving-outreach h2,
+  .contact-intro h2, .contact-form-heading h2, .interest-form-copy h2,
+  .involvement-feature-copy h2, .involvement-grid-section h2 {
+    font-size: clamp(2.25rem, 3.55vw, 3.85rem);
+    line-height: 1.13;
+  }
+  .section-heading, .interior-intro, .intro-section { text-wrap: pretty; }
+  .missions-content h2, .visit-section h2, .involvement-feature-copy h2 {
+    max-width: 740px;
+  }
+}
+@media (max-width: 700px) {
+  .hero h1 {
+    font-size: clamp(2.45rem, 10.5vw, 3.55rem) !important;
+    line-height: 1.09 !important;
+  }
+  .interior-hero-content h1, .interior-hero h1 {
+    font-size: clamp(2.35rem, 9vw, 3.3rem) !important;
+    line-height: 1.1 !important;
+  }
+  .simple-page-header h1 {
+    font-size: clamp(2.4rem, 9vw, 3.35rem) !important;
+    line-height: 1.1;
+  }
+  .intro-section h2, .section-heading h2, .missions-content h2,
+  .worship-content h2, .giving-section h2, .visit-section h2,
+  .interior-intro h2, .interior-cta h2, .split-feature-copy h2,
+  .ministry-feature-copy h2, .outreach-feature-copy h2, .mission-event-banner h2,
+  .events-directory-heading h2, .event-highlight-copy h2,
+  .visit-expect-heading h2, .visit-image-section h2, .visit-primary h2,
+  .giving-purpose h2, .online-giving-card h2, .giving-outreach h2,
+  .contact-intro h2, .contact-form-heading h2, .interest-form-copy h2,
+  .involvement-feature-copy h2 {
+    font-size: clamp(2rem, 8.2vw, 2.85rem) !important;
+    line-height: 1.14 !important;
+  }
+}
