@@ -1,4 +1,12 @@
 :root {
+  --brand-green-deep: #17352d;
+  --brand-green: #254638;
+  --brand-green-soft: #395746;
+  --brand-cream: #f5f0e6;
+  --brand-white: #fffdfa;
+  --brand-charcoal: #17221c;
+  --brand-gold: #d7aa4a;
+  --brand-gold-soft: #e5c77c;
   --background: #f4f0e8;
   --surface: #ebe5da;
   --ink: #17221c;
@@ -4388,3 +4396,51 @@ footer {
 .church-admin-summary-number { font-family: var(--font-serif), Georgia, serif; font-size: clamp(2.4rem,5vw,4rem); line-height:1; font-weight:500; }
 .church-admin-summary-card a { margin-top: auto; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 640px) { .church-admin-dashboard-grid { grid-template-columns: 1fr; } }
+
+
+/* Shared Salt & Light palette and component consistency */
+.church-admin-page { background:var(--brand-cream);color:var(--brand-charcoal); }
+.church-admin-panel { background:var(--brand-white);border-color:rgba(23,53,45,.18); }
+.church-admin-panel h2,.church-admin-panel strong,.church-admin-header h1 { color:var(--brand-green-deep); }
+.church-admin-panel p,.church-admin-header>p:not(.eyebrow){line-height:1.6;}
+.church-admin-panel a,.church-admin-toolbar a{color:var(--brand-green-deep);font-weight:700;text-underline-offset:4px;}
+.church-admin-panel a:hover,.church-admin-toolbar a:hover{color:#765622;text-decoration:underline;}
+.church-admin-toolbar{justify-content:flex-start;gap:10px 16px;}
+.church-admin-toolbar button,.church-admin-event>button,.church-registration-manager button:not(.salt-button){
+ font:inherit;font-size:.86rem;min-height:42px;padding:10px 14px;border:1px solid var(--brand-green-deep);
+ color:var(--brand-green-deep);background:transparent;border-radius:2px;cursor:pointer;
+ transition:color .2s,background-color .2s,border-color .2s;
+}
+.church-admin-toolbar button:not(:disabled):hover,.church-admin-event>button:not(:disabled):hover,.church-registration-manager button:not(.salt-button):not(:disabled):hover{
+ background:var(--brand-green-deep);color:#fff;
+}
+.church-admin-toolbar button[aria-pressed="true"],.church-registration-filters button[aria-pressed="true"]{
+ background:var(--brand-green-deep);border-color:var(--brand-green-deep);color:#fff;
+}
+.church-admin-toolbar button:disabled,.church-admin-event>button:disabled{opacity:.55;cursor:not-allowed;}
+.church-admin-toolbar .salt-button--dark,.church-event-form .salt-button--dark,.church-form .salt-button--dark{
+ background:var(--brand-green-deep);border:1px solid var(--brand-green-deep);color:#fff;
+}
+.church-admin-toolbar .salt-button--dark:hover:not(:disabled),.church-event-form .salt-button--dark:hover:not(:disabled),.church-form .salt-button--dark:hover:not(:disabled){
+ background:var(--brand-gold);border-color:var(--brand-gold);color:var(--brand-green-deep);
+}
+.church-event-form input,.church-event-form select,.church-event-form textarea,
+.church-inquiry-search input,.church-inquiry-search select,
+.church-form input,.church-form select,.church-form textarea {
+ border:1px solid rgba(23,53,45,.34);background:var(--brand-white);color:var(--brand-charcoal);border-radius:2px;color-scheme:light;
+}
+.church-event-form :is(input,select,textarea):focus-visible,
+.church-inquiry-search :is(input,select):focus-visible,
+.church-form :is(input,select,textarea,button):focus-visible,
+.church-admin-page :is(a,button):focus-visible {outline:3px solid var(--brand-gold);outline-offset:3px;}
+.church-form input::placeholder,.church-event-form input::placeholder,.church-inquiry-search input::placeholder{color:#65756b;opacity:1;}
+.church-admin-summary-card{margin:0;height:100%;justify-content:space-between;}
+.church-admin-summary-card .eyebrow{color:#765622;}
+.church-admin-summary-card a{display:inline-block;margin-top:6px;}
+.church-inquiry-message,.church-registration-edit,.church-recurrence-options{background:var(--brand-cream);color:var(--brand-green-deep);}
+.church-admin-notice{background:#edf2e9;color:#244a32;border-left:3px solid var(--brand-green-deep);}
+.church-admin-error{background:#fff0ec;color:#842a1a;border-left:3px solid #b64c32;}
+.church-calendar-weekdays span,.church-view-switch button[aria-pressed="true"]{background:var(--brand-green-deep);}
+.church-calendar-event{background:var(--brand-cream);border-left-color:var(--brand-gold);color:var(--brand-green-deep);}
+.church-calendar-cell--today{box-shadow:inset 0 0 0 2px var(--brand-gold);}
+@media(max-width:700px){.church-admin-toolbar{align-items:flex-start;}.church-admin-summary-card{min-height:0;}.church-admin-dashboard-grid{gap:14px;}}
