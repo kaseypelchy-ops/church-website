@@ -30,7 +30,7 @@ function BulletinPrint({value}:{value:Editor}){
  // Four panels, printing landscape duplex and folding at the center. Panel order is cover/back on the outside.
  return <div className="bulletin-print bulletin-print--folded">
   <div className="bulletin-sheet"><div className="bulletin-panel bulletin-panel--back"><h3>Salt & Light Church</h3><p>Worship together. Grow in faith. Serve our neighbors.</p>{footer}</div><div className="bulletin-panel">{cover}</div></div>
-  <div className="bulletin-sheet"><div className="bulletin-panel">{insideLeft}</div><div className="bulletin-panel">{insideRight}<h3>Connect with us</h3><p>Sunday Worship · 10:00 AM</p><p>Children's Church · 10:00 AM</p><p>Port Allegany, Pennsylvania</p><p>Visit saltlightchurch.vercel.app for upcoming events and ways to serve.</p></div></div>
+  <div className="bulletin-sheet"><div className="bulletin-panel">{insideLeft}</div><div className="bulletin-panel">{insideRight}<h3>Connect with us</h3><p>Sunday Worship · 10:00 AM</p><p>Children&apos;s Church · 10:00 AM</p><p>Port Allegany, Pennsylvania</p><p>Visit saltlightchurch.vercel.app for upcoming events and ways to serve.</p></div></div>
  </div>;
 }
 export function BulletinStudio(){
@@ -54,7 +54,7 @@ export function BulletinStudio(){
   try {
    const url=value.id?"/api/admin/bulletins/"+value.id:"/api/admin/bulletins";
    const b=await json(url,{method:value.id?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)}) as Bulletin;
-   setCurrent(v=>v&&v.id===value.id&&JSON.stringify({...v,id:null})===JSON.stringify({...value,id:null})?{...v,id:b.id}:v);
+   setCurrent(v=>v&&v.id===value.id?{...v,id:b.id}:v);
    // Keep pending changes when editing continues during a save.
    setDirty(editVersion.current!==version);
    setItems(list=>[b,...list.filter(x=>x.id!==b.id)].sort((a,z)=>z.sunday_date.localeCompare(a.sunday_date)));
