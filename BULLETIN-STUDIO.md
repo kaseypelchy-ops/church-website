@@ -16,3 +16,6 @@ QR codes are loaded from api.qrserver.com based only on publicly accessible URLs
 
 ## Official cover logo
 The front-cover layout uses the same official `public/images/brand/salt-and-light-primary.png` file as the website header. It is centered and scaled for both folded and full-page printing. No saved bulletin content or database schema changes are required. Ensure background graphics are enabled in browser print settings to retain the forest-green cover.
+
+## Administration dashboard and historical bulletins
+The `/admin` dashboard now includes a prominent Sunday Bulletins section, summary of loaded saved editions, the five newest bulletin records, and links to create or open a bulletin. The studio sidebar has a searchable history with year and draft/final status filters, ordered by Sunday date. Existing bulletin records and content are unchanged. The current API fetches up to 200 editions, so history views and dashboard metrics reflect loaded records; pagination will be needed if the archive grows beyond that limit. Deleting a bulletin is permanent, so avoid deleting finalized historical editions.
