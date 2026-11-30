@@ -146,7 +146,7 @@ export default function EventManager() {
       </section>
     ) : (
       <>
-        <div className="church-admin-toolbar"><a href="/admin/inquiries">Church inquiries</a><a href="/events" target="_blank" rel="noopener noreferrer">View public calendar ↗</a><button type="button" disabled={busy} onClick={signOut}>Sign out</button></div>
+        <div className="church-admin-toolbar"><a href="/admin/inquiries">Church inquiries</a><a href="/admin/volunteers">Volunteers</a><a href="/events" target="_blank" rel="noopener noreferrer">View public calendar ↗</a><button type="button" disabled={busy} onClick={signOut}>Sign out</button></div>
         <section className="church-admin-panel" id="event-editor">
           <h2>{editingId ? "Edit event" : "Create an event"}</h2>
           <p>Draft events stay private. Published events appear publicly when their start date is upcoming.</p>

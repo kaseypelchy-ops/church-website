@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { VolunteerForm } from "@/components/volunteers/volunteer-form";
 import { SiteButtonLink } from "@/components/ui/site-button";
 
 const opportunities = [
@@ -63,7 +64,7 @@ export default function GetInvolvedPage() {
           </p>
 
           <p>
-            As the site grows, each opportunity can include current needs,
+            Church leaders can follow up about current needs,
             ministry leaders, volunteer requirements, schedules, and signup
             forms.
           </p>
@@ -135,7 +136,7 @@ export default function GetInvolvedPage() {
           </p>
         </div>
 
-        <div className="church-form involvement-form"><p>Online volunteer interest submissions are coming soon. To learn about opportunities to serve, speak with church leadership during Sunday worship.</p><SiteButtonLink href="/visit" variant="dark">Plan Your Visit</SiteButtonLink></div>
+        <VolunteerForm />
       </section>
 
       <section className="prayer-section">

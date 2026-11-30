@@ -77,7 +77,7 @@ export function InquiryManager() {
      <label>Password<input type="password" required autoComplete="current-password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})}/></label>
      <button type="submit" disabled={busy} className="salt-button salt-button--dark">{busy?"Signing in…":"Sign in"}</button>
     </form></section>:<>
-    <div className="church-admin-toolbar"><Link href="/admin/events">Manage events</Link><button type="button" disabled={busy} onClick={reload}>Refresh</button><button type="button" disabled={busy} onClick={signOut}>Sign out</button></div>
+    <div className="church-admin-toolbar"><Link href="/admin/events">Manage events</Link><Link href="/admin/volunteers">Volunteers</Link><button type="button" disabled={busy} onClick={reload}>Refresh</button><button type="button" disabled={busy} onClick={signOut}>Sign out</button></div>
     <section className="church-admin-panel">
      <h2>Inbox ({rows.length})</h2>
      <div className="church-admin-toolbar church-registration-filters" role="group" aria-label="Filter inquiries">
