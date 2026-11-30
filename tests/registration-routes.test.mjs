@@ -183,7 +183,7 @@ test("the private attendee list remains available before migration 003 without e
     queries.push(new URL(input));
     return queries.length === 1
       ? Response.json({ code: "PGRST200" }, { status: 400 })
-      : Response.json([{ id: registrationId, attendee_name: "Casey Example", attendee_email: "casey@example.com", checked_in_at: null, created_at: "2026-01-01T00:00:00Z" }]);
+      : Response.json([{ id: registrationId, attendee_name: "Casey Example", attendee_email: "casey@example.com", checked_in_at: null, created_at: "2026-01-01T00:00:00Z" }], { headers: { "Content-Range": "0-0/1" } });
   });
   const { route } = harness(adminPath, { configured: false });
   const response = await route.GET(request("GET"), context());

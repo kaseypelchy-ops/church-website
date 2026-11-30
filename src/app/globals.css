@@ -4341,6 +4341,14 @@ footer {
 .church-registration-setup { margin: 16px 0; padding: 13px 16px; background: #f7f3e8; border-left: 3px solid #b28d45; font-size: .9rem; line-height: 1.6; }
 .church-registration-filters { justify-content: flex-start; gap: 8px; padding-bottom: 15px; border-bottom: 1px solid #dedbd2; }
 .church-registration-filters button[aria-pressed="true"] { background: #17352d; border-color: #17352d; color: #fff; }
+.church-registration-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-top: 18px; }
+.church-registration-search { flex: 1 1 300px; min-width: 0; }
+.church-registration-search label { display: block; margin-bottom: 8px; font-size: .88rem; font-weight: 700; }
+.church-registration-search-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.church-registration-search input { flex: 1 1 180px; min-width: 0; width: 100%; padding: 11px 12px; border: 1px solid #aab4ad; border-radius: 4px; color: #0e211c; background: #fff; font: inherit; }
+.church-registration-search-controls button, .church-registration-export { padding: 11px 14px; font: inherit; font-size: .88rem; }
+.church-registration-export-help { margin-top: 10px; line-height: 1.6; }
+.church-registration-results { margin: 15px 0 0; font-size: .88rem; color: #526259; }
 .church-registration-row { padding: 22px 0; border-bottom: 1px solid #e2e2da; }
 .church-registration-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .church-registration-summary { min-width: 0; }
@@ -4363,5 +4371,6 @@ footer {
   .church-registration-manager { padding: 20px 16px; }
   .church-registration-heading > div:first-child { flex-basis: 100%; }
   .church-registration-actions button { flex: 1 1 145px; }
+  .church-registration-export { width: 100%; }
   .church-registration-edit { padding: 13px; }
 }

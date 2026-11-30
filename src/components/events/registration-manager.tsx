@@ -2,14 +2,9 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import type { ChurchEvent } from "@/lib/church-events";
+import { filterRegistrations, registrationCsvFilename, registrationsCsv, type AttendeeRegistration, type RegistrationFilter } from "@/lib/registration-export";
 
-type Registration = {
-  id: string;
-  attendee_name: string;
-  attendee_email: string;
-  checked_in_at: string | null;
-  created_at: string;
-  cancelled_at: string | null;
+type Registration = AttendeeRegistration & {
   email_status: "pending" | "sending" | "sent" | "failed" | "cancelled" | "review" | null;
   confirmation_sent_at: string | null;
 };
@@ -57,7 +52,8 @@ export function RegistrationManager({ event, onClose, onSessionExpired }: {
   const [data, setData] = useState<RegistrationList | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<{ id: string; action: string } | null>(null);
-  const [filter, setFilter] = useState<"active" | "cancelled" | "all">("active");
+  const [filter, setFilter] = useState<RegistrationFilter>("active");
+  const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<{ id: string; name: string; email: string } | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -170,9 +166,34 @@ export function RegistrationManager({ event, onClose, onSessionExpired }: {
     void updateRegistration(registration.id, { action: "cancel" }, "Registration cancelled. You can find it under Cancelled and restore it anytime.");
   }
 
+  function exportCsv() {
+    if (!data || controlsDisabled || visible.length === 0) return;
+    let downloadUrl: string | undefined;
+    let link: HTMLAnchorElement | undefined;
+    setError(""); setNotice("");
+    try {
+      downloadUrl = URL.createObjectURL(new Blob([registrationsCsv(event, visible)], { type: "text/csv;charset=utf-8" }));
+      link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = registrationCsvFilename(event.title, filter, hasSearch);
+      document.body.appendChild(link);
+      link.click();
+      setNotice(`CSV download started for ${visible.length} registration${visible.length === 1 ? "" : "s"}.`);
+    } catch {
+      setError("The CSV could not be downloaded. Please try again.");
+    } finally {
+      link?.remove();
+      // Give the browser time to start reading the download before releasing it.
+      const urlToRevoke = downloadUrl;
+      if (urlToRevoke) window.setTimeout(() => URL.revokeObjectURL(urlToRevoke), 1_000);
+    }
+  }
+
   const active = data?.registrations.filter((registration) => !registration.cancelled_at) ?? [];
   const cancelledCount = (data?.registrations.length ?? 0) - active.length;
-  const visible = data?.registrations.filter((registration) => filter === "all" || (filter === "cancelled" ? Boolean(registration.cancelled_at) : !registration.cancelled_at)) ?? [];
+  const visible = filterRegistrations(data?.registrations ?? [], filter, search);
+  const statusCount = filter === "all" ? (data?.registrations.length ?? 0) : filter === "active" ? active.length : cancelledCount;
+  const hasSearch = search.trim().length > 0;
   const controlsDisabled = loading || Boolean(busy);
   const canSendForEvent = event.status === "published" && observedTime !== null && Date.parse(event.starts_at) > observedTime;
 
@@ -194,10 +215,34 @@ export function RegistrationManager({ event, onClose, onSessionExpired }: {
     {data && <div className="church-admin-toolbar church-registration-filters" role="group" aria-label="Filter registrations">
       {(["active", "cancelled", "all"] as const).map((value) => <button key={value} type="button"
         disabled={controlsDisabled} aria-pressed={filter === value}
-        onClick={() => { setFilter(value); setEditing(null); }}>
+        onClick={() => { setFilter(value); setEditing(null); setNotice(""); }}>
         {value === "active" ? `Active (${active.length})` : value === "cancelled" ? `Cancelled (${cancelledCount})` : `All (${data.registrations.length})`}
       </button>)}
     </div>}
+
+    {data && <>
+      <div className="church-admin-toolbar church-registration-tools">
+        <div className="church-registration-search">
+          <label htmlFor={`registration-search-${event.id}`}>Search attendees</label>
+          <div className="church-registration-search-controls">
+            <input id={`registration-search-${event.id}`} type="search" placeholder="Name or email" autoComplete="off"
+              disabled={controlsDisabled} value={search} aria-describedby={`registration-results-${event.id}`}
+              onChange={(input) => { setSearch(input.target.value); setEditing(null); setNotice(""); }}/>
+            {search && <button type="button" disabled={controlsDisabled}
+              onClick={() => { setSearch(""); setEditing(null); setNotice(""); }}>Clear search</button>}
+          </div>
+        </div>
+        <button type="button" className="church-registration-export" disabled={controlsDisabled || visible.length === 0}
+          aria-describedby={`registration-export-help-${event.id}`} onClick={exportCsv}>Export CSV ({visible.length})</button>
+      </div>
+      <p id={`registration-export-help-${event.id}`} className="church-form-hint church-registration-export-help">
+        Exports the list shown below, including your status filter and search. Choose All and clear the search to export everyone.
+      </p>
+      {!loading && <p id={`registration-results-${event.id}`} className="church-registration-results" role="status">
+        Showing {visible.length}{hasSearch ? ` of ${statusCount}` : ""} {filter === "all" ? "" : `${filter} `}
+        {(!hasSearch && visible.length === 1) || (hasSearch && statusCount === 1) ? "registration" : "registrations"}{hasSearch ? " matching your search" : ""}.
+      </p>}
+    </>}
 
     {loading && <p role="status">Loading registrations…</p>}
     {busy && <p role="status">{busy.action === "confirmation" ? "Sending confirmation…" : "Saving registration…"}</p>}
@@ -205,7 +250,7 @@ export function RegistrationManager({ event, onClose, onSessionExpired }: {
     {notice && <p role="status" className="church-admin-notice">{notice}</p>}
 
     {data && !loading && (visible.length === 0 ? <p className="church-registration-empty">
-      {data.registrations.length === 0 ? "No registrations yet." : filter === "cancelled" ? "No cancelled registrations." : "No active registrations. Choose Cancelled to view or restore a registration."}
+      {data.registrations.length === 0 ? "No registrations yet." : hasSearch ? "No registrations match your search. Try another name or email, clear the search, or choose a different status." : filter === "cancelled" ? "No cancelled registrations." : "No active registrations. Choose Cancelled to view or restore a registration."}
     </p> : <div className="church-registration-list">
       {visible.map((registration) => <article key={registration.id} className={`church-registration-row${registration.cancelled_at ? " church-registration-row--cancelled" : ""}`}>
         <div className="church-registration-summary">
