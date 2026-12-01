@@ -11,6 +11,7 @@ const routes:Destination[]=[
  {name:"Events & Registrations",href:"/admin/events",category:"Operations"},
  {name:"Volunteer Interests",href:"/admin/volunteers",category:"Operations"},
  {name:"Contact Inquiries",href:"/admin/inquiries",category:"Operations"},
+ {name:"Sunday Publishing Center",href:"/admin/sunday",category:"Communications"},
  {name:"Sunday Bulletin Studio",href:"/admin/bulletins",category:"Communications"},
  {name:"Announcements",href:"/admin/announcements",category:"Communications"},
  {name:"Media Library",href:"/admin/media",category:"Communications"}
