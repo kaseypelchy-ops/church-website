@@ -4772,3 +4772,9 @@ footer {
  .bulletin-panel--cover>.bulletin-fit-content{height:100%}
  .bulletin-cover-added{max-height:none!important;overflow:visible!important}
 }
+
+/* Dated community announcements share the event calendar without becoming event records. */
+.church-calendar-event--announcement{background:#eef2e8;border-left-color:#9f8549;color:#254638}
+.church-calendar-event--announcement::before{content:"Announcement · ";font-weight:700;font-size:.72em}
+.church-public-announcement-grid article{scroll-margin-top:25px}
+.church-public-announcement-grid article:target{outline:3px solid #c9a66b;outline-offset:4px}
