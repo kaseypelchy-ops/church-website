@@ -18,6 +18,12 @@
 .manuscript-page-heading{border-bottom:1px solid #e4e9e1;padding-bottom:20px;margin-bottom:20px}
 .manuscript-page-heading h2{font:500 1.8rem/1.3 Georgia,serif;margin:9px 0}
 .manuscript-page-heading p:last-child{font-size:13px;color:#718074}
+.manuscript-research label{display:grid;gap:7px;color:#31533c;font-size:12px;font-weight:750}
+.manuscript-research input{width:100%;min-height:43px;border:1px solid #c0cfc1;background:white;border-radius:7px;padding:10px;color:#1a3c2d;font:14px/1.3 Arial,sans-serif}
+.manuscript-print-only{display:none}
+.manuscript-study-prompts{margin-top:16px;border-top:1px solid #dee5d8;padding-top:14px;font-size:12px;color:#435746}
+.manuscript-study-prompts h3{font-size:13px;margin:0 0 8px}
+.manuscript-study-prompts ul{padding-left:18px;display:grid;gap:8px;line-height:1.55}
 .manuscript-editor{display:block;width:100%;min-height:650px;resize:vertical;border:0;background:transparent;font:17px/1.9 Georgia,serif;color:#1d3028;outline:none;padding:0;white-space:pre-wrap}
 .manuscript-editor:focus-visible{outline:2px solid #b0bba7;outline-offset:8px}
 .manuscript-research{display:grid;gap:14px;position:sticky;top:24px;max-height:calc(100vh - 30px);overflow-y:auto}
@@ -49,4 +55,4 @@
 .manuscript-studio .service-message button{border:1px solid currentColor;border-radius:5px;padding:6px 10px;margin-left:8px;cursor:pointer}
 @media(max-width:1100px){.manuscript-layout{grid-template-columns:1fr}.manuscript-research{position:static;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.manuscript-research{grid-template-columns:1fr}.manuscript-paper{padding:21px;min-height:500px}.manuscript-editor{min-height:450px}.manuscript-header h1{font-size:1.8rem}}
-@media print{.church-backoffice-sidebar,.church-backoffice-topbar,.church-backoffice-footer,.manuscript-no-print{display:none!important}.church-backoffice-shell,.church-backoffice-workspace,.church-backoffice-content{display:block!important;width:100%!important;margin:0!important;padding:0!important}.manuscript-studio,.manuscript-layout,.manuscript-paper{display:block!important;max-width:100%!important;width:100%!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}.manuscript-editor{display:none!important}.manuscript-studio:not(.is-pulpit) .manuscript-paper:after{content:"To print sermon text, switch to Pulpit view before printing.";display:block;font:14px Georgia,serif;padding:20px}.manuscript-pulpit-content{font:14pt/1.65 Georgia,serif!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}.manuscript-page-heading{margin-bottom:20px}.manuscript-pulpit{font-size:14pt!important}}
+@media print{.church-backoffice-sidebar,.church-backoffice-topbar,.church-backoffice-footer,.manuscript-no-print{display:none!important}.church-backoffice-shell,.church-backoffice-workspace,.church-backoffice-content{display:block!important;width:100%!important;margin:0!important;padding:0!important}.manuscript-studio,.manuscript-layout,.manuscript-paper{display:block!important;max-width:100%!important;width:100%!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}.manuscript-editor{display:none!important}.manuscript-print-only{display:block!important;white-space:pre-wrap;font:14pt/1.6 Georgia,serif;overflow-wrap:anywhere}.manuscript-studio.is-pulpit .manuscript-print-only{display:none!important}.manuscript-pulpit-content{font:14pt/1.65 Georgia,serif!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}.manuscript-page-heading{margin-bottom:20px}.manuscript-pulpit{font-size:14pt!important}}
