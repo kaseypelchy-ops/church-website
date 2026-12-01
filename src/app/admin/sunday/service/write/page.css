@@ -78,3 +78,22 @@
 .manuscript-print-only .sermon-formatted-text{font-size:inherit;line-height:inherit}
 .sermon-empty-manuscript{color:#7a847b;font-style:italic}
 @media print{.manuscript-preview{display:none!important}.manuscript-studio.is-pulpit .manuscript-print-only{display:none!important}.manuscript-pulpit-content .sermon-formatted-text{font:14pt/1.6 Georgia,serif!important}.manuscript-print-only .sermon-formatted-text{font:14pt/1.6 Georgia,serif!important}.sermon-formatted-text h1,.sermon-formatted-text h2,.sermon-formatted-text h3,.sermon-formatted-text h4{break-after:avoid}.sermon-formatted-text li,.sermon-formatted-text blockquote{break-inside:avoid}}
+
+/* Adaptive print density, without forcing arbitrary page heights or clipping. */
+.manuscript-print-setting{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#536a59}
+.manuscript-print-setting select{border:1px solid #bfcebf;border-radius:7px;background:#fff;color:#224635;min-height:40px;padding:7px 9px;font-size:12px}
+@media print{
+ @page{size:auto;margin:0.65in 0.7in}
+ html,body{height:auto!important;overflow:visible!important}
+ .manuscript-studio,.manuscript-layout,.manuscript-paper,.manuscript-print-only,.manuscript-print-only .sermon-formatted-text{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+ .manuscript-paper{break-inside:auto!important}
+ .manuscript-print-only,.manuscript-print-only .sermon-formatted-text,.manuscript-pulpit-content,.manuscript-pulpit-content .sermon-formatted-text{font-size:var(--sermon-print-size,14pt)!important;line-height:1.45!important}
+ .sermon-formatted-text h1{font-size:1.65em!important}
+ .sermon-formatted-text h2{font-size:1.32em!important}
+ .sermon-formatted-text h3{font-size:1.18em!important}
+ .sermon-formatted-text h4{font-size:1.06em!important}
+ .sermon-formatted-text p{orphans:2;widows:2;margin-bottom:.78em!important}
+ .sermon-formatted-text h1,.sermon-formatted-text h2,.sermon-formatted-text h3,.sermon-formatted-text h4{break-after:avoid-page!important}
+ .sermon-formatted-text ul,.sermon-formatted-text ol{break-inside:auto}
+ .sermon-formatted-text li{break-inside:avoid-page}
+}
