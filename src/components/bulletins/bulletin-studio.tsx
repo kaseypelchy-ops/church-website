@@ -62,6 +62,8 @@ export function BulletinStudio(){
  const previewSection=useRef<HTMLElement|null>(null);
  const handledQuery=useRef<string|null>(null);
  const [drag,setDrag]=useState<string|null>(null);
+ const [canvasMode,setCanvasMode]=useState(true);
+ const [selectedCanvasBlock,setSelectedCanvasBlock]=useState<string|null>(null);
  const [activePanel,setActivePanel]=useState<BulletinPanel>("inside-left");
  const [overflows,setOverflows]=useState<string[]>([]);
  const saving=useRef(false);
@@ -137,6 +139,31 @@ export function BulletinStudio(){
  const panelContent=current?panelBlocks(current.blocks,activePanel):[];
  const completion=current?bulletinPanels.filter(panel=>panelBlocks(current.blocks,panel).length>0).length:0;
  const goTo=(section:"editor"|"preview")=>{const node=section==="editor"?editorSection.current:previewSection.current;node?.scrollIntoView({behavior:"smooth",block:"start"});};
+ const selectCanvasBlock=(block:BulletinBlock)=>{
+  setSelectedCanvasBlock(block.id);setActivePanel(block.panel||"inside-left");
+  window.setTimeout(()=>document.getElementById("bulletin-block-"+block.id)?.scrollIntoView({behavior:"smooth",block:"center"}),70);
+ };
+ const addCanvasBlock=(kind:BulletinKind,panel:BulletinPanel,beforeId?:string)=>{
+  const next=createBlock(kind,panel);
+  edit(v=>{const blocks=normalizePanels(v.blocks);const pos=beforeId?blocks.findIndex(b=>b.id===beforeId):-1;
+   if(pos>=0)blocks.splice(pos,0,next);else blocks.push(next);
+   return {...v,blocks};});
+  setActivePanel(panel);setSelectedCanvasBlock(next.id);
+ };
+ const dropCanvasBlock=(e:React.DragEvent<HTMLElement>,panel:BulletinPanel,beforeId?:string)=>{
+  e.preventDefault();e.stopPropagation();
+  const kind=e.dataTransfer.getData("application/x-salt-bulletin-kind") as BulletinKind;
+  if(bulletinKinds.includes(kind)){addCanvasBlock(kind,panel,beforeId);setDrag(null);return;}
+  const id=e.dataTransfer.getData("application/x-salt-bulletin-block")||drag;
+  if(!id||!current)return;
+  edit(v=>{const blocks=normalizePanels(v.blocks);const from=blocks.findIndex(b=>b.id===id);
+   if(from<0||id===beforeId)return v;
+   const [moved]=blocks.splice(from,1);moved.panel=panel;
+   const insertAt=beforeId?blocks.findIndex(b=>b.id===beforeId):-1;
+   if(insertAt>=0)blocks.splice(insertAt,0,moved);else blocks.push(moved);
+   return {...v,blocks};});
+  setDrag(null);setActivePanel(panel);setSelectedCanvasBlock(id);
+ };
  const moveWithin=(id:string,target:string)=>{
   if(!current||id===target)return;
   edit(v=>{const blocks=normalizePanels(v.blocks);const from=blocks.findIndex(b=>b.id===id),to=blocks.findIndex(b=>b.id===target);if(from<0||to<0)return v;
@@ -175,16 +202,49 @@ export function BulletinStudio(){
  {dirty&&<p className="church-form-hint">Save changes before printing. Existing bulletins autosave shortly after editing.</p>}
  </section>
  <section className="church-admin-panel bulletin-blocks bulletin-no-print">
-  <div className="bulletin-editor-intro"><p className="bulletin-library-kicker">STEP 2 · BUILD YOUR CONTENT</p><h2>Content builder</h2><p>Choose the page you want to work on, add content blocks, then drag or use the arrows to arrange them.</p></div>
+  <div className="bulletin-editor-intro"><p className="bulletin-library-kicker">STEP 2 · BUILD YOUR CONTENT</p><h2>Visual bulletin builder</h2><p>Arrange content directly on the four-page canvas. Drag blocks within or between pages, or select a block to edit its details below.</p></div>
+ <div className="bulletin-canvas-toolbar"><div><strong>Page canvas</strong><span>Preview and arrange your bulletin before printing</span></div><button type="button" aria-pressed={canvasMode} onClick={()=>setCanvasMode(v=>!v)}>{canvasMode?"Hide visual canvas":"Show visual canvas"}</button></div>
+ {canvasMode&&<div className="bulletin-canvas-layout" aria-label="Interactive bulletin layout">
+  {bulletinPanels.map(panel=><section className={"bulletin-canvas-page"+(activePanel===panel?" is-current":"")} key={panel}
+    aria-label={panelNames[panel]} onDragOver={e=>e.preventDefault()} onDrop={e=>dropCanvasBlock(e,panel)}
+    onClick={()=>setActivePanel(panel)}>
+   <div className="bulletin-canvas-page-head"><strong>{panelNames[panel]}</strong><span>{panelBlocks(current.blocks,panel).length} blocks</span></div>
+   {panel==="cover"&&<div className="bulletin-canvas-brand"><Image src="/images/brand/salt-and-light-primary.png" alt="Salt & Light Church" width={170} height={52}/><small>{longDate(current.sunday_date)}</small></div>}
+   {panel==="back"&&<div className="bulletin-canvas-brand bulletin-canvas-back"><strong>YOU&apos;RE WELCOME HERE</strong><small>Worship · Community · Service</small></div>}
+   <div className="bulletin-canvas-blocks">
+   {panelBlocks(current.blocks,panel).map((block,index)=><div key={block.id}
+     className={"bulletin-canvas-block"+(selectedCanvasBlock===block.id?" is-selected":"")}
+     draggable onDragStart={e=>{setDrag(block.id);e.dataTransfer.setData("application/x-salt-bulletin-block",block.id);e.dataTransfer.effectAllowed="move";}}
+     onDragEnd={()=>setDrag(null)}
+     onDragOver={e=>{e.preventDefault();e.stopPropagation();}}
+     onDrop={e=>dropCanvasBlock(e,panel,block.id)}>
+     <button type="button" className="bulletin-canvas-select" aria-label={"Edit "+kindLabels[block.kind]+" on "+panelNames[panel]}
+      onClick={e=>{e.stopPropagation();selectCanvasBlock(block);}}>
+       <span className="bulletin-canvas-grip" aria-hidden="true">⠿</span>
+       <span className="bulletin-canvas-block-content"><span className="bulletin-canvas-block-type">{index+1}. {kindLabels[block.kind]}</span>
+       {block.kind==="heading"?<strong>{block.title||"Untitled heading"}</strong>:
+       block.kind==="divider"?<span className="bulletin-canvas-line"/>:
+       block.kind==="image"?<span>{block.url?"Image · "+(block.title||"Church image"):"Choose an image"}</span>:
+       block.kind==="qr"?<span>{block.title||"QR code"}</span>:
+       <span>{block.title?block.title+" · ":""}{block.body?block.body.slice(0,110):"Select to add details"}</span>}</span>
+     </button>
+     <div className="bulletin-canvas-block-actions"><button type="button" aria-label="Move block up" disabled={index===0} onClick={()=>moveWithin(block.id,panelBlocks(current.blocks,panel)[index-1].id)}>↑</button><button type="button" aria-label="Move block down" disabled={index===panelBlocks(current.blocks,panel).length-1} onClick={()=>moveWithin(block.id,panelBlocks(current.blocks,panel)[index+1].id)}>↓</button></div>
+    </div>)}
+   {panelBlocks(current.blocks,panel).length===0&&<p className="bulletin-canvas-placeholder">Drop a block here to fill this page.</p>}
+   </div>
+   <div className="bulletin-canvas-page-footer"><button type="button" onClick={e=>{e.stopPropagation();addCanvasBlock("text",panel);}}>+ Add paragraph</button></div>
+  </section>)}
+ </div>}
+ <p className="bulletin-canvas-tip">Tip: Drag a content block onto another page to move it. Drop it onto an existing block to place it before that block. Use the up/down arrows for keyboard-friendly ordering. The canvas uses ordered blocks; final page geometry is controlled by the print template.</p>
   <div className="bulletin-panel-guide"><strong>Choose a page</strong><span>{panelNames[activePanel]} · {panelContent.length} {panelContent.length===1?"block":"blocks"}</span></div>
   <div className="bulletin-panel-tabs" role="group" aria-label="Select bulletin panel">{bulletinPanels.map(panel=><button type="button" key={panel} aria-pressed={activePanel===panel} onClick={()=>setActivePanel(panel)} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(drag)setBlockPanel(drag,panel);setDrag(null);}}>{panelNames[panel]} <span>({current.blocks.filter(b=>normalizePanels(current.blocks).find(x=>x.id===b.id)?.panel===panel).length})</span></button>)}</div>
-  <div className="bulletin-block-palette"><div className="bulletin-panel-guide"><strong>Add a content block</strong><span>New blocks go to {panelNames[activePanel].toLowerCase()}</span></div><div className="bulletin-add">{bulletinKinds.map(kind=><button type="button" key={kind} onClick={()=>edit(v=>({...v,blocks:[...v.blocks,createBlock(kind,activePanel)]}))}><span className="bulletin-palette-plus" aria-hidden="true">+</span>{kindLabels[kind]}</button>)}</div></div>
+  <div className="bulletin-block-palette"><div className="bulletin-panel-guide"><strong>Add a content block</strong><span>New blocks go to {panelNames[activePanel].toLowerCase()}</span></div><div className="bulletin-add">{bulletinKinds.map(kind=><button type="button" key={kind} draggable onDragStart={e=>{e.dataTransfer.setData("application/x-salt-bulletin-kind",kind);e.dataTransfer.effectAllowed="copy";}} onClick={()=>addCanvasBlock(kind,activePanel)}><span className="bulletin-palette-plus" aria-hidden="true">+</span>{kindLabels[kind]}</button>)}</div></div>
   {events.length>0&&<label className="bulletin-event-picker">Insert upcoming event<select defaultValue="" onChange={e=>{addEvent(e.target.value);e.target.value="";}}><option value="">Choose event…</option>{events.filter(e=>new Date(e.starts_at)>new Date()).slice(0,100).map(e=><option key={e.id} value={e.id}>{e.title} — {new Date(e.starts_at).toLocaleDateString()}</option>)}</select></label>}
   {current&&<label className="bulletin-event-picker">Insert approved announcement<select defaultValue="" onChange={e=>{addAnnouncement(e.target.value);e.target.value="";}}><option value="">Choose announcement…</option>{announcements.filter(a=>availableForBulletin(a,current.sunday_date)).map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>}
   <p className="church-form-hint">Only announcements approved for this Sunday appear here. Select one to insert it as an editable text block; it is not added automatically. Later edits to the announcement do not overwrite saved bulletins.</p>
   <div className="bulletin-blocks-heading"><strong>{panelNames[activePanel]} blocks</strong><span>{panelContent.length} total</span></div>
   {panelContent.length===0&&<div className="bulletin-panel-empty"><strong>No blocks on this page yet</strong><p>Use the buttons above to add a heading, paragraph, image, event or other content.</p></div>}
-  <div className="bulletin-block-list">{panelContent.map((block,index)=><div className="bulletin-block-editor" key={block.id} draggable onDragStart={e=>{setDrag(block.id);e.dataTransfer.effectAllowed="move";}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(drag)moveWithin(drag,block.id);setDrag(null);}} onDragEnd={()=>setDrag(null)}>
+  <div className="bulletin-block-list">{panelContent.map((block,index)=><div className={"bulletin-block-editor"+(selectedCanvasBlock===block.id?" is-selected":"")} id={"bulletin-block-"+block.id} key={block.id} draggable onDragStart={e=>{setDrag(block.id);e.dataTransfer.effectAllowed="move";}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(drag)moveWithin(drag,block.id);setDrag(null);}} onDragEnd={()=>setDrag(null)}>
    <div className="bulletin-block-bar"><span aria-hidden="true">⠿</span><strong>{index+1}. {kindLabels[block.kind]}{block.title?" · "+block.title.slice(0,48):""}</strong><div><button type="button" aria-label="Move block up" disabled={index===0} onClick={()=>moveWithin(block.id,panelContent[index-1].id)}>↑</button><button type="button" aria-label="Move block down" disabled={index===panelContent.length-1} onClick={()=>moveWithin(block.id,panelContent[index+1].id)}>↓</button><button type="button" aria-label="Remove block" onClick={()=>edit(v=>({...v,blocks:v.blocks.filter(b=>b.id!==block.id)}))}>Remove</button></div></div>
    <label>Panel<select value={block.panel||activePanel} onChange={e=>setBlockPanel(block.id,e.target.value as BulletinPanel)}>{bulletinPanels.map(p=><option key={p} value={p}>{panelNames[p]}</option>)}</select></label>
    {block.kind!=="divider"&&block.kind!=="text"&&<label>{block.kind==="image"?"Caption":block.kind==="heading"?"Heading":"Title"}<input value={block.title} maxLength={180} onChange={e=>update(block.id,{title:e.target.value})}/></label>}

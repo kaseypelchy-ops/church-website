@@ -631,3 +631,125 @@ body:has(.church-backoffice-shell) #main-content>main{overflow:visible}
  .church-backoffice-content .bulletin-preview-actions{width:100%}
  .church-backoffice-content .bulletin-preview-actions button{flex:1}
 }
+
+/* Interactive, ordered four-panel Bulletin Studio canvas.
+   Screen-only: the existing print composition remains authoritative. */
+@media screen {
+ .church-backoffice-content .bulletin-canvas-toolbar{
+   display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;
+   margin:22px 0 13px;
+ }
+ .church-backoffice-content .bulletin-canvas-toolbar>div{display:grid;gap:4px}
+ .church-backoffice-content .bulletin-canvas-toolbar strong{font-size:16px;color:#17352d}
+ .church-backoffice-content .bulletin-canvas-toolbar span{font-size:12px;color:#687b6d}
+ .church-backoffice-content .bulletin-canvas-toolbar>button{
+   min-height:40px;background:#e8f0e8;border:1px solid #a8bead;
+   border-radius:6px;color:#234b37;font-size:12px;font-weight:700;padding:9px 13px;
+ }
+ .church-backoffice-content .bulletin-canvas-toolbar>button:hover{background:#dbe9da}
+ .church-backoffice-content .bulletin-canvas-layout{
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
+   background:#e7e7df;border:1px solid #d6ddd3;border-radius:10px;
+   padding:22px;margin-bottom:13px;
+ }
+ .church-backoffice-content .bulletin-canvas-page{
+   display:flex;flex-direction:column;min-width:0;min-height:360px;
+   padding:18px;border:2px solid #d9dfd7;border-radius:8px;background:#fffdfa;
+   box-shadow:0 4px 12px rgba(22,44,33,.04);
+   transition:border-color .15s,background .15s;
+ }
+ .church-backoffice-content .bulletin-canvas-page.is-current{border-color:#477a59}
+ .church-backoffice-content .bulletin-canvas-page:focus-within{border-color:#315b43}
+ .church-backoffice-content .bulletin-canvas-page-head{
+   display:flex;justify-content:space-between;gap:8px;align-items:center;
+   padding-bottom:11px;margin-bottom:13px;border-bottom:1px solid #d9e0d8;
+ }
+ .church-backoffice-content .bulletin-canvas-page-head strong{font-size:13px;color:#17352d}
+ .church-backoffice-content .bulletin-canvas-page-head span{
+   color:#607264;font-size:11px;font-weight:650;
+ }
+ .church-backoffice-content .bulletin-canvas-brand{
+   display:flex;flex-direction:column;align-items:center;gap:6px;
+   margin:0 0 12px;padding:12px 8px;background:#f5f4ee;border-radius:5px;
+ }
+ .church-backoffice-content .bulletin-canvas-brand img{width:auto;max-width:82%;height:auto;max-height:52px;object-fit:contain}
+ .church-backoffice-content .bulletin-canvas-brand small{color:#607063;font-size:11px}
+ .church-backoffice-content .bulletin-canvas-back strong{
+   letter-spacing:.1em;font-size:11px;color:#304e39;
+ }
+ .church-backoffice-content .bulletin-canvas-blocks{
+   display:grid;align-content:start;gap:8px;flex:1;min-height:55px;
+ }
+ .church-backoffice-content .bulletin-canvas-placeholder{
+   border:1px dashed #bdcebf;padding:21px 12px;border-radius:6px;
+   text-align:center;font-size:12px;color:#738074;margin:0;
+ }
+ .church-backoffice-content .bulletin-canvas-block{
+   display:flex;align-items:center;gap:4px;min-width:0;
+   border:1px solid #d5dfd5;border-radius:6px;background:#f8faf6;
+   padding:4px;cursor:grab;transition:border-color .12s,background .12s;
+ }
+ .church-backoffice-content .bulletin-canvas-block:hover{border-color:#7c9e83;background:#eff5ec}
+ .church-backoffice-content .bulletin-canvas-block.is-selected{
+   border-color:#285740;box-shadow:0 0 0 1px #285740;background:#eaf1e8;
+ }
+ .church-backoffice-content .bulletin-canvas-select{
+   display:flex;align-items:center;gap:9px;flex:1;min-width:0;
+   min-height:50px;border:0;background:transparent;color:#243d2f;
+   text-align:left;padding:7px 5px;border-radius:4px;
+ }
+ .church-backoffice-content .bulletin-canvas-select:hover{background:transparent}
+ .church-backoffice-content .bulletin-canvas-grip{
+   flex-shrink:0;font-size:20px;color:#84988a;
+ }
+ .church-backoffice-content .bulletin-canvas-block-content{
+   display:grid;gap:4px;min-width:0;line-height:1.45;
+   font-size:12px;white-space:pre-line;overflow-wrap:anywhere;color:#496153;
+ }
+ .church-backoffice-content .bulletin-canvas-block-content strong{
+   color:#17352d;font-size:15px;font-family:Georgia,serif;font-weight:600;
+ }
+ .church-backoffice-content .bulletin-canvas-block-type{
+   color:#607c67;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+ }
+ .church-backoffice-content .bulletin-canvas-line{
+   display:block;width:100%;min-width:50px;border-top:2px solid #abbeb0;
+ }
+ .church-backoffice-content .bulletin-canvas-block-actions{
+   display:flex;flex-direction:column;gap:4px;
+ }
+ .church-backoffice-content .bulletin-canvas-block-actions button{
+   min-width:31px;min-height:28px;padding:4px;border:1px solid #cbd9cd;
+   background:#fff;color:#28563d;border-radius:4px;font-weight:800;
+ }
+ .church-backoffice-content .bulletin-canvas-block-actions button:hover:not(:disabled){
+   background:#e5efe4;
+ }
+ .church-backoffice-content .bulletin-canvas-block-actions button:disabled{opacity:.35}
+ .church-backoffice-content .bulletin-canvas-page-footer{
+   border-top:1px solid #e3e8e1;padding-top:12px;margin-top:13px;
+ }
+ .church-backoffice-content .bulletin-canvas-page-footer button{
+   width:100%;min-height:38px;background:#fff;border:1px dashed #9aae9c;
+   border-radius:5px;color:#29513b;font-size:12px;font-weight:700;
+ }
+ .church-backoffice-content .bulletin-canvas-page-footer button:hover{
+   background:#ebf2e9;border-style:solid;
+ }
+ .church-backoffice-content .bulletin-canvas-tip{
+   font-size:12px;line-height:1.65;color:#5c7161;
+   border-left:3px solid #b8cbb7;padding:6px 12px;margin-bottom:15px;
+ }
+ .church-backoffice-content .bulletin-block-editor.is-selected{
+   border:2px solid #3a7551;box-shadow:0 0 0 2px #e0eee1;
+ }
+}
+@media screen and (max-width:1000px){
+ .church-backoffice-content .bulletin-canvas-layout{padding:14px;gap:12px}
+ .church-backoffice-content .bulletin-canvas-page{padding:12px}
+}
+@media screen and (max-width:700px){
+ .church-backoffice-content .bulletin-canvas-layout{grid-template-columns:1fr}
+ .church-backoffice-content .bulletin-canvas-page{min-height:260px}
+ .church-backoffice-content .bulletin-canvas-block-actions{flex-direction:row}
+}
