@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import {MediaPicker} from "@/components/admin/media-picker";
+import {insertStarters,starterBlocks} from "@/lib/bulletin-insert-starters";
 import {bulletinKinds,type BulletinKind} from "@/lib/bulletins";
 import {type BulletinInsert,type InsertBlock,type InsertSide,type InsertSize,createInsertBlock} from "@/lib/bulletin-inserts";
 
@@ -35,6 +36,13 @@ export function BulletinInsertStudio({bulletinId,sundayDate}:{bulletinId:string;
  const change=(fn:(v:Draft)=>Draft)=>{setDraft(v=>v?fn(v):v);setDirty(true);setNotice("");};
  const setBlock=(id:string,part:Partial<InsertBlock>)=>change(v=>({...v,blocks:v.blocks.map(b=>b.id===id?{...b,...part}:b)}));
  const start=()=>{if(dirty&&!window.confirm("Discard unsaved insert edits?"))return;setDraft(example(bulletinId));setDirty(true);setSelected(null);setActiveSide("front");setError("");setNotice("");};
+ const startFromDesign=(key:string)=>{
+  if(dirty&&!window.confirm("Discard unsaved insert edits?"))return;
+  const template=insertStarters.find(t=>t.key===key);
+  if(!template)return;
+  setDraft({...example(bulletinId),title:template.name,size:template.size,sides:template.sides,blocks:starterBlocks(key,()=>crypto.randomUUID())});
+  setDirty(true);setSelected(null);setActiveSide("front");setError("");setNotice("Starter loaded. Customize its wording and save the insert to this Sunday.");
+ };
  const open=(v:BulletinInsert)=>{if(dirty&&!window.confirm("Discard unsaved insert edits?"))return;setDraft({...v});setDirty(false);setSelected(null);setActiveSide("front");setError("");setNotice("");};
  const fromTemplate=(v:BulletinInsert)=>{if(dirty&&!window.confirm("Discard unsaved insert edits?"))return;
   setDraft({id:null,bulletin_id:bulletinId,is_template:false,title:v.title,size:v.size,sides:v.sides,status:"draft",blocks:v.blocks.map(b=>({...b,id:crypto.randomUUID()}))});
@@ -83,6 +91,13 @@ export function BulletinInsertStudio({bulletinId,sundayDate}:{bulletinId:string;
   </div>
   {error&&<p className="church-admin-error" role="alert">{error}</p>}
   {notice&&<p role="status" className="church-admin-notice">{notice}</p>}
+  <div className="insert-starter-section">
+   <div><h3>Start from a design</h3><p>Choose a professionally structured announcement and replace the example details with your own. These are editable starting points, not published content.</p></div>
+   <div className="insert-starter-grid">{insertStarters.map(starter=><button type="button" key={starter.key} disabled={busy} onClick={()=>startFromDesign(starter.key)}>
+     <span className="insert-starter-icon" aria-hidden="true">{starter.key==="church-event"?"EV":starter.key==="community-outreach"?"CO":starter.key==="missions"?"MI":"WS"}</span>
+     <strong>{starter.name}</strong><span>{starter.description}</span><small>{sizes[starter.size]} · Use design →</small>
+   </button>)}</div>
+  </div>
   <div className="insert-library-grid">
    <div><h3>For this Sunday</h3>{loading?<p>Loading inserts…</p>:sunday.length===0?<p className="insert-empty">No inserts attached yet.</p>:
     <div className="insert-library-list">{sunday.map(r=><button type="button" key={r.id} onClick={()=>open(r)} aria-pressed={draft?.id===r.id}><strong>{r.title}</strong><span>{sizes[r.size]} · {r.sides===2?"Two-sided":"One-sided"} · {r.status==="published"?"Final":"Draft"}</span></button>)}</div>}</div>
@@ -134,7 +149,7 @@ export function BulletinInsertStudio({bulletinId,sundayDate}:{bulletinId:string;
     <button type="button" disabled={busy||!draft.id||dirty} onClick={()=>window.open("/admin/bulletins/inserts/print?id="+draft.id,"_blank","noopener,noreferrer")}>Print / Save PDF ↗</button>
     {draft.id&&<button type="button" className="insert-remove" disabled={busy} onClick={()=>void remove()}>Delete insert</button>}
    </div>
-   <p className="church-form-hint">For half-page inserts, print two copies per letter sheet. For quarter-page inserts, print four copies per letter sheet and trim after printing. Two-sided inserts require duplex printing; verify the printer flip setting with a test sheet.</p>
+   <p className="church-form-hint">For half-page inserts, print two copies per letter sheet. For quarter-page inserts, print four copies per letter sheet and trim after printing. Two-sided inserts require duplex printing; verify the printer flip setting with a test sheet. The print view checks for content overflow before enabling printing.</p>
   </div>}
  </section>;
 }
