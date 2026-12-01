@@ -47,10 +47,10 @@ function BulletinPrint({value}:{value:Editor}){
   {panelBlocks(value.blocks,"back").map(b=><PrintedBlock block={b} key={b.id}/>)}
   <div className="bulletin-back-connect"><BulletinQr url="https://saltlightchurch.vercel.app" label="Events · Ministries · Contact" compact/><small>saltlightchurch.vercel.app</small></div>
  </div>;
- if(value.layout==="letter")return <div className="bulletin-print bulletin-print--letter"><div className="bulletin-page">{cover}<div className="bulletin-print-content">{value.blocks.map(b=><PrintedBlock block={b} key={b.id}/>)}</div><div className="bulletin-print-footer">Salt & Light Church · Port Allegany, Pennsylvania · Sunday Worship 10:00 AM</div></div></div>;
+ if(value.layout==="letter")return <div className="bulletin-print bulletin-print--letter"><div data-panel="letter" className="bulletin-page"><div className="bulletin-fit-content">{cover}<div className="bulletin-print-content">{value.blocks.map(b=><PrintedBlock block={b} key={b.id}/>)}</div><div className="bulletin-print-footer">Salt & Light Church · Port Allegany, Pennsylvania · Sunday Worship 10:00 AM</div></div></div></div>;
  return <div className="bulletin-print bulletin-print--folded">
-  <div className="bulletin-sheet"><div data-panel="back" className="bulletin-panel bulletin-panel--back">{back}</div><div data-panel="cover" className="bulletin-panel bulletin-panel--cover">{cover}</div></div>
-  <div className="bulletin-sheet"><div data-panel="inside-left" className="bulletin-panel bulletin-panel--inside-left">{insideLeft}</div><div data-panel="inside-right" className="bulletin-panel bulletin-panel--inside-right">{insideRight}</div></div>
+  <div className="bulletin-sheet"><div data-panel="back" className="bulletin-panel bulletin-panel--back"><div className="bulletin-fit-content">{back}</div></div><div data-panel="cover" className="bulletin-panel bulletin-panel--cover"><div className="bulletin-fit-content">{cover}</div></div></div>
+  <div className="bulletin-sheet"><div data-panel="inside-left" className="bulletin-panel bulletin-panel--inside-left"><div className="bulletin-fit-content">{insideLeft}</div></div><div data-panel="inside-right" className="bulletin-panel bulletin-panel--inside-right"><div className="bulletin-fit-content">{insideRight}</div></div></div>
  </div>;
 }
 export function BulletinStudio(){
@@ -156,12 +156,39 @@ export function BulletinStudio(){
  };
  const addEvent=(eventId:string)=>{const e=events.find(v=>v.id===eventId);if(!e)return;const d=new Intl.DateTimeFormat("en-US",{dateStyle:"medium",timeStyle:"short",timeZone:"America/New_York"}).format(new Date(e.starts_at));edit(v=>({...v,blocks:[...v.blocks,{id:crypto.randomUUID(),kind:"event",panel:activePanel,title:e.title,body:d+(e.location?" · "+e.location:""),url:"https://saltlightchurch.vercel.app/events/"+e.id}]}));};
  useEffect(()=>{
-  const panels=Array.from(document.querySelectorAll<HTMLElement>(".bulletin-print--folded .bulletin-panel"));
-  if(!current||current.layout!=="folded")return;
-  const inspect=()=>{const problems=panels.filter(el=>el.scrollHeight>el.clientHeight+3||el.scrollWidth>el.clientWidth+3).map(el=>el.dataset.panel||"panel");setOverflows(old=>old.join("|")===problems.join("|")?old:problems);};
-  const resize=new ResizeObserver(inspect);panels.forEach(p=>resize.observe(p));inspect();
-  document.fonts?.ready.then(inspect).catch(()=>{});
-  return ()=>resize.disconnect();
+  if(!current)return;
+  // Use the exact US Letter print dimensions in the on-screen preview so fitting
+  // is measured against the same paper geometry the printer will use.
+  const panels=Array.from(document.querySelectorAll<HTMLElement>(".bulletin-print .bulletin-panel[data-panel], .bulletin-print--letter .bulletin-page[data-panel]"));
+  if(!panels.length)return;
+  let cancelled=false;
+  const inspect=()=>{
+   if(cancelled)return;
+   const problems:string[]=[];
+   for(const panel of panels){
+    const contents=panel.querySelector<HTMLElement>(".bulletin-fit-content");
+    if(!contents)continue;
+    // Only scale the printed composition. Keep titles and QR codes legible;
+    // block printing if even the minimum fit cannot contain the material.
+    let scale=1;
+    contents.style.zoom="1";
+    while(scale>0.76&&(panel.scrollHeight>panel.clientHeight+2||panel.scrollWidth>panel.clientWidth+2)){
+     scale=Math.max(0.76,Math.round((scale-0.04)*100)/100);
+     contents.style.zoom=String(scale);
+    }
+    if(panel.scrollHeight>panel.clientHeight+2||panel.scrollWidth>panel.clientWidth+2)problems.push(panel.dataset.panel||"page");
+    panel.dataset.fit=scale===1?"standard":"reduced";
+    panel.dataset.fitPercent=String(Math.round(scale*100));
+   }
+   setOverflows(old=>old.join("|")===problems.join("|")?old:problems);
+  };
+  const resize=new ResizeObserver(()=>inspect());
+  panels.forEach(panel=>resize.observe(panel));
+  const images=Array.from(document.querySelectorAll<HTMLImageElement>(".bulletin-print img"));
+  images.forEach(image=>image.addEventListener("load",inspect));
+  inspect();
+  void document.fonts?.ready.then(()=>{if(!cancelled)inspect();}).catch(()=>{});
+  return ()=>{cancelled=true;resize.disconnect();images.forEach(image=>image.removeEventListener("load",inspect));};
  },[current]);
  const years=Array.from(new Set(items.map(x=>x.sunday_date.slice(0,4)))).sort((a,b)=>b.localeCompare(a));
  const matchingBulletins=items.filter(b=>(historyStatus==="all"||b.status===historyStatus)
@@ -234,7 +261,7 @@ export function BulletinStudio(){
  <section className="church-admin-panel bulletin-settings bulletin-no-print" ref={editorSection} id="bulletin-editor">
  <div className="bulletin-heading"><div><p className="bulletin-library-kicker">STEP 1 · EDITION SETTINGS</p><h2>Bulletin details</h2><p className="church-form-hint">Name this edition, choose a Sunday, and decide how it will print.</p></div><span className={"bulletin-status-pill"+(dirty?" is-unsaved":"")}>{dirty?"Unsaved changes":current.status==="published"?"Final / approved":"Saved"}</span></div>
  <div className="bulletin-fields"><label>Bulletin title<input maxLength={150} value={current.title} onChange={e=>edit(v=>({...v,title:e.target.value}))}/></label><label>Sunday date<input type="date" value={current.sunday_date} onChange={e=>edit(v=>({...v,sunday_date:e.target.value}))}/></label><label>Print format<select value={current.layout} onChange={e=>edit(v=>({...v,layout:e.target.value as BulletinLayout}))}><option value="folded">Four-panel folded</option><option value="letter">Full-page letter</option></select></label><label>Status<select value={current.status} onChange={e=>edit(v=>({...v,status:e.target.value as BulletinStatus}))}><option value="draft">Draft</option><option value="published">Final / approved</option></select></label></div>
- <div className="bulletin-actions"><button type="button" className="salt-button salt-button--dark" disabled={busy} onClick={()=>void save(current)}>{busy?"Saving…":"Save bulletin"}</button><button type="button" onClick={duplicate}>Duplicate</button><button type="button" disabled={!current.id} onClick={remove}>Delete</button><button type="button" disabled={dirty||!current.id||(current.layout==="folded"&&overflows.length>0)} onClick={()=>window.print()}>Print / Save PDF</button></div>
+ <div className="bulletin-actions"><button type="button" className="salt-button salt-button--dark" disabled={busy} onClick={()=>void save(current)}>{busy?"Saving…":"Save bulletin"}</button><button type="button" onClick={duplicate}>Duplicate</button><button type="button" disabled={!current.id} onClick={remove}>Delete</button><button type="button" disabled={dirty||!current.id||(overflows.length>0)} onClick={()=>window.print()}>Print / Save PDF</button></div>
  {dirty&&<p className="church-form-hint">Save changes before printing. Existing bulletins autosave shortly after editing.</p>}
  </section>
  <section className="church-admin-panel bulletin-blocks bulletin-no-print">
@@ -307,8 +334,8 @@ export function BulletinStudio(){
  {signedIn&&workspaceTab==="inserts"&&current&&!current.id&&<section id="bulletin-inserts" className="church-admin-panel bulletin-no-print bulletin-insert-save-first"><h2>Save the bulletin to add inserts</h2><p>Announcement slicks are attached to a saved Sunday edition. Return to the four-panel bulletin and choose <strong>Save bulletin</strong> first. You can then create full-, half-, or quarter-page inserts here.</p><button type="button" className="salt-button salt-button--dark" onClick={()=>setWorkspaceTab("bulletin")}>Return to bulletin editor</button></section>}
  {signedIn&&current&&workspaceTab==="bulletin"&&<section className="bulletin-preview-wrap" ref={previewSection} id="bulletin-preview">
  <style media="print">{`@page { size: ${current.layout==="folded"?"11in 8.5in":"8.5in 11in"}; margin: 0; }`}</style>
- <div className="bulletin-preview-toolbar bulletin-no-print"><div><p className="bulletin-library-kicker">STEP 3 · REVIEW</p><h2>Print preview</h2><p>Folded: US Letter landscape, duplex flip on short edge. Full page: US Letter portrait. Use Print → Save as PDF to export.</p></div><div className="bulletin-preview-actions"><button type="button" onClick={()=>goTo("editor")}>Back to editor</button><button type="button" className="bulletin-preview-print" disabled={busy||dirty||!current.id||(current.layout==="folded"&&overflows.length>0)} onClick={()=>window.print()}>Print / Save PDF</button></div></div>
- {current.layout==="folded"&&overflows.length>0&&<p className="church-admin-error bulletin-no-print" role="alert">Content exceeds the available area on: {overflows.map(x=>panelNames[x as BulletinPanel]||x).join(", ")}. Move or shorten blocks before printing.</p>}
+ <div className="bulletin-preview-toolbar bulletin-no-print"><div><p className="bulletin-library-kicker">STEP 3 · REVIEW</p><h2>Print preview</h2><p>Content automatically scales within each printed panel, down to a readable limit. Folded: US Letter landscape, duplex flip on short edge. Full page: US Letter portrait. Use Print → Save as PDF to export.</p></div><div className="bulletin-preview-actions"><button type="button" onClick={()=>goTo("editor")}>Back to editor</button><button type="button" className="bulletin-preview-print" disabled={busy||dirty||!current.id||(current.layout==="folded"&&overflows.length>0)} onClick={()=>window.print()}>Print / Save PDF</button></div></div>
+ {overflows.length>0&&<p className="church-admin-error bulletin-no-print" role="alert">Automatic fitting reached its readability limit on: {overflows.map(x=>panelNames[x as BulletinPanel]||"Full page").join(", ")}. Move or shorten content before printing.</p>}
  <p className="bulletin-qr-disclaimer bulletin-no-print">QR codes use a public third-party image service. Use only public URLs; confirm the printed code scans before distributing.</p>
  <BulletinPrint value={current}/>
  </section>}
