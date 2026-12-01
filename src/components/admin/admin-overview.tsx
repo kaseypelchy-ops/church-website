@@ -95,7 +95,7 @@ export function AdminOverview(){
    <p>{eventDate(event.starts_at)}</p><small>{event.location||"Location not specified"}</small></div>
    <Link href="/admin/events">Manage →</Link></article>)}</div>}</section>
   <section className="church-admin-panel"><h2>Management areas</h2>
-   <div className="church-admin-toolbar"><Link href="/admin/people">Members &amp; Households</Link><Link href="/admin/giving">Giving &amp; Donations</Link><Link href="/admin/media">Media Library</Link><Link href="/admin/announcements">Announcements Center</Link><Link href="/admin/bulletins">Sunday Bulletin Studio</Link><Link href="/admin/events">Events & registrations</Link><Link href="/admin/inquiries">Contact inquiries</Link><Link href="/admin/volunteers">Volunteer interests</Link></div>
+   <div className="church-admin-toolbar"><Link href="/admin/people">Members &amp; Households</Link><Link href="/admin/ministries">Ministries &amp; Scheduling</Link><Link href="/admin/giving">Giving &amp; Donations</Link><Link href="/admin/media">Media Library</Link><Link href="/admin/announcements">Announcements Center</Link><Link href="/admin/bulletins">Sunday Bulletin Studio</Link><Link href="/admin/events">Events & registrations</Link><Link href="/admin/inquiries">Contact inquiries</Link><Link href="/admin/volunteers">Volunteer interests</Link></div>
    <p className="church-form-hint">Counts refresh when you select Refresh overview. An active registration is one that has not been cancelled. Staff notes remain private in their respective management areas.</p>
   </section>
   </>}
