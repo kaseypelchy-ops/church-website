@@ -12,7 +12,6 @@ const routes:Destination[]=[
  {name:"Volunteer Interests",href:"/admin/volunteers",category:"Operations"},
  {name:"Contact Inquiries",href:"/admin/inquiries",category:"Operations"},
  {name:"Sunday Publishing Center",href:"/admin/sunday",category:"Communications"},
- {name:"Sunday Bulletin Studio",href:"/admin/bulletins",category:"Communications"},
  {name:"Announcements",href:"/admin/announcements",category:"Communications"},
  {name:"Media Library",href:"/admin/media",category:"Communications"}
 ];
@@ -22,8 +21,8 @@ export function AdminShell({children}:{children:ReactNode}){
  // The dashboard has its own first-class responsive navigation and layout.
  if(pathname==="/admin")return <>{children}</>;
  const isGiving=pathname==="/admin/giving";
- const active=routes.find(r=>pathname===r.href||r.href!=="/admin"&&pathname.startsWith(r.href+"/"));
- const title=isGiving?"Giving & Donations":pathname.startsWith("/admin/households/")?"Household Profile":pathname.startsWith("/admin/people/")?"Person Profile":active?.name||"Church Office";
+ const active=routes.find(r=>r.href===(pathname==="/admin/bulletins"?"/admin/sunday":pathname)||r.href!=="/admin"&&pathname.startsWith(r.href+"/"));
+ const title=pathname==="/admin/bulletins"?"Sunday Publishing / Bulletin Editor":isGiving?"Giving & Donations":pathname.startsWith("/admin/households/")?"Household Profile":pathname.startsWith("/admin/people/")?"Person Profile":active?.name||"Church Office";
  return <div className="church-backoffice-shell">
   <aside className="church-backoffice-sidebar" aria-label="Church Office sections">
    <Link href="/admin" className="church-backoffice-brand">
