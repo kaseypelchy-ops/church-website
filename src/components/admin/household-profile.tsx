@@ -115,7 +115,7 @@ export function HouseholdProfile({id}:{id:string}){
    </form>
   </section>
   {message&&<p role="status">{message}</p>}{error&&<p className="church-admin-error" role="alert">{error}</p>}
-  <section className="church-admin-panel"><p className="church-form-hint">The household directory is for adult people records. Children's personal records, pastoral counseling information, and giving records are not collected here.</p></section>
+  <section className="church-admin-panel"><p className="church-form-hint">The household directory is for adult people records. Children&apos;s personal records, pastoral counseling information, and giving records are not collected here.</p></section>
   </>:null}
  </div>;
 }
