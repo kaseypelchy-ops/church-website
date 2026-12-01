@@ -92,20 +92,22 @@ export function BulletinInsertStudio({bulletinId,sundayDate}:{bulletinId:string;
   {error&&<p className="church-admin-error" role="alert">{error}</p>}
   {notice&&<p role="status" className="church-admin-notice">{notice}</p>}
   <div className="insert-starter-section">
-   <div><h3>Start from a design</h3><p>Choose a professionally structured announcement and replace the example details with your own. These are editable starting points, not published content.</p></div>
-   <div className="insert-starter-grid">{insertStarters.map(starter=><button type="button" key={starter.key} disabled={busy} onClick={()=>startFromDesign(starter.key)}>
-     <span className="insert-starter-icon" aria-hidden="true">{starter.key==="church-event"?"EV":starter.key==="community-outreach"?"CO":starter.key==="missions"?"MI":"WS"}</span>
-     <strong>{starter.name}</strong><span>{starter.description}</span><small>{sizes[starter.size]} · Use design →</small>
+   <div className="insert-starter-heading"><div><p className="bulletin-library-kicker">QUICK START</p><h3>Start from a design</h3><p>Choose a layout, personalize the wording, then save it to this Sunday. Each design is fully editable.</p></div><span className="insert-starter-count">{insertStarters.length} starter designs</span></div>
+   <div className="insert-starter-grid">{insertStarters.map(starter=><button className="insert-starter-card" type="button" key={starter.key} disabled={busy} onClick={()=>startFromDesign(starter.key)}>
+     <span className="insert-starter-card-top"><span className="insert-starter-icon" aria-hidden="true">{starter.key==="church-event"?"EV":starter.key==="community-outreach"?"CO":starter.key==="missions"?"MI":"WS"}</span><span className="insert-starter-size">{sizes[starter.size].split(" · ")[0]}</span></span>
+     <strong className="insert-starter-name">{starter.name}</strong>
+     <span className="insert-starter-description">{starter.description}</span>
+     <span className="insert-starter-footer"><span>{sizes[starter.size].split(" · ")[1]} in</span><span className="insert-starter-use">Use design <span aria-hidden="true">→</span></span></span>
    </button>)}</div>
   </div>
   <div className="insert-library-grid">
-   <div><h3>For this Sunday</h3>{loading?<p>Loading inserts…</p>:sunday.length===0?<p className="insert-empty">No inserts attached yet.</p>:
+   <div><div className="insert-library-heading"><h3>For this Sunday</h3><span>{sunday.length} saved</span></div>{loading?<p>Loading inserts…</p>:sunday.length===0?<p className="insert-empty">No inserts attached yet.</p>:
     <div className="insert-library-list">{sunday.map(r=><button type="button" key={r.id} onClick={()=>open(r)} aria-pressed={draft?.id===r.id}><strong>{r.title}</strong><span>{sizes[r.size]} · {r.sides===2?"Two-sided":"One-sided"} · {r.status==="published"?"Final":"Draft"}</span></button>)}</div>}</div>
-   <div><h3>Saved templates</h3>{templates.length===0?<p className="insert-empty">No reusable designs saved.</p>:
+   <div><div className="insert-library-heading"><h3>Saved templates</h3><span>{templates.length} templates</span></div>{templates.length===0?<p className="insert-empty">No reusable designs saved.</p>:
     <div className="insert-library-list">{templates.map(r=><button type="button" key={r.id} onClick={()=>fromTemplate(r)}><strong>{r.title}</strong><span>Use this reusable design →</span></button>)}</div>}</div>
   </div>
   {draft&&<div className="insert-editor">
-   <div className="insert-editor-title"><div><p className="bulletin-library-kicker">INSERT DESIGNER</p><h3>{draft.title||"New insert"}</h3></div><span className={dirty?"insert-unsaved":"insert-saved"}>{dirty?"Unsaved changes":"Saved"}</span></div>
+   <div className="insert-editor-title"><div><p className="bulletin-library-kicker">YOUR CURRENT DESIGN</p><h3>{draft.title||"New insert"}</h3></div><span className={dirty?"insert-unsaved":"insert-saved"}>{dirty?"Unsaved changes":"Saved"}</span></div>
    <div className="insert-settings">
     <label>Insert title<input maxLength={150} value={draft.title} onChange={e=>change(v=>({...v,title:e.target.value}))}/></label>
     <label>Paper size<select value={draft.size} onChange={e=>change(v=>({...v,size:e.target.value as InsertSize}))}>{Object.entries(sizes).map(([key,label])=><option value={key} key={key}>{label}</option>)}</select></label>
