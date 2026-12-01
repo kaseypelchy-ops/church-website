@@ -97,3 +97,45 @@ body:has(.church-backoffice-shell) #main-content>main{overflow:visible}
  .church-backoffice-shell{display:block;background:#fff;min-height:0}
  .church-backoffice-content{padding:0!important}
 }
+
+/* Explicit button foregrounds: shared light surfaces must never inherit
+   white text from selected-state or public-site button styles. */
+.church-backoffice-content .church-admin-toolbar button:not(.salt-button),
+.church-backoffice-content .church-admin-event > button,
+.church-backoffice-content .church-admin-bulletin-row button,
+.church-backoffice-content .church-registration-manager button:not(.salt-button),
+.church-backoffice-content .church-registration-filters button,
+.church-backoffice-content button[aria-pressed="false"] {
+  background:#fffdfa;
+  color:#17352d;
+  border:1px solid #527160;
+  border-radius:6px;
+}
+.church-backoffice-content .church-admin-toolbar button:not(.salt-button):hover:not(:disabled),
+.church-backoffice-content .church-admin-event > button:hover:not(:disabled),
+.church-backoffice-content .church-admin-bulletin-row button:hover:not(:disabled),
+.church-backoffice-content .church-registration-manager button:not(.salt-button):hover:not(:disabled),
+.church-backoffice-content .church-registration-filters button:hover:not(:disabled) {
+  background:#e7eee7;
+  border-color:#17352d;
+  color:#17352d;
+}
+/* Pressed filters need a dark filled surface as well as white lettering. */
+.church-backoffice-content .church-admin-toolbar button[aria-pressed="true"],
+.church-backoffice-content .church-registration-filters button[aria-pressed="true"],
+.church-backoffice-content button[aria-pressed="true"] {
+  background:#17352d;
+  border-color:#17352d;
+  color:#ffffff;
+}
+.church-backoffice-content .church-admin-toolbar button[aria-pressed="true"]:hover:not(:disabled),
+.church-backoffice-content .church-registration-filters button[aria-pressed="true"]:hover:not(:disabled),
+.church-backoffice-content button[aria-pressed="true"]:hover:not(:disabled) {
+  background:#28513c;
+  border-color:#28513c;
+  color:#ffffff;
+}
+.church-backoffice-content :is(button,.salt-button):disabled {
+  cursor:not-allowed;
+  opacity:.55;
+}
