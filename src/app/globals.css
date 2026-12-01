@@ -4744,3 +4744,31 @@ footer {
 .church-media-picker-grid button[aria-pressed="true"]{border:3px solid #17352d}
 .church-media-picker-grid img{display:block;width:100%;height:100%;object-fit:cover}
 .church-announcement-photo{width:100%;height:auto;max-height:300px;object-fit:cover;margin-bottom:18px}
+
+/* Print-accurate preview: measure against real US Letter panel dimensions,
+   not a rescaled responsive approximation. Overflow is never silently clipped
+   below the minimum fit size: printing is blocked in the editor. */
+.bulletin-preview-wrap{overflow-x:auto;overflow-y:visible}
+.bulletin-print--folded{width:max-content;max-width:none}
+.bulletin-print--folded .bulletin-sheet{width:11in;height:8.5in;min-height:0;aspect-ratio:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bulletin-print--folded .bulletin-panel{min-width:0;min-height:0;max-height:8.5in;padding:.38in}
+.bulletin-print--folded .bulletin-panel--cover{padding:0!important}
+.bulletin-print--letter .bulletin-page{width:8.5in;height:11in;min-height:0;max-height:11in;padding:.55in;overflow:hidden}
+.bulletin-fit-content{min-width:0;max-width:100%;transform-origin:top left}
+.bulletin-panel--cover>.bulletin-fit-content{height:100%}
+.bulletin-cover-added{max-height:none;overflow:visible}
+.bulletin-print--letter .bulletin-fit-content{display:flex;flex-direction:column;min-height:100%}
+.bulletin-print--letter .bulletin-print-content{flex:1}
+@media(max-width:900px){
+ .bulletin-print--folded .bulletin-sheet{width:11in;height:8.5in;min-height:0}
+ .bulletin-print--folded .bulletin-panel{padding:.38in}
+ .bulletin-print--letter .bulletin-page{width:8.5in;height:11in;padding:.55in}
+}
+@media print{
+ .bulletin-preview-wrap{overflow:visible!important}
+ .bulletin-print--folded{width:auto!important}
+ .bulletin-print--folded .bulletin-sheet{width:11in!important;height:8.5in!important}
+ .bulletin-print--letter .bulletin-page{width:8.5in!important;height:11in!important;overflow:hidden!important}
+ .bulletin-panel--cover>.bulletin-fit-content{height:100%}
+ .bulletin-cover-added{max-height:none!important;overflow:visible!important}
+}
