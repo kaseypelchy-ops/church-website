@@ -17,6 +17,7 @@ const groups:Group[]=[
  {id:"communications",title:"Communications & Sunday services",intro:"Prepare weekly materials and follow up with visitors.",tools:[
   {name:"Contact Inquiries",description:"Review incoming questions and messages from the website.",href:"/admin/inquiries",label:"Review inquiries",icon:"IN",keywords:"contact inquiries messages visitors"},
   {name:"Volunteer Interests",description:"Review volunteer applications, notes and follow-up status.",href:"/admin/volunteers",label:"Review volunteers",icon:"VO",keywords:"volunteer interest inquiries applications"},
+  {name:"Sunday Publishing Center",description:"Prepare the service bulletin, inserts and Sunday print packet in one guided workflow.",href:"/admin/sunday",label:"Prepare Sunday",icon:"SU",keywords:"sunday service worship publishing print preparation"},
   {name:"Sunday Bulletin Studio",description:"Create, finalize and retrieve past Sunday bulletins.",href:"/admin/bulletins",label:"Open studio",icon:"BU",keywords:"bulletin sunday print church service"},
   {name:"Announcements Center",description:"Manage church announcements and dates.",href:"/admin/announcements",label:"Manage announcements",icon:"AN",keywords:"announcements communication news"},
   {name:"Media Library",description:"Keep approved church images and media organized.",href:"/admin/media",label:"Open media library",icon:"ME",keywords:"media library uploads images photos"}]}
@@ -83,7 +84,7 @@ export function AdminOverview(){
  ];
  const quickActions=[
   {label:"Add a person",href:"/admin/people",hint:"Directory"},
-  {label:"Create a bulletin",href:"/admin/bulletins?new=1",hint:"Sunday service"},
+  {label:"Prepare Sunday",href:"/admin/sunday",hint:"Sunday service"},
   {label:"Manage an event",href:"/admin/events",hint:"Calendar"},
   {label:"Schedule volunteers",href:"/admin/ministries",hint:"Ministry"}
  ];
