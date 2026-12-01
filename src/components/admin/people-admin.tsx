@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import {FormEvent,useCallback,useEffect,useMemo,useState} from "react";
+import {useRouter} from "next/navigation";
 type Household={id:string;name:string;email:string;phone:string;address_line1:string;address_line2:string;city:string;state:string;postal_code:string;active:boolean};
 type Person={id:string;household_id:string|null;first_name:string;last_name:string;email:string;phone:string;person_status:"visitor"|"regular"|"member"|"inactive";household_role:"primary"|"spouse"|"member"|"other";communication_opt_in:boolean;archived:boolean};
 const emptyPerson={first_name:"",last_name:"",email:"",phone:"",household_id:null,person_status:"visitor",household_role:"other",communication_opt_in:false,archived:false} satisfies Omit<Person,"id">;
@@ -12,6 +13,7 @@ async function api(url:string,options?:RequestInit){
  return body;
 }
 export function PeopleAdmin(){
+ const router=useRouter();
  const [people,setPeople]=useState<Person[]>([]),[households,setHouseholds]=useState<Household[]>([]);
  const [state,setState]=useState<"loading"|"ready"|"unauthorized"|"error">("loading");
  const [tab,setTab]=useState<"people"|"households">("people");
@@ -36,7 +38,8 @@ export function PeopleAdmin(){
   e.preventDefault();setBusy(true);setError("");setNotice("");
   try{
    const id=kind==="people"?personId:householdId;
-   await api("/api/admin/people?kind="+kind+(id?"&id="+encodeURIComponent(id):""),{method:id?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(kind==="people"?person:household)});
+   const saved=await api("/api/admin/people?kind="+kind+(id?"&id="+encodeURIComponent(id):""),{method:id?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(kind==="people"?person:household)});
+   if(kind==="households"&&!id&&saved?.id){router.push("/admin/households/"+encodeURIComponent(saved.id));return;}
    await refresh();
    if(kind==="people"){setPerson({...emptyPerson});setPersonId(null)}else{setHousehold({...emptyHousehold});setHouseholdId(null)}
    setNotice(id?"Record updated.":"Record created.");
@@ -97,7 +100,7 @@ export function PeopleAdmin(){
  householdMatches.length===0?<p>No matching households yet.</p>:<div className="church-admin-bulletin-list">{householdMatches.map(h=><article className="church-admin-bulletin-row" key={h.id}><div>
  <strong>{h.name}</strong><p>{people.filter(p=>p.household_id===h.id&&!p.archived).length} active people{!h.active?" · Inactive":""}</p>
  <small>{[h.city,h.state,h.email,h.phone].filter(Boolean).join(" · ")||"No contact details"}</small></div>
- <button type="button" onClick={()=>editHousehold(h)}>Edit</button></article>)}</div>}
+ <div><Link href={"/admin/households/"+encodeURIComponent(h.id)}>Open household →</Link> <button type="button" onClick={()=>editHousehold(h)}>Edit</button></div></article>)}</div>}
  </section></>}
  </div>;
 }
