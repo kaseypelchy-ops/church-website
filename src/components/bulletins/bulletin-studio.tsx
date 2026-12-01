@@ -59,6 +59,7 @@ export function BulletinStudio(){
  const [historyStatus,setHistoryStatus]=useState<"all"|"draft"|"published">("all");
  const [historyYear,setHistoryYear]=useState("all");
  const [libraryOpen,setLibraryOpen]=useState(true);
+ const [workspaceTab,setWorkspaceTab]=useState<"bulletin"|"inserts">("bulletin");
  const editorSection=useRef<HTMLElement|null>(null);
  const previewSection=useRef<HTMLElement|null>(null);
  const handledQuery=useRef<string|null>(null);
@@ -75,7 +76,7 @@ export function BulletinStudio(){
  useEffect(()=>{if(!signedIn)return;json("/api/admin/events").then((data:ChurchEvent[])=>setEvents(data.filter(e=>e.status==="published"))).catch(()=>setEvents([]));json("/api/admin/announcements").then((data:Announcement[])=>setAnnouncements(data)).catch(()=>setAnnouncements([]));},[signedIn]);
  const edit=(change:(v:Editor)=>Editor)=>{editVersion.current++;setCurrent(v=>v?change(v):v);setDirty(true);setNotice("");};
  const update=(id:string,part:Partial<BulletinBlock>)=>edit(v=>({...v,blocks:v.blocks.map(b=>b.id===id?{...b,...part}:b)}));
- const open=(b:Bulletin)=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;setLibraryOpen(false);editVersion.current++;setCurrent({id:b.id,title:b.title,sunday_date:b.sunday_date,layout:b.layout,status:b.status,blocks:normalizePanels(b.blocks)});setDirty(false);setError("");setNotice("");};
+ const open=(b:Bulletin)=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;setWorkspaceTab("bulletin");setLibraryOpen(false);editVersion.current++;setCurrent({id:b.id,title:b.title,sunday_date:b.sunday_date,layout:b.layout,status:b.status,blocks:normalizePanels(b.blocks)});setDirty(false);setError("");setNotice("");};
  useEffect(()=>{
   if(!signedIn||!ready)return;
   const query=window.location.search;
@@ -97,8 +98,8 @@ export function BulletinStudio(){
   });
   return()=>{cancelled=true;};
  },[ready,signedIn,items]);
- const newBulletin=()=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;setLibraryOpen(false);editVersion.current++;setCurrent(v=>{void v;const n=makeEditor();return {...n,blocks:normalizePanels(n.blocks)};});setActivePanel("inside-left");setDirty(true);setError("");setNotice("");};
- const duplicate=()=>{if(!current)return;setLibraryOpen(false);editVersion.current++;setCurrent({...current,id:null,title:current.title+" (copy)",status:"draft",sunday_date:nextSunday(),blocks:normalizePanels(current.blocks).map(b=>({...b,id:crypto.randomUUID()}))});setDirty(true);setNotice("Copy prepared. Save to create it.");};
+ const newBulletin=()=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;setWorkspaceTab("bulletin");setLibraryOpen(false);editVersion.current++;setCurrent(v=>{void v;const n=makeEditor();return {...n,blocks:normalizePanels(n.blocks)};});setActivePanel("inside-left");setDirty(true);setError("");setNotice("");};
+ const duplicate=()=>{if(!current)return;setWorkspaceTab("bulletin");setLibraryOpen(false);editVersion.current++;setCurrent({...current,id:null,title:current.title+" (copy)",status:"draft",sunday_date:nextSunday(),blocks:normalizePanels(current.blocks).map(b=>({...b,id:crypto.randomUUID()}))});setDirty(true);setNotice("Copy prepared. Save to create it.");};
  async function save(value:Editor,quiet=false){
   if(saving.current)return; saving.current=true;const version=editVersion.current;if(!quiet)setBusy(true);setError("");
   try {
@@ -139,7 +140,7 @@ export function BulletinStudio(){
   .sort((a,b)=>b.sunday_date.localeCompare(a.sunday_date)||b.updated_at.localeCompare(a.updated_at));
  const panelContent=current?panelBlocks(current.blocks,activePanel):[];
  const completion=current?bulletinPanels.filter(panel=>panelBlocks(current.blocks,panel).length>0).length:0;
- const goTo=(section:"editor"|"preview")=>{const node=section==="editor"?editorSection.current:previewSection.current;node?.scrollIntoView({behavior:"smooth",block:"start"});};
+ const goTo=(section:"editor"|"preview")=>{setWorkspaceTab("bulletin");window.setTimeout(()=>{const node=section==="editor"?editorSection.current:previewSection.current;node?.scrollIntoView({behavior:"smooth",block:"start"});},50);};
  const selectCanvasBlock=(block:BulletinBlock)=>{
   setSelectedCanvasBlock(block.id);setActivePanel(block.panel||"inside-left");
   window.setTimeout(()=>document.getElementById("bulletin-block-"+block.id)?.scrollIntoView({behavior:"smooth",block:"center"}),70);
@@ -179,10 +180,14 @@ export function BulletinStudio(){
   <div><p className="bulletin-library-kicker">BULLETIN WORKSPACE</p><strong>{current?current.title:"Bulletin library"}</strong><span>{current?longDate(current.sunday_date):"Create a new bulletin or continue a saved edition"}</span></div>
   <div className="bulletin-studio-command-actions">
    <button type="button" aria-expanded={libraryOpen} onClick={()=>{setLibraryOpen(v=>!v);}}>{libraryOpen?"Hide library":"Browse library"}</button>
-   {current&&<><button type="button" onClick={()=>goTo("editor")}>Edit content</button><button type="button" onClick={()=>document.getElementById("bulletin-inserts")?.scrollIntoView({behavior:"smooth",block:"start"})}>Announcement inserts</button><button type="button" onClick={()=>goTo("preview")}>View print preview</button><span className={"bulletin-status-pill"+(dirty?" is-unsaved":"")}>{dirty?"Unsaved changes":current.status==="published"?"Final / approved":"Draft · Saved"}</span></>}
+   {current&&<><button type="button" onClick={()=>goTo("editor")}>Edit content</button><button type="button" aria-pressed={workspaceTab==="inserts"} onClick={()=>setWorkspaceTab("inserts")}>Announcement inserts</button><button type="button" onClick={()=>goTo("preview")}>View print preview</button><span className={"bulletin-status-pill"+(dirty?" is-unsaved":"")}>{dirty?"Unsaved changes":current.status==="published"?"Final / approved":"Draft · Saved"}</span></>}
   </div>
  </div>
- <div className="bulletin-workspace">
+ {current&&<div className="bulletin-workspace-tabs bulletin-no-print" role="group" aria-label="Bulletin Studio workspace">
+  <button type="button" aria-pressed={workspaceTab==="bulletin"} onClick={()=>setWorkspaceTab("bulletin")}>Four-panel bulletin</button>
+  <button type="button" aria-pressed={workspaceTab==="inserts"} onClick={()=>setWorkspaceTab("inserts")}>Announcement inserts</button>
+ </div>}
+ {workspaceTab==="bulletin"&&<div className="bulletin-workspace">
  {libraryOpen&&<aside className="church-admin-panel bulletin-sidebar bulletin-no-print" aria-label="Saved bulletin library">
   <div className="bulletin-library-heading"><div><p className="bulletin-library-kicker">YOUR BULLETIN LIBRARY</p><h2>Saved bulletins</h2><p className="church-form-hint">Find a previous Sunday, continue a draft, or start a new edition.</p></div><button type="button" className="salt-button salt-button--dark" onClick={newBulletin}>+ New bulletin</button></div>
   <div className="bulletin-history-filters" role="search" aria-label="Filter saved bulletins">
@@ -255,12 +260,12 @@ export function BulletinStudio(){
   </div>)}</div>
  </section>
  </>}
- </div></div>
+ </div></div>}
  </>}
  {error&&<p role="alert" className="church-admin-error bulletin-no-print">{error}</p>}{notice&&<p role="status" className="church-admin-notice bulletin-no-print">{notice}</p>}
- {signedIn&&current?.id&&<BulletinInsertStudio key={current.id} bulletinId={current.id} sundayDate={longDate(current.sunday_date)}/>}
- {signedIn&&current&&!current.id&&<section className="church-admin-panel bulletin-no-print"><h2>Announcement inserts</h2><p>Save this Sunday bulletin first to attach separate printed inserts.</p></section>}
- {signedIn&&current&&<section className="bulletin-preview-wrap" ref={previewSection} id="bulletin-preview">
+ {signedIn&&workspaceTab==="inserts"&&current?.id&&<BulletinInsertStudio key={current.id} bulletinId={current.id} sundayDate={longDate(current.sunday_date)}/>}
+ {signedIn&&workspaceTab==="inserts"&&current&&!current.id&&<section id="bulletin-inserts" className="church-admin-panel bulletin-no-print bulletin-insert-save-first"><h2>Save the bulletin to add inserts</h2><p>Announcement slicks are attached to a saved Sunday edition. Return to the four-panel bulletin and choose <strong>Save bulletin</strong> first. You can then create full-, half-, or quarter-page inserts here.</p><button type="button" className="salt-button salt-button--dark" onClick={()=>setWorkspaceTab("bulletin")}>Return to bulletin editor</button></section>}
+ {signedIn&&current&&workspaceTab==="bulletin"&&<section className="bulletin-preview-wrap" ref={previewSection} id="bulletin-preview">
  <style media="print">{`@page { size: ${current.layout==="folded"?"11in 8.5in":"8.5in 11in"}; margin: 0; }`}</style>
  <div className="bulletin-preview-toolbar bulletin-no-print"><div><p className="bulletin-library-kicker">STEP 3 · REVIEW</p><h2>Print preview</h2><p>Folded: US Letter landscape, duplex flip on short edge. Full page: US Letter portrait. Use Print → Save as PDF to export.</p></div><div className="bulletin-preview-actions"><button type="button" onClick={()=>goTo("editor")}>Back to editor</button><button type="button" className="bulletin-preview-print" disabled={busy||dirty||!current.id||(current.layout==="folded"&&overflows.length>0)} onClick={()=>window.print()}>Print / Save PDF</button></div></div>
  {current.layout==="folded"&&overflows.length>0&&<p className="church-admin-error bulletin-no-print" role="alert">Content exceeds the available area on: {overflows.map(x=>panelNames[x as BulletinPanel]||x).join(", ")}. Move or shorten blocks before printing.</p>}
