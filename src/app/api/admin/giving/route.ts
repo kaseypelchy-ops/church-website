@@ -1,7 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import {financeSession} from "@/lib/giving-auth";
 import {publicApiUrl,publicHeaders} from "@/lib/church-events";
-export const dynamic="force-dynamic";
 const headers={"Cache-Control":"private, no-store"};
 export async function GET(req:NextRequest){
  const session=await financeSession(req);
