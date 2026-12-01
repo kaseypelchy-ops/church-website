@@ -89,7 +89,7 @@ export function BulletinStudio(){
    const target=params.get("bulletin");
    if(target){
     const match=items.find(b=>b.id===target);
-    if(match){setLibraryOpen(false);setCurrent({id:match.id,title:match.title,sunday_date:match.sunday_date,layout:match.layout,status:match.status,blocks:normalizePanels(match.blocks)});setDirty(false);setError("");}
+    if(match){setLibraryOpen(false);setCurrent({id:match.id,title:match.title,sunday_date:match.sunday_date,layout:match.layout,status:match.status,blocks:normalizePanels(match.blocks)});setWorkspaceTab(params.get("tab")==="inserts"?"inserts":"bulletin");setDirty(false);setError("");}
     else setError("That bulletin could not be found in the loaded archive.");
    }else if(params.get("new")==="1"){
     const next=makeEditor();setLibraryOpen(false);setCurrent({...next,blocks:normalizePanels(next.blocks)});setDirty(true);setActivePanel("inside-left");
@@ -173,9 +173,9 @@ export function BulletinStudio(){
  };
  const setBlockPanel=(id:string,panel:BulletinPanel)=>edit(v=>({...v,blocks:normalizePanels(v.blocks).map(b=>b.id===id?{...b,panel}:b)}));
  return <div className="church-admin-wrap bulletin-studio">
- <div className="church-admin-header"><p className="eyebrow dark">SALT & LIGHT CHURCH</p><h1>Sunday Bulletin Studio</h1><p>Create, rearrange, reuse, and print church bulletins without design software.</p></div>
+ <div className="church-admin-header"><p className="eyebrow dark">SUNDAY PUBLISHING / EDITOR</p><h1>Bulletin Editor</h1><p>Edit your Sunday bulletin, prepare announcement inserts and review the print layout.</p><Link href="/admin/sunday" className="bulletin-return-center">← Return to Sunday Publishing Center</Link></div>
  {!ready?<p>Checking staff access…</p>:!signedIn?<section className="church-admin-panel"><h2>Administrator sign in</h2><form className="church-event-form" onSubmit={signIn}><label>Email<input required type="email" autoComplete="username" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})}/></label><label>Password<input required type="password" autoComplete="current-password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})}/></label><button className="salt-button salt-button--dark" disabled={busy}>Sign in</button></form></section>:<>
- <nav className="church-admin-toolbar bulletin-no-print" aria-label="Admin navigation"><Link href="/admin/media">Media Library</Link><Link href="/admin">Dashboard</Link><Link href="/admin/events">Events</Link><Link href="/admin/announcements">Announcements</Link><Link href="/admin/inquiries">Messages</Link><Link href="/admin/volunteers">Volunteers</Link><button onClick={signOut} disabled={busy}>Sign out</button></nav>
+ <nav className="church-admin-toolbar bulletin-no-print" aria-label="Sunday publishing navigation"><Link href="/admin/sunday">Sunday overview</Link><Link href="/admin/announcements">Announcements</Link><Link href="/admin/events">Events</Link><Link href="/admin/media">Media</Link><button onClick={signOut} disabled={busy}>Sign out</button></nav>
  <div className="bulletin-studio-command bulletin-no-print" id="bulletin-studio-top">
   <div><p className="bulletin-library-kicker">BULLETIN WORKSPACE</p><strong>{current?current.title:"Bulletin library"}</strong><span>{current?longDate(current.sunday_date):"Create a new bulletin or continue a saved edition"}</span></div>
   <div className="bulletin-studio-command-actions">
