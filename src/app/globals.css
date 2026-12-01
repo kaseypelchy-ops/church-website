@@ -4778,3 +4778,15 @@ footer {
 .church-calendar-event--announcement::before{content:"Announcement · ";font-weight:700;font-size:.72em}
 .church-public-announcement-grid article{scroll-margin-top:25px}
 .church-public-announcement-grid article:target{outline:3px solid #c9a66b;outline-offset:4px}
+
+/* Calendar week rows: a multi-day activity is one continuous bar across dates. */
+.church-calendar-grid--weeks{display:block}
+.church-calendar-week{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-height:var(--calendar-week-height,116px)}
+.church-calendar-week>.church-calendar-cell{min-height:var(--calendar-week-height,116px)}
+.church-calendar-week>.church-calendar-cell:nth-child(7){border-right:0}
+.church-calendar-week-events{position:absolute;top:33px;left:0;right:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:32px;pointer-events:none}
+.church-calendar-event--span{display:flex;align-items:center;min-width:0;min-height:26px;max-height:28px;margin:2px 5px;padding:4px 8px;white-space:nowrap;overflow:hidden;overflow-wrap:normal;pointer-events:auto;position:relative;z-index:1;border-radius:3px}
+.church-calendar-event--span .church-calendar-event-label{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.church-calendar-event--span.church-calendar-event--announcement::before{flex:none;content:"Announcement · ";font-size:.75em;margin-right:4px}
+.church-calendar-event--span:focus-visible{outline:3px solid #c39d4b;outline-offset:1px}
+@media(max-width:700px){.church-calendar-week-events{top:30px}.church-calendar-event--span{font-size:.72rem;padding:4px 6px;margin:2px 3px}}
