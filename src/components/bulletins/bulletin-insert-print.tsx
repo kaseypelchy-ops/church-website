@@ -36,6 +36,9 @@ function PrintContents(){
  const measure=useCallback(()=>{
   const parent=sheetContainer.current;if(!parent)return;
   const copies=Array.from(parent.querySelectorAll<HTMLElement>(".insert-print-copy"));
+  const images=Array.from(parent.querySelectorAll<HTMLImageElement>("img"));
+  if(images.some(img=>!img.complete)){setFit("checking");return;}
+  if(images.some(img=>img.naturalWidth===0)){setOverflowSides(["image failed to load"]);setFit("overflow");setMeasurementReady(true);return;}
   if(copies.length===0){setFit("checking");return;}
   const failed=new Set<string>();
   for(const copy of copies){
@@ -80,7 +83,7 @@ function PrintContents(){
  if(!id||!validId.test(id))return <p role="alert">Invalid print link.</p>;
  if(busy)return <p role="status">Preparing insert print sheets…</p>;
  if(error||!item)return <p role="alert">{error||"Insert not found."}</p>;
- return <main className="church-insert-print">
+ return <main className={"church-insert-print"+(fit==="fits"?" is-print-ready":" is-print-blocked")}>
   <div className="insert-print-controls"><Link href="/admin/bulletins">← Return to Bulletin Studio</Link>
    <div><strong>{item.title}</strong><span>{item.size==="full"?"One":item.size==="half"?"Two":"Four"} copies per US Letter sheet · {item.sides===2?"Two-sided":"Single-sided"}</span></div>
    <button type="button" disabled={fit!=="fits"||!measurementReady} onClick={()=>{measure();if(fit==="fits")window.print();}}>Print / Save PDF</button>
