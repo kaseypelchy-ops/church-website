@@ -3,6 +3,7 @@ import Link from "next/link";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {longDate,nextSunday} from "@/lib/bulletins";
 import {recommendPassages} from "@/lib/sermon-scripture-study";
+import {SermonFormattedText} from "@/components/sermons/sermon-formatted-text";
 import type {SundayService} from "@/lib/sunday-services";
 import "./page.css";
 
@@ -18,7 +19,7 @@ export default function SermonWritingStudio(){
  const [state,setState]=useState<SaveState>("loading"),[error,setError]=useState("");
  const [version,setVersion]=useState<string|null>(null);
  const [revisions,setRevisions]=useState<Revision[]>([]);
- const [mode,setMode]=useState<"write"|"pulpit">("write");
+ const [mode,setMode]=useState<"write"|"preview"|"pulpit">("write");
  const [historyOpen,setHistoryOpen]=useState(false);
  const [fontSize,setFontSize]=useState(24);
  const [retry,setRetry]=useState(0);
@@ -66,7 +67,7 @@ export default function SermonWritingStudio(){
  useEffect(()=>{if(!loaded||state!=="unsaved")return;const timer=setTimeout(()=>void persist(),1400);return()=>clearTimeout(timer);},[content,loaded,persist,retry,state]);
  useEffect(()=>{const warn=(event:BeforeUnloadEvent)=>{if(["unsaved","saving","error","conflict"].includes(stateRef.current)){event.preventDefault();event.returnValue="";}};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[]);
  const exportText=()=>{const blob=new Blob([content],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sermon-"+date+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
- const appendReference=(reference:string)=>{const editor=editorRef.current;const at=editor?.selectionStart??content.length;const addition="\n\nScripture to consider: "+reference+"\n";update(content.slice(0,at)+addition+content.slice(at));editor?.focus();};
+ const appendReference=(reference:string)=>{if(mode!=="write")setMode("write");const editor=editorRef.current;const at=editor?.selectionStart??content.length;const addition="\n\nScripture to consider: "+reference+"\n";update(content.slice(0,at)+addition+content.slice(at));editor?.focus();};
  const checkpoint=async()=>{if(stateRef.current!=="saved"){setError("Save your current manuscript before creating a checkpoint.");return;}if(!versionRef.current){setError("Write and save a manuscript first.");return;}
   const res=await fetch("/api/admin/sermon-revisions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sunday_date:date,content:contentRef.current})});
   if(res.ok){void loadRevisions(date);setError("");}else setError("Unable to create checkpoint.");};
@@ -77,20 +78,20 @@ export default function SermonWritingStudio(){
    <div className="manuscript-actions"><span className={"manuscript-save-state is-"+state} role="status">{({loading:"Loading…",saving:"Saving…",saved:"All changes saved",unsaved:"Unsaved changes",error:"Save needs attention",conflict:"Conflicting edits"} as const)[state]}</span><Link href={leaveHref} className="service-secondary">Service planning</Link><button type="button" className="service-secondary" onClick={exportText}>Export text</button><button type="button" className="service-secondary" onClick={()=>window.print()}>Print / PDF</button></div>
   </header>
   {error&&<div className="service-message service-message-error manuscript-no-print" role="alert">{error} <button type="button" onClick={exportText}>Export draft</button> {state==="error"&&loaded&&<button type="button" onClick={()=>{setState("unsaved");stateRef.current="unsaved";setRetry(x=>x+1);setError("");}}>Retry save</button>}</div>}
-  <div className="manuscript-topline manuscript-no-print"><div className="manuscript-switch"><button type="button" aria-pressed={mode==="write"} onClick={()=>setMode("write")}>Write</button><button type="button" aria-pressed={mode==="pulpit"} onClick={()=>setMode("pulpit")}>Pulpit view</button></div>
+  <div className="manuscript-topline manuscript-no-print"><div className="manuscript-switch"><button type="button" aria-pressed={mode==="write"} onClick={()=>setMode("write")}>Write</button><button type="button" aria-pressed={mode==="preview"} onClick={()=>setMode("preview")}>Formatted preview</button><button type="button" aria-pressed={mode==="pulpit"} onClick={()=>setMode("pulpit")}>Pulpit view</button></div>
    <div className="manuscript-meta"><span>{wordCount.toLocaleString()} words</span><span>~{minutes} min at 130 wpm</span><button type="button" onClick={()=>setFocus(v=>!v)}>{focus?"Show research":"Focus writing"}</button><button type="button" aria-expanded={historyOpen} onClick={()=>setHistoryOpen(v=>!v)}>Version history</button></div>
   </div>
   {state==="loading"?<section className="manuscript-paper">Loading sermon…</section>:<div className="manuscript-layout">
     <section className="manuscript-paper">
      <div className="manuscript-page-heading"><p className="service-kicker">SERMON MANUSCRIPT</p><h2>{service?.sermon_title||"Untitled Message"}</h2><p>{service?.scripture||"Add a primary Scripture in Service planning"} · {printDate(date)}</p></div>
-     {mode==="write"?<textarea ref={editorRef} aria-label="Sermon manuscript" spellCheck rows={25} value={content} onChange={e=>update(e.target.value)} placeholder={"Begin your sermon here…\n\nIntroduction\n\nMain teaching points\n\nApplication\n\nClosing prayer"} maxLength={100000} disabled={!loaded||state==="conflict"||state==="error"} className="manuscript-editor"/>:<div className="manuscript-pulpit" style={{fontSize}}><div className="manuscript-pulpit-controls manuscript-no-print"><button type="button" onClick={()=>setFontSize(v=>Math.max(18,v-2))} aria-label="Decrease font size">A−</button><button type="button" onClick={()=>setFontSize(v=>Math.min(44,v+2))} aria-label="Increase font size">A+</button></div><div className="manuscript-pulpit-content">{content||"Write a manuscript to preview it here."}</div></div>}
-     <div className="manuscript-print-only">{content||"No manuscript text yet."}</div>
+     {mode==="write"?<textarea ref={editorRef} aria-label="Sermon manuscript" spellCheck rows={25} value={content} onChange={e=>update(e.target.value)} placeholder={"Begin your sermon here…\n\nIntroduction\n\nMain teaching points\n\nApplication\n\nClosing prayer"} maxLength={100000} disabled={!loaded||state==="conflict"||state==="error"} className="manuscript-editor"/>:mode==="preview"?<div className="manuscript-preview"><SermonFormattedText content={content}/></div>:<div className="manuscript-pulpit" style={{fontSize}}><div className="manuscript-pulpit-controls manuscript-no-print"><button type="button" onClick={()=>setFontSize(v=>Math.max(18,v-2))} aria-label="Decrease font size">A−</button><button type="button" onClick={()=>setFontSize(v=>Math.min(44,v+2))} aria-label="Increase font size">A+</button></div><div className="manuscript-pulpit-content"><SermonFormattedText content={content}/></div></div>}
+     <div className="manuscript-print-only"><SermonFormattedText content={content}/></div>
     </section>
     {!focus&&<aside className="manuscript-research manuscript-no-print">
      <section className="service-card"><p className="service-kicker">RESEARCH DESK</p><h2>Scripture connections</h2><p className="service-helper">Use your physical NLT Bible to read passages in context. This workspace recommends references, not translated text.</p>
       <label className="service-field">Explore a topic<input value={topic} maxLength={250} onChange={e=>setTopic(e.target.value)} placeholder="e.g. trusting God"/></label>
       {service?.scripture&&<div className="manuscript-primary"><strong>Primary passage</strong><p>{service.scripture}</p></div>}
-      {research?<><p className="manuscript-research-theme">{research.theme}</p>{research.suggestions.map(item=><div className="manuscript-research-item" key={item.reference}><strong>{item.reference}</strong><span>{item.connection}</span><p>{item.reason}</p><button type="button" onClick={()=>appendReference(item.reference)} disabled={mode!=="write"||state==="conflict"||state==="error"}>Insert reference into notes</button></div>)}</>:<p className="service-helper">Enter a supported passage or topic to see contextual study suggestions.</p>}
+      {research?<><p className="manuscript-research-theme">{research.theme}</p>{research.suggestions.map(item=><div className="manuscript-research-item" key={item.reference}><strong>{item.reference}</strong><span>{item.connection}</span><p>{item.reason}</p><button type="button" onClick={()=>appendReference(item.reference)} disabled={!loaded||state==="conflict"||state==="error"}>Insert reference into notes</button></div>)}</>:<p className="service-helper">Enter a supported passage or topic to see contextual study suggestions.</p>}
       <div className="manuscript-study-prompts"><h3>Context-check questions</h3><ul><li>Who was the original author addressing?</li><li>What happens immediately before and after this passage?</li><li>Is this teaching, poetry, narrative, prophecy, or another genre?</li><li>Does the proposed application follow from the passage?</li></ul></div><p className="service-helper">Suggestions are a starting point, not verified exegesis. Confirm meaning, audience, and context before preaching.</p>
      </section>
      <section className="service-card"><p className="service-kicker">MESSAGE OUTLINE</p><h2>Teaching points</h2>{service?.sermon_outline.length?service.sermon_outline.map((point,i)=><div className="manuscript-outline-reference" key={point.id}><strong>{i+1}. {point.heading}</strong><small>{point.scripture}</small></div>):<p className="service-helper">Add teaching points in Service planning to reference them here.</p>}</section>
