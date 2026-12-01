@@ -33,7 +33,7 @@ export default function SundayPublishingCenter(){
  const service=services.find(item=>item.sunday_date===date);
  const serviceLink="/admin/sunday/service?date="+encodeURIComponent(date);
  const edition=useMemo(()=>bulletins.filter(item=>item.sunday_date===date).sort((a,b)=>b.updated_at.localeCompare(a.updated_at))[0], [bulletins,date]);
- const editionLink=edition?"/admin/bulletins?bulletin="+encodeURIComponent(edition.id):"/admin/bulletins?new=1";
+ const editionLink=edition?"/admin/bulletins?bulletin="+encodeURIComponent(edition.id):"/admin/bulletins?new=1&date="+encodeURIComponent(date);
  const insertsLink=edition?editionLink+"&tab=inserts":editionLink;
  const filledPanels=edition?bulletinPanels.filter(panel=>panelBlocks(edition.blocks,panel).length>0).length:0;
  const steps=[
