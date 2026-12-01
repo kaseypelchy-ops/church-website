@@ -901,3 +901,202 @@ body:has(.church-backoffice-shell) #main-content>main{overflow:visible}
     max-width:100%;
   }
 }
+
+/* Announcement insert template gallery — keep starter controls readable and consistent. */
+.church-backoffice-content .insert-starter-section{
+  display:grid;
+  gap:17px;
+  margin:26px 0 27px;
+  padding:24px;
+  background:#f7f8f4;
+  border:1px solid #dce5da;
+  border-radius:11px;
+}
+.church-backoffice-content .insert-starter-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.church-backoffice-content .insert-starter-heading h3{
+  margin:6px 0 7px;
+  font-size:24px;
+  line-height:1.25;
+}
+.church-backoffice-content .insert-starter-heading p:not(.bulletin-library-kicker){
+  margin:0;
+  max-width:630px;
+  color:#617363;
+  font-size:13px;
+  line-height:1.55;
+}
+.church-backoffice-content .insert-starter-count{
+  display:inline-flex;
+  padding:7px 11px;
+  border-radius:20px;
+  background:#e7eee5;
+  color:#3c6349;
+  font-size:11px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.church-backoffice-content .insert-starter-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+  align-items:stretch;
+}
+.church-backoffice-content .insert-starter-grid .insert-starter-card{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:178px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:10px;
+  padding:19px;
+  border:1px solid #d1ded1;
+  border-radius:9px;
+  background:#fffdfa;
+  color:#1d402e;
+  text-align:left;
+  font-family:inherit;
+  font-size:13px;
+  line-height:1.4;
+  cursor:pointer;
+  transition:border-color .16s,box-shadow .16s,background .16s;
+}
+.church-backoffice-content .insert-starter-grid .insert-starter-card:hover:not(:disabled){
+  background:#fff;
+  border-color:#648b70;
+  box-shadow:0 5px 16px rgba(25,64,43,.09);
+}
+.church-backoffice-content .insert-starter-grid .insert-starter-card:focus-visible{
+  outline:3px solid #c9a66b;
+  outline-offset:2px;
+}
+.church-backoffice-content .insert-starter-card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.church-backoffice-content .insert-starter-icon{
+  flex:0 0 40px;
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  background:#e5eee5;
+  border-radius:9px;
+  color:#2c593e;
+  font-size:12px;
+  font-weight:850;
+  letter-spacing:.04em;
+}
+.church-backoffice-content .insert-starter-size{
+  display:inline-flex;
+  align-items:center;
+  border:1px solid #ddd5bf;
+  border-radius:20px;
+  padding:5px 9px;
+  color:#73603d;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.church-backoffice-content .insert-starter-name{
+  color:#17352d;
+  font-family:var(--font-serif),Georgia,serif;
+  font-size:20px;
+  font-weight:550;
+  line-height:1.2;
+}
+.church-backoffice-content .insert-starter-description{
+  font-size:13px;
+  color:#627367;
+  line-height:1.55;
+}
+.church-backoffice-content .insert-starter-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+  padding-top:13px;
+  margin-top:auto;
+  border-top:1px solid #e8ebe3;
+  color:#748074;
+  font-size:11px;
+}
+.church-backoffice-content .insert-starter-use{
+  color:#28583e;
+  font-size:12px;
+  font-weight:800;
+}
+.church-backoffice-content .insert-library-grid{margin:22px 0 28px;gap:17px}
+.church-backoffice-content .insert-library-grid>div{
+  background:#fafbf8;
+  padding:22px;
+  border-color:#dce4d9;
+  border-radius:10px;
+  min-height:140px;
+}
+.church-backoffice-content .insert-library-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:13px;
+}
+.church-backoffice-content .insert-library-heading h3{margin:0;font-size:21px}
+.church-backoffice-content .insert-library-heading>span{
+  font-size:11px;
+  color:#627364;
+  background:#e9eee7;
+  border-radius:20px;
+  padding:5px 10px;
+  font-weight:700;
+}
+.church-backoffice-content .insert-library-list button{
+  min-height:69px;
+  padding:15px 17px;
+  border-radius:7px;
+  gap:7px;
+}
+.church-backoffice-content .insert-library-list button strong{font-size:14px}
+.church-backoffice-content .insert-editor{
+  margin-top:32px;
+  padding-top:28px;
+  border-top:1px solid #d5dfd4;
+}
+.church-backoffice-content .insert-editor-title{
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-bottom:23px;
+}
+.church-backoffice-content .insert-editor-title h3{
+  font-family:var(--font-serif),Georgia,serif;
+  font-size:29px;
+  margin:7px 0 0;
+}
+.church-backoffice-content .insert-settings{gap:18px 22px}
+.church-backoffice-content .insert-settings label{gap:9px}
+.church-backoffice-content .insert-settings :is(input,select){min-height:45px}
+.church-backoffice-content .insert-builder-heading{margin-top:32px}
+@media(max-width:900px){
+  .church-backoffice-content .insert-starter-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+  .church-backoffice-content .insert-starter-grid{grid-template-columns:1fr}
+  .church-backoffice-content .insert-starter-section{padding:18px}
+  .church-backoffice-content .insert-starter-grid .insert-starter-card{min-height:160px}
+}
+@media(max-width:500px){
+  .church-backoffice-content .insert-starter-size{white-space:normal}
+  .church-backoffice-content .insert-library-grid>div{padding:17px}
+}
