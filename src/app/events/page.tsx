@@ -11,11 +11,12 @@ import Link from "next/link";
 import { PublicAnnouncements } from "@/components/announcements/public-announcements";
 import { EventExplorer } from "@/components/events/event-explorer";
 import { listPublicEvents } from "@/lib/church-events";
+import { publicAnnouncements } from "@/lib/public-announcements";
 
 
 async function PublicEvents() {
-  const events = await listPublicEvents(500);
-  return <EventExplorer events={events} initialDate={new Date().toISOString()} />;
+  const [events, announcements] = await Promise.all([listPublicEvents(500), publicAnnouncements()]);
+  return <EventExplorer events={events} announcements={announcements} initialDate={new Date().toISOString()} />;
 }
 
 export default function EventsPage() {
