@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {FormEvent,useCallback,useEffect,useState} from "react";
+import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 type Person={id:string;first_name:string;last_name:string;archived:boolean};
 type Team={id:string;name:string;category:string;description:string;active:boolean};
 type Member={id:string;team_id:string;person_id:string;team_role:string;status:string};
@@ -19,6 +19,9 @@ export function MinistriesAdmin(){
  const [member,setMember]=useState({team_id:"",person_id:"",team_role:"volunteer",status:"interested"});
  const [shift,setShift]=useState({participation_id:"",starts_at:"",ends_at:"",location:"",status:"assigned"});
  const [linkPerson,setLinkPerson]=useState<Record<string,string>>({});
+ const [assignmentFromInquiry,setAssignmentFromInquiry]=useState<string|null>(null);
+ const assignmentSectionRef=useRef<HTMLElement|null>(null);
+ const teamSelectRef=useRef<HTMLSelectElement|null>(null);
  const refresh=useCallback(async()=>{
   const [t,m,s,p,links]=await Promise.all([api("/api/admin/ministries?kind=teams"),api("/api/admin/ministries?kind=participation"),api("/api/admin/ministries?kind=shifts"),api("/api/admin/people?kind=people"),api("/api/admin/people/links")]);
   setTeams(t);setMembers(m);setShifts(s);setPeople(p);setRegistrations(links.registrations);setVolunteers(links.volunteers);
@@ -35,7 +38,7 @@ export function MinistriesAdmin(){
   try{
    await api("/api/admin/ministries?kind="+kind,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)});
    await refresh();if(kind==="teams")setTeam({name:"",category:"general",description:"",active:true});
-   if(kind==="participation")setMember({team_id:"",person_id:"",team_role:"volunteer",status:"interested"});
+   if(kind==="participation"){setMember({team_id:"",person_id:"",team_role:"volunteer",status:"interested"});setAssignmentFromInquiry(null);}
    if(kind==="shifts")setShift({participation_id:"",starts_at:"",ends_at:"",location:"",status:"assigned"});
    setNotice("Saved successfully.");
   }catch(e){setError(e instanceof Error?e.message:"Unable to save.");}finally{setBusy(false)}
@@ -52,12 +55,23 @@ export function MinistriesAdmin(){
    await refresh();setNotice("Directory link updated. No new person record was created.");}
   catch(e){setError(e instanceof Error?e.message:"Unable to link.");}finally{setBusy(false)}
  }
+ function prepareMinistryAssignment(item:Intake){
+  const personId=item.person_id;
+  if(!personId||!people.some(p=>p.id===personId&&!p.archived))return;
+  setMember({team_id:"",person_id:personId,team_role:"volunteer",status:"interested"});
+  setAssignmentFromInquiry(personId);
+  setError("");setNotice("");
+  assignmentSectionRef.current?.scrollIntoView({behavior:"smooth",block:"start"});
+  teamSelectRef.current?.focus({preventScroll:true});
+ }
  const renderIntake=(source:"registration"|"volunteer",items:Intake[])=><div className="church-admin-bulletin-list">{items.slice(0,100).map(item=><div className="church-admin-bulletin-row" key={item.id}>
   <div><strong>{String(item.attendee_name||item.full_name||"Unknown")}</strong><p>{String(item.attendee_email||item.email||"")}</p>
   <small>{source==="volunteer"?"Volunteer inquiry":"Event registration"} · {datetime(item.created_at)}</small></div>
   <div><label>Linked person<select aria-label="Linked person" value={linkPerson[source+item.id]??item.person_id??""} onChange={e=>setLinkPerson(v=>({...v,[source+item.id]:e.target.value}))}><option value="">Unlinked</option>
   {people.filter(p=>!p.archived||p.id===item.person_id).map(p=><option key={p.id} value={p.id}>{personName(p.id)}</option>)}</select></label>
-  <button type="button" disabled={busy} onClick={()=>link(source,item)}>Save link</button></div></div>)}
+  <button type="button" disabled={busy} onClick={()=>link(source,item)}>Save link</button>
+  {source==="volunteer"&&(item.person_id&&people.some(p=>p.id===item.person_id&&!p.archived)?<button type="button" disabled={busy||(linkPerson[source+item.id]!==undefined&&linkPerson[source+item.id]!==item.person_id)} onClick={()=>prepareMinistryAssignment(item)}>Assign to Ministry →</button>:<small>Link to an active person record first to assign a ministry.</small>)}
+  </div></div>)}
   {items.length===0&&<p>No records yet.</p>}
  </div>;
  return <div className="church-admin-wrap">
@@ -70,10 +84,11 @@ export function MinistriesAdmin(){
  <label>Description<textarea maxLength={1200} value={team.description} onChange={e=>setTeam({...team,description:e.target.value})}/></label>
  <button className="salt-button salt-button--dark" type="submit" disabled={busy}>Create team</button></form>
  <div className="church-admin-bulletin-list">{teams.map(t=><div key={t.id} className="church-admin-bulletin-row"><div><strong>{t.name}</strong><p>{t.category} · {t.active?"Active":"Inactive"} · {members.filter(m=>m.team_id===t.id).length} people</p><small>{t.description}</small></div></div>)}</div></section>
- <section className="church-admin-panel"><h2>Assign people to ministries</h2><p>Select an existing adult directory record. Interest does not constitute approval to serve; confirm eligibility with church leadership before activation.</p>
+ <section className="church-admin-panel" ref={assignmentSectionRef} id="ministry-assignment"><h2>Assign people to ministries</h2><p>Select an existing adult directory record. Interest does not constitute approval to serve; confirm eligibility with church leadership before activation.</p>
+ {assignmentFromInquiry&&<p role="status">Assigning <strong>{personName(assignmentFromInquiry)}</strong> from a linked volunteer inquiry. Select a ministry team and review the role. Participation starts as Interested and does not grant approval to serve.</p>}
  <form className="church-event-form" onSubmit={e=>submit(e,"participation")}>
  <label>Person<select required value={member.person_id} onChange={e=>setMember({...member,person_id:e.target.value})}><option value="">Select a person</option>{people.filter(p=>!p.archived).map(p=><option key={p.id} value={p.id}>{personName(p.id)}</option>)}</select></label>
- <label>Ministry team<select required value={member.team_id} onChange={e=>setMember({...member,team_id:e.target.value})}><option value="">Select a team</option>{teams.filter(t=>t.active).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+ <label>Ministry team<select ref={teamSelectRef} required value={member.team_id} onChange={e=>setMember({...member,team_id:e.target.value})}><option value="">Select a team</option>{teams.filter(t=>t.active).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
  <label>Role<input required minLength={2} maxLength={60} value={member.team_role} onChange={e=>setMember({...member,team_role:e.target.value})}/></label>
  <label>Status<select value={member.status} onChange={e=>setMember({...member,status:e.target.value})}><option value="interested">Interested — not approved</option><option value="active">Active — church approved</option><option value="inactive">Inactive</option></select></label>
  <button className="salt-button salt-button--dark" type="submit" disabled={busy}>Save participation</button></form>
