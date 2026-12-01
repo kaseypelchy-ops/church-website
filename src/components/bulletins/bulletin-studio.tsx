@@ -210,7 +210,7 @@ export function BulletinStudio(){
     onClick={()=>setActivePanel(panel)}>
    <div className="bulletin-canvas-page-head"><strong>{panelNames[panel]}</strong><span>{panelBlocks(current.blocks,panel).length} blocks</span></div>
    {panel==="cover"&&<div className="bulletin-canvas-brand"><Image src="/images/brand/salt-and-light-primary.png" alt="Salt & Light Church" width={170} height={52}/><small>{longDate(current.sunday_date)}</small></div>}
-   {panel==="back"&&<div className="bulletin-canvas-brand bulletin-canvas-back"><strong>YOU'RE WELCOME HERE</strong><small>Worship · Community · Service</small></div>}
+   {panel==="back"&&<div className="bulletin-canvas-brand bulletin-canvas-back"><strong>YOU&apos;RE WELCOME HERE</strong><small>Worship · Community · Service</small></div>}
    <div className="bulletin-canvas-blocks">
    {panelBlocks(current.blocks,panel).map((block,index)=><div key={block.id}
      className={"bulletin-canvas-block"+(selectedCanvasBlock===block.id?" is-selected":"")}
