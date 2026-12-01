@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import {usePathname} from "next/navigation";
 import type {ReactNode} from "react";
 
@@ -26,7 +27,7 @@ export function AdminShell({children}:{children:ReactNode}){
  return <div className="church-backoffice-shell">
   <aside className="church-backoffice-sidebar" aria-label="Church Office sections">
    <Link href="/admin" className="church-backoffice-brand">
-    <span className="church-backoffice-brandmark" aria-hidden="true">S<span>&amp;</span>L</span>
+    <span className="church-backoffice-brandmark"><Image src="/images/brand/salt-and-light-mark.svg" alt="Salt & Light Church logo" width={100} height={100} sizes="56px"/></span>
     <span><strong>Church Office</strong><small>Salt &amp; Light Church</small></span>
    </Link>
    <nav aria-label="Church Office navigation">
