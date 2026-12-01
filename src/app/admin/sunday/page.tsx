@@ -28,7 +28,7 @@ export default function SundayPublishingCenter(){
   catch(reason){const failure=reason as Error&{status?:number};setError(failure.message);setStatus(failure.status===401?"signin":"error");}
  },[]);
  useEffect(()=>{void Promise.resolve().then(()=>{const requested=new URLSearchParams(window.location.search).get("date");if(requested&&/^\\d{4}-\\d{2}-\\d{2}$/.test(requested))setSelectedDate(requested);void refresh();});},[refresh]);
- const dates=useMemo(()=>[...new Set([nextSunday(),...bulletins.map(item=>item.sunday_date)])].sort((a,b)=>b.localeCompare(a)),[bulletins,services]);
+ const dates=useMemo(()=>[...new Set([nextSunday(),...bulletins.map(item=>item.sunday_date),...services.map(item=>item.sunday_date)])].sort((a,b)=>b.localeCompare(a)),[bulletins,services]);
  const date=selectedDate&&dates.includes(selectedDate)?selectedDate:dates.includes(nextSunday())?nextSunday():dates[0];
  const service=services.find(item=>item.sunday_date===date);
  const serviceLink="/admin/sunday/service?date="+encodeURIComponent(date);
