@@ -122,7 +122,7 @@ export function BulletinStudio(){
     if(match){setLibraryOpen(false);setCurrent({id:match.id,title:match.title,sunday_date:match.sunday_date,layout:match.layout,status:match.status,blocks:normalizePanels(match.blocks)});setWorkspaceTab(params.get("tab")==="inserts"?"inserts":"bulletin");setDirty(false);setError("");}
     else setError("That bulletin could not be found in the loaded archive.");
    }else if(params.get("new")==="1"){
-    const next=makeEditor();setLibraryOpen(false);setCurrent({...next,blocks:normalizePanels(next.blocks)});setDirty(true);setActivePanel("inside-left");
+    const next=makeEditor();const requestedDate=params.get("date");if(requestedDate&&/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate))next.sunday_date=requestedDate;setLibraryOpen(false);setCurrent({...next,blocks:normalizePanels(next.blocks)});setDirty(true);setActivePanel("inside-left");
    }
    handledQuery.current=query;
   });
