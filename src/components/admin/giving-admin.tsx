@@ -49,7 +49,7 @@ export function GivingAdmin(){
     {preview&&<><p role="status">{preview.rowCount} data rows found; {preview.columns.length} columns recognized.</p>
     {preview.errors.length>0&&<div role="alert"><strong>Rows requiring attention:</strong><ul>{preview.errors.map((msg,i)=><li key={i}>{msg}</li>)}</ul></div>}
     <p><strong>Detected columns:</strong> {preview.columns.join(", ")}</p>
-    <p>Sample rows are parsed locally for this preview. Do not approve an import without field mapping and reconciliation.</p>
+    <p>Sample rows are parsed by the authorized server endpoint for this preview. Do not approve an import without field mapping and reconciliation.</p>
     <div style={{overflowX:"auto"}}><table><thead><tr>{preview.columns.slice(0,8).map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>
     {preview.records.slice(0,5).map((r,i)=><tr key={i}>{preview.columns.slice(0,8).map(c=><td key={c}>{r[c]}</td>)}</tr>)}
     </tbody></table></div></>}
