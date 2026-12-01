@@ -22,7 +22,7 @@ export default function SundayPublishingCenter(){
   try{const data=await loadBulletins();setBulletins(data);setStatus("ready");}
   catch(reason){const failure=reason as Error&{status?:number};setError(failure.message);setStatus(failure.status===401?"signin":"error");}
  },[]);
- useEffect(()=>{void refresh();},[refresh]);
+ useEffect(()=>{void Promise.resolve().then(()=>refresh());},[refresh]);
  const dates=useMemo(()=>[...new Set([nextSunday(),...bulletins.map(item=>item.sunday_date)])].sort((a,b)=>b.localeCompare(a)),[bulletins]);
  const date=selectedDate&&dates.includes(selectedDate)?selectedDate:dates.includes(nextSunday())?nextSunday():dates[0];
  const edition=useMemo(()=>bulletins.filter(item=>item.sunday_date===date).sort((a,b)=>b.updated_at.localeCompare(a.updated_at))[0], [bulletins,date]);
@@ -53,7 +53,7 @@ export default function SundayPublishingCenter(){
      <div><span>Panels with content</span><strong>{edition?filledPanels+" / 4":"—"}</strong><small>Informational, not an approval check</small></div>
      <div><span>Announcement inserts</span><strong>{edition?"Open studio":"—"}</strong><small>Managed with the saved bulletin</small></div>
     </section>
-    <div className="sunday-center-section-title"><div><p className="sunday-center-eyebrow">SUNDAY WORKFLOW</p><h2>Preparation checklist</h2><p>Follow these steps. Only the bulletin's saved status is tracked automatically; other steps require staff review.</p></div></div>
+    <div className="sunday-center-section-title"><div><p className="sunday-center-eyebrow">SUNDAY WORKFLOW</p><h2>Preparation checklist</h2><p>Follow these steps. Only the bulletin&apos;s saved status is tracked automatically; other steps require staff review.</p></div></div>
     <div className="sunday-center-steps">{steps.map(step=><article className="sunday-center-step" key={step.number}>
      <span className="sunday-center-number">{step.number}</span>
      <div><div className="sunday-center-step-heading"><h3>{step.title}</h3><span className="sunday-center-status">{step.state}</span></div><p>{step.description}</p><Link href={step.href}>{step.action} <span aria-hidden="true">→</span></Link></div>
