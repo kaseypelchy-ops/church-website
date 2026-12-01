@@ -55,7 +55,7 @@ export function PeopleAdmin(){
  <section className="church-admin-panel">
  <div className="church-admin-toolbar"><button type="button" onClick={()=>{setTab("people");setQuery("");setError("");setNotice("")}} aria-pressed={tab==="people"}>People ({people.filter(p=>!p.archived).length})</button>
  <button type="button" onClick={()=>{setTab("households");setQuery("");setError("");setNotice("")}} aria-pressed={tab==="households"}>Households ({households.filter(h=>h.active).length})</button></div>
- <p className="church-form-hint">Do not enter children's profiles, medical information, private counseling notes, or giving amounts in this directory.</p>
+ <p className="church-form-hint">Do not enter children&apos;s profiles, medical information, private counseling notes, or giving amounts in this directory.</p>
  </section>
  {tab==="people"?<section className="church-admin-panel">
  <h2>{personId?"Edit person":"Add a person"}</h2><form className="church-event-form" onSubmit={e=>save(e,"people")}>
