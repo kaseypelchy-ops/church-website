@@ -56,3 +56,25 @@
 @media(max-width:1100px){.manuscript-layout{grid-template-columns:1fr}.manuscript-research{position:static;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.manuscript-research{grid-template-columns:1fr}.manuscript-paper{padding:21px;min-height:500px}.manuscript-editor{min-height:450px}.manuscript-header h1{font-size:1.8rem}}
 @media print{.church-backoffice-sidebar,.church-backoffice-topbar,.church-backoffice-footer,.manuscript-no-print{display:none!important}.church-backoffice-shell,.church-backoffice-workspace,.church-backoffice-content{display:block!important;width:100%!important;margin:0!important;padding:0!important}.manuscript-studio,.manuscript-layout,.manuscript-paper{display:block!important;max-width:100%!important;width:100%!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}.manuscript-editor{display:none!important}.manuscript-print-only{display:block!important;white-space:pre-wrap;font:14pt/1.6 Georgia,serif;overflow-wrap:anywhere}.manuscript-studio.is-pulpit .manuscript-print-only{display:none!important}.manuscript-pulpit-content{font:14pt/1.65 Georgia,serif!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}.manuscript-page-heading{margin-bottom:20px}.manuscript-pulpit{font-size:14pt!important}}
+
+/* Formatting shared by manuscript preview, pulpit view and paper printout. */
+.manuscript-preview{min-height:600px}
+.sermon-formatted-text{overflow-wrap:anywhere;white-space:normal;color:inherit;font-family:Georgia,serif;font-size:17px;line-height:1.78}
+.sermon-formatted-text h1,.sermon-formatted-text h2,.sermon-formatted-text h3,.sermon-formatted-text h4{font-family:Georgia,serif;font-weight:600;line-height:1.3;color:inherit;page-break-after:avoid;break-after:avoid}
+.sermon-formatted-text h1{font-size:1.8em;margin:1.2em 0 .5em}
+.sermon-formatted-text h2{font-size:1.5em;margin:1.4em 0 .55em}
+.sermon-formatted-text h3{font-size:1.25em;margin:1.3em 0 .5em}
+.sermon-formatted-text h4{font-size:1.1em;margin:1.15em 0 .4em}
+.sermon-formatted-text p{margin:0 0 1.1em;white-space:normal}
+.sermon-formatted-text strong{font-weight:700}
+.sermon-formatted-text em{font-style:italic}
+.sermon-formatted-text ul,.sermon-formatted-text ol{padding-left:1.7em;margin:.5em 0 1.3em}
+.sermon-formatted-text li{padding-left:.25em;margin:.3em 0}
+.sermon-formatted-text blockquote{border-left:3px solid #839a81;padding:.3em 0 .3em 1.2em;margin:1.25em 0;color:#4d6153;font-style:italic}
+.sermon-formatted-text hr{border:0;border-top:1px solid #d7dfd5;margin:1.5em 0}
+.sermon-formatted-text code{font-family:ui-monospace,monospace;font-size:.86em;background:#edf2e9;border-radius:3px;padding:.1em .2em}
+.manuscript-pulpit-content{white-space:normal}
+.manuscript-pulpit-content .sermon-formatted-text{font-size:inherit;line-height:1.8}
+.manuscript-print-only .sermon-formatted-text{font-size:inherit;line-height:inherit}
+.sermon-empty-manuscript{color:#7a847b;font-style:italic}
+@media print{.manuscript-preview{display:none!important}.manuscript-studio.is-pulpit .manuscript-print-only{display:none!important}.manuscript-pulpit-content .sermon-formatted-text{font:14pt/1.6 Georgia,serif!important}.manuscript-print-only .sermon-formatted-text{font:14pt/1.6 Georgia,serif!important}.sermon-formatted-text h1,.sermon-formatted-text h2,.sermon-formatted-text h3,.sermon-formatted-text h4{break-after:avoid}.sermon-formatted-text li,.sermon-formatted-text blockquote{break-inside:avoid}}
