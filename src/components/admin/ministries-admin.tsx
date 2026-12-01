@@ -67,10 +67,15 @@ export function MinistriesAdmin(){
  const renderIntake=(source:"registration"|"volunteer",items:Intake[])=><div className="church-admin-bulletin-list">{items.slice(0,100).map(item=><div className="church-admin-bulletin-row" key={item.id}>
   <div><strong>{String(item.attendee_name||item.full_name||"Unknown")}</strong><p>{String(item.attendee_email||item.email||"")}</p>
   <small>{source==="volunteer"?"Volunteer inquiry":"Event registration"} · {datetime(item.created_at)}</small></div>
-  <div><label>Linked person<select aria-label="Linked person" value={linkPerson[source+item.id]??item.person_id??""} onChange={e=>setLinkPerson(v=>({...v,[source+item.id]:e.target.value}))}><option value="">Unlinked</option>
-  {people.filter(p=>!p.archived||p.id===item.person_id).map(p=><option key={p.id} value={p.id}>{personName(p.id)}</option>)}</select></label>
-  <button type="button" disabled={busy} onClick={()=>link(source,item)}>Save link</button>
-  {source==="volunteer"&&(item.person_id&&people.some(p=>p.id===item.person_id&&!p.archived)?<button type="button" disabled={busy||(linkPerson[source+item.id]!==undefined&&linkPerson[source+item.id]!==item.person_id)} onClick={()=>prepareMinistryAssignment(item)}>Assign to Ministry →</button>:<small>Link to an active person record first to assign a ministry.</small>)}
+  <div className="church-ministry-intake-controls">
+   <label className="church-ministry-person-label">Linked person
+    <select aria-label="Linked person" value={linkPerson[source+item.id]??item.person_id??""} onChange={e=>setLinkPerson(v=>({...v,[source+item.id]:e.target.value}))}><option value="">Unlinked</option>
+    {people.filter(p=>!p.archived||p.id===item.person_id).map(p=><option key={p.id} value={p.id}>{personName(p.id)}</option>)}</select>
+   </label>
+   <div className="church-ministry-intake-actions">
+    <button type="button" disabled={busy} onClick={()=>link(source,item)}>Save link</button>
+    {source==="volunteer"&&(item.person_id&&people.some(p=>p.id===item.person_id&&!p.archived)?<button className="church-ministry-assign-button" type="button" disabled={busy||(linkPerson[source+item.id]!==undefined&&linkPerson[source+item.id]!==item.person_id)} onClick={()=>prepareMinistryAssignment(item)}>Assign to Ministry →</button>:<small>Link to an active person record first to assign a ministry.</small>)}
+   </div>
   </div></div>)}
   {items.length===0&&<p>No records yet.</p>}
  </div>;
