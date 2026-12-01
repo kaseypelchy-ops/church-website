@@ -815,3 +815,30 @@ body:has(.church-backoffice-shell) #main-content>main{overflow:visible}
 .church-backoffice-content .insert-editor-actions button.insert-remove,.church-backoffice-content .insert-block-inspector .insert-remove{border:1px solid #d3a7a0;color:#8b3830;background:#fff8f5;border-radius:5px;padding:10px 15px}
 @media(max-width:900px){.church-backoffice-content .insert-design-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.church-backoffice-content .insert-settings,.church-backoffice-content .insert-library-grid{grid-template-columns:1fr}.church-backoffice-content .insert-design-canvas{padding:10px}.church-backoffice-content .insert-design-paper{padding:12px}.church-backoffice-content .insert-editor-actions button{flex:1}}
+
+/* Bulletin Studio workspace tabs — make the insert designer immediately reachable. */
+.church-backoffice-content .bulletin-workspace-tabs{
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+ border-bottom:1px solid #cbd9cd;margin:17px 0 24px;padding:0 0 11px;
+}
+.church-backoffice-content .bulletin-workspace-tabs button{
+ min-height:46px;padding:11px 20px;border:1px solid #b8cbbd;
+ border-radius:7px;background:#fffdfa;color:#17352d;
+ font-size:14px;font-weight:750;cursor:pointer;
+}
+.church-backoffice-content .bulletin-workspace-tabs button[aria-pressed="true"]{
+ background:#17352d;color:#fff;border-color:#17352d;
+}
+.church-backoffice-content .bulletin-workspace-tabs button:hover:not([aria-pressed="true"]){
+ background:#e8f1e8;border-color:#719478;
+}
+.church-backoffice-content .bulletin-insert-save-first{
+ max-width:850px;margin:0 0 24px;padding:30px;
+}
+.church-backoffice-content .bulletin-insert-save-first p{
+ max-width:650px;margin:12px 0 18px;color:#5f7164;line-height:1.6;
+}
+.church-backoffice-content .bulletin-insert-save-first .salt-button{min-height:44px;padding:11px 19px}
+@media(max-width:600px){
+ .church-backoffice-content .bulletin-workspace-tabs button{flex:1 1 180px}
+}
