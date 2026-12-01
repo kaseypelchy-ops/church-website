@@ -1104,3 +1104,6 @@ body:has(.church-backoffice-shell) #main-content>main{overflow:visible}
 /* Approved church identity in the private Church Office navigation. */
 .church-backoffice-brandmark{width:56px;height:56px;padding:5px;border-radius:8px;background:#f8f4ea;overflow:hidden;flex-shrink:0;display:grid;place-items:center}
 .church-backoffice-brandmark img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* Church mark has a pale cross, so it needs the dark green field for contrast. */
+.church-backoffice-brandmark{background:#17352d;padding:2px;border:1px solid rgba(245,240,230,.14)}
