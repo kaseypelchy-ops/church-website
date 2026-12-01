@@ -18,7 +18,7 @@ export default function ServiceDetailsPage(){
   void load();return()=>{active=false;};
  },[date]);
  function update<K extends keyof SundayServiceInput>(key:K,value:SundayServiceInput[K]){setData(prev=>({...prev,[key]:value}));setDirty(true);setNotice("");}
- function changeDate(next:string){if(dirty&&!window.confirm("Leave this Sunday without saving your changes?"))return;setLoading(true);setDate(next);}
+ function changeDate(next:string){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(next))return;if(dirty&&!window.confirm("Leave this Sunday without saving your changes?"))return;setLoading(true);setDate(next);}
  function addOrderItem(){update("order_of_service",[...data.order_of_service,{id:crypto.randomUUID(),label:"New service item",notes:""}]);}
  function moveItem(index:number,amount:number){const to=index+amount;if(to<0||to>=data.order_of_service.length)return;const items=[...data.order_of_service];[items[index],items[to]]=[items[to],items[index]];update("order_of_service",items);}
  function updateItem(id:string,key:"label"|"notes",value:string){update("order_of_service",data.order_of_service.map(item=>item.id===id?{...item,[key]:value}:item));}
