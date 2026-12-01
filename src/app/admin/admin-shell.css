@@ -1107,3 +1107,6 @@ body:has(.church-backoffice-shell) #main-content>main{overflow:visible}
 
 /* Church mark has a pale cross, so it needs the dark green field for contrast. */
 .church-backoffice-brandmark{background:#17352d;padding:2px;border:1px solid rgba(245,240,230,.14)}
+
+/* Inline official mark never depends on a network image request. */
+.church-backoffice-brandmark svg{display:block;width:100%;height:100%;max-width:50px;max-height:50px}
