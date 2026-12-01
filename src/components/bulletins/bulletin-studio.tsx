@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {MediaPicker} from "@/components/admin/media-picker";
+import {BulletinInsertStudio} from "@/components/bulletins/bulletin-inserts";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 import {Bulletin,BulletinBlock,BulletinKind,BulletinLayout,BulletinStatus,BulletinPanel,bulletinKinds,bulletinPanels,createBlock,initialBlocks,longDate,nextSunday,normalizePanels,panelBlocks} from "@/lib/bulletins";
 import type {ChurchEvent} from "@/lib/church-events";
@@ -178,7 +179,7 @@ export function BulletinStudio(){
   <div><p className="bulletin-library-kicker">BULLETIN WORKSPACE</p><strong>{current?current.title:"Bulletin library"}</strong><span>{current?longDate(current.sunday_date):"Create a new bulletin or continue a saved edition"}</span></div>
   <div className="bulletin-studio-command-actions">
    <button type="button" aria-expanded={libraryOpen} onClick={()=>{setLibraryOpen(v=>!v);}}>{libraryOpen?"Hide library":"Browse library"}</button>
-   {current&&<><button type="button" onClick={()=>goTo("editor")}>Edit content</button><button type="button" onClick={()=>goTo("preview")}>View print preview</button><span className={"bulletin-status-pill"+(dirty?" is-unsaved":"")}>{dirty?"Unsaved changes":current.status==="published"?"Final / approved":"Draft · Saved"}</span></>}
+   {current&&<><button type="button" onClick={()=>goTo("editor")}>Edit content</button><button type="button" onClick={()=>document.getElementById("bulletin-inserts")?.scrollIntoView({behavior:"smooth",block:"start"})}>Announcement inserts</button><button type="button" onClick={()=>goTo("preview")}>View print preview</button><span className={"bulletin-status-pill"+(dirty?" is-unsaved":"")}>{dirty?"Unsaved changes":current.status==="published"?"Final / approved":"Draft · Saved"}</span></>}
   </div>
  </div>
  <div className="bulletin-workspace">
@@ -257,6 +258,8 @@ export function BulletinStudio(){
  </div></div>
  </>}
  {error&&<p role="alert" className="church-admin-error bulletin-no-print">{error}</p>}{notice&&<p role="status" className="church-admin-notice bulletin-no-print">{notice}</p>}
+ {signedIn&&current?.id&&<BulletinInsertStudio key={current.id} bulletinId={current.id} sundayDate={longDate(current.sunday_date)}/>}
+ {signedIn&&current&&!current.id&&<section className="church-admin-panel bulletin-no-print"><h2>Announcement inserts</h2><p>Save this Sunday bulletin first to attach separate printed inserts.</p></section>}
  {signedIn&&current&&<section className="bulletin-preview-wrap" ref={previewSection} id="bulletin-preview">
  <style media="print">{`@page { size: ${current.layout==="folded"?"11in 8.5in":"8.5in 11in"}; margin: 0; }`}</style>
  <div className="bulletin-preview-toolbar bulletin-no-print"><div><p className="bulletin-library-kicker">STEP 3 · REVIEW</p><h2>Print preview</h2><p>Folded: US Letter landscape, duplex flip on short edge. Full page: US Letter portrait. Use Print → Save as PDF to export.</p></div><div className="bulletin-preview-actions"><button type="button" onClick={()=>goTo("editor")}>Back to editor</button><button type="button" className="bulletin-preview-print" disabled={busy||dirty||!current.id||(current.layout==="folded"&&overflows.length>0)} onClick={()=>window.print()}>Print / Save PDF</button></div></div>
