@@ -33,7 +33,7 @@ export default function SermonWritingStudio(){
  const minutes=Math.max(1,Math.ceil(wordCount/130));
  // Print density is estimated from words and section headings. The browser remains
  // free to flow longer manuscripts onto new sheets rather than clipping content.
- const headingCount=useMemo(()=>content.split("\\n").filter(line=>/^\\s{0,3}#{1,6}\\s/.test(line)).length,[content]);
+ const headingCount=useMemo(()=>content.split("\n").filter(line=>/^\s{0,3}#{1,6}\s/.test(line)).length,[content]);
  const effectiveWords=wordCount+headingCount*20;
  const estimatedPages=Math.max(1,Math.ceil(effectiveWords/510));
  const density=effectiveWords/estimatedPages;
