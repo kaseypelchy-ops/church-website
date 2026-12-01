@@ -57,6 +57,9 @@ export function BulletinStudio(){
  const [historyQuery,setHistoryQuery]=useState("");
  const [historyStatus,setHistoryStatus]=useState<"all"|"draft"|"published">("all");
  const [historyYear,setHistoryYear]=useState("all");
+ const [libraryOpen,setLibraryOpen]=useState(true);
+ const editorSection=useRef<HTMLElement|null>(null);
+ const previewSection=useRef<HTMLElement|null>(null);
  const handledQuery=useRef<string|null>(null);
  const [drag,setDrag]=useState<string|null>(null);
  const [activePanel,setActivePanel]=useState<BulletinPanel>("inside-left");
@@ -69,7 +72,7 @@ export function BulletinStudio(){
  useEffect(()=>{if(!signedIn)return;json("/api/admin/events").then((data:ChurchEvent[])=>setEvents(data.filter(e=>e.status==="published"))).catch(()=>setEvents([]));json("/api/admin/announcements").then((data:Announcement[])=>setAnnouncements(data)).catch(()=>setAnnouncements([]));},[signedIn]);
  const edit=(change:(v:Editor)=>Editor)=>{editVersion.current++;setCurrent(v=>v?change(v):v);setDirty(true);setNotice("");};
  const update=(id:string,part:Partial<BulletinBlock>)=>edit(v=>({...v,blocks:v.blocks.map(b=>b.id===id?{...b,...part}:b)}));
- const open=(b:Bulletin)=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;editVersion.current++;setCurrent({id:b.id,title:b.title,sunday_date:b.sunday_date,layout:b.layout,status:b.status,blocks:normalizePanels(b.blocks)});setDirty(false);setError("");setNotice("");};
+ const open=(b:Bulletin)=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;setLibraryOpen(false);editVersion.current++;setCurrent({id:b.id,title:b.title,sunday_date:b.sunday_date,layout:b.layout,status:b.status,blocks:normalizePanels(b.blocks)});setDirty(false);setError("");setNotice("");};
  useEffect(()=>{
   if(!signedIn||!ready)return;
   const query=window.location.search;
@@ -82,17 +85,17 @@ export function BulletinStudio(){
    const target=params.get("bulletin");
    if(target){
     const match=items.find(b=>b.id===target);
-    if(match){setCurrent({id:match.id,title:match.title,sunday_date:match.sunday_date,layout:match.layout,status:match.status,blocks:normalizePanels(match.blocks)});setDirty(false);setError("");}
+    if(match){setLibraryOpen(false);setCurrent({id:match.id,title:match.title,sunday_date:match.sunday_date,layout:match.layout,status:match.status,blocks:normalizePanels(match.blocks)});setDirty(false);setError("");}
     else setError("That bulletin could not be found in the loaded archive.");
    }else if(params.get("new")==="1"){
-    const next=makeEditor();setCurrent({...next,blocks:normalizePanels(next.blocks)});setDirty(true);setActivePanel("inside-left");
+    const next=makeEditor();setLibraryOpen(false);setCurrent({...next,blocks:normalizePanels(next.blocks)});setDirty(true);setActivePanel("inside-left");
    }
    handledQuery.current=query;
   });
   return()=>{cancelled=true;};
  },[ready,signedIn,items]);
- const newBulletin=()=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;editVersion.current++;setCurrent(v=>{void v;const n=makeEditor();return {...n,blocks:normalizePanels(n.blocks)};});setActivePanel("inside-left");setDirty(true);setError("");setNotice("");};
- const duplicate=()=>{if(!current)return;editVersion.current++;setCurrent({...current,id:null,title:current.title+" (copy)",status:"draft",sunday_date:nextSunday(),blocks:normalizePanels(current.blocks).map(b=>({...b,id:crypto.randomUUID()}))});setDirty(true);setNotice("Copy prepared. Save to create it.");};
+ const newBulletin=()=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;setLibraryOpen(false);editVersion.current++;setCurrent(v=>{void v;const n=makeEditor();return {...n,blocks:normalizePanels(n.blocks)};});setActivePanel("inside-left");setDirty(true);setError("");setNotice("");};
+ const duplicate=()=>{if(!current)return;setLibraryOpen(false);editVersion.current++;setCurrent({...current,id:null,title:current.title+" (copy)",status:"draft",sunday_date:nextSunday(),blocks:normalizePanels(current.blocks).map(b=>({...b,id:crypto.randomUUID()}))});setDirty(true);setNotice("Copy prepared. Save to create it.");};
  async function save(value:Editor,quiet=false){
   if(saving.current)return; saving.current=true;const version=editVersion.current;if(!quiet)setBusy(true);setError("");
   try {
@@ -132,6 +135,8 @@ export function BulletinStudio(){
   &&(!historyQuery.trim()||(b.title+" "+b.sunday_date).toLowerCase().includes(historyQuery.toLowerCase().trim())))
   .sort((a,b)=>b.sunday_date.localeCompare(a.sunday_date)||b.updated_at.localeCompare(a.updated_at));
  const panelContent=current?panelBlocks(current.blocks,activePanel):[];
+ const completion=current?bulletinPanels.filter(panel=>panelBlocks(current.blocks,panel).length>0).length:0;
+ const goTo=(section:"editor"|"preview")=>{const node=section==="editor"?editorSection.current:previewSection.current;node?.scrollIntoView({behavior:"smooth",block:"start"});};
  const moveWithin=(id:string,target:string)=>{
   if(!current||id===target)return;
   edit(v=>{const blocks=normalizePanels(v.blocks);const from=blocks.findIndex(b=>b.id===id),to=blocks.findIndex(b=>b.id===target);if(from<0||to<0)return v;
@@ -142,8 +147,15 @@ export function BulletinStudio(){
  <div className="church-admin-header"><p className="eyebrow dark">SALT & LIGHT CHURCH</p><h1>Sunday Bulletin Studio</h1><p>Create, rearrange, reuse, and print church bulletins without design software.</p></div>
  {!ready?<p>Checking staff access…</p>:!signedIn?<section className="church-admin-panel"><h2>Administrator sign in</h2><form className="church-event-form" onSubmit={signIn}><label>Email<input required type="email" autoComplete="username" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})}/></label><label>Password<input required type="password" autoComplete="current-password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})}/></label><button className="salt-button salt-button--dark" disabled={busy}>Sign in</button></form></section>:<>
  <nav className="church-admin-toolbar bulletin-no-print" aria-label="Admin navigation"><Link href="/admin/media">Media Library</Link><Link href="/admin">Dashboard</Link><Link href="/admin/events">Events</Link><Link href="/admin/announcements">Announcements</Link><Link href="/admin/inquiries">Messages</Link><Link href="/admin/volunteers">Volunteers</Link><button onClick={signOut} disabled={busy}>Sign out</button></nav>
+ <div className="bulletin-studio-command bulletin-no-print" id="bulletin-studio-top">
+  <div><p className="bulletin-library-kicker">BULLETIN WORKSPACE</p><strong>{current?current.title:"Bulletin library"}</strong><span>{current?longDate(current.sunday_date):"Create a new bulletin or continue a saved edition"}</span></div>
+  <div className="bulletin-studio-command-actions">
+   <button type="button" aria-expanded={libraryOpen} onClick={()=>{setLibraryOpen(v=>!v);}}>{libraryOpen?"Hide library":"Browse library"}</button>
+   {current&&<><button type="button" onClick={()=>goTo("editor")}>Edit content</button><button type="button" onClick={()=>goTo("preview")}>View print preview</button><span className={"bulletin-status-pill"+(dirty?" is-unsaved":"")}>{dirty?"Unsaved changes":current.status==="published"?"Final / approved":"Draft · Saved"}</span></>}
+  </div>
+ </div>
  <div className="bulletin-workspace">
- <aside className="church-admin-panel bulletin-sidebar bulletin-no-print" aria-label="Saved bulletin library">
+ {libraryOpen&&<aside className="church-admin-panel bulletin-sidebar bulletin-no-print" aria-label="Saved bulletin library">
   <div className="bulletin-library-heading"><div><p className="bulletin-library-kicker">YOUR BULLETIN LIBRARY</p><h2>Saved bulletins</h2><p className="church-form-hint">Find a previous Sunday, continue a draft, or start a new edition.</p></div><button type="button" className="salt-button salt-button--dark" onClick={newBulletin}>+ New bulletin</button></div>
   <div className="bulletin-history-filters" role="search" aria-label="Filter saved bulletins">
    <label>Search<input type="search" value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)} placeholder="Title or YYYY-MM-DD"/></label>
@@ -152,24 +164,28 @@ export function BulletinStudio(){
   </div>
   <p className="church-form-hint" role="status">Showing {matchingBulletins.length} of {items.length} loaded bulletins</p>
   {items.length===0?<p className="bulletin-library-empty">No saved bulletins yet. Create your first Sunday edition to begin.</p>:matchingBulletins.length===0?<p className="bulletin-library-empty">No bulletins match these filters.</p>:<div className="bulletin-library">{matchingBulletins.map(b=><button key={b.id} type="button" className={current?.id===b.id?"is-active":""} onClick={()=>open(b)}><strong>{b.title}</strong><span>{longDate(b.sunday_date)}</span><span>{b.status==="published"?"Final / approved":"Draft"}</span></button>)}</div>}
- </aside>
+ </aside>}
  <div className="bulletin-main">
  {!current?<section className="church-admin-panel bulletin-empty-editor bulletin-no-print"><div className="bulletin-empty-icon" aria-hidden="true">✦</div><p className="bulletin-library-kicker">READY WHEN YOU ARE</p><h2>Start your next Sunday bulletin</h2><p>Open a saved bulletin above to make changes, or create a new edition with editable sample blocks.</p><button type="button" className="salt-button salt-button--dark" onClick={newBulletin}>Create a new bulletin</button></section>:<>
- <section className="church-admin-panel bulletin-settings bulletin-no-print">
- <div className="bulletin-heading"><h2>Edit bulletin</h2><span>{dirty?"Unsaved changes":"Saved"}</span></div>
+ <div className="bulletin-studio-progress bulletin-no-print" aria-label="Bulletin setup progress"><div><p className="bulletin-library-kicker">CURRENT EDITION</p><h2>{current.title}</h2><span>{longDate(current.sunday_date)} · {current.layout==="folded"?"Four-panel folded":"Full-page letter"}</span></div><div className="bulletin-progress-indicator"><strong>{completion} of 4</strong><span>panels with content</span><div className="bulletin-progress-track"><span style={{width:(completion/4*100)+"%"}}/></div></div></div>
+ <section className="church-admin-panel bulletin-settings bulletin-no-print" ref={editorSection} id="bulletin-editor">
+ <div className="bulletin-heading"><div><p className="bulletin-library-kicker">STEP 1 · EDITION SETTINGS</p><h2>Bulletin details</h2><p className="church-form-hint">Name this edition, choose a Sunday, and decide how it will print.</p></div><span className={"bulletin-status-pill"+(dirty?" is-unsaved":"")}>{dirty?"Unsaved changes":current.status==="published"?"Final / approved":"Saved"}</span></div>
  <div className="bulletin-fields"><label>Bulletin title<input maxLength={150} value={current.title} onChange={e=>edit(v=>({...v,title:e.target.value}))}/></label><label>Sunday date<input type="date" value={current.sunday_date} onChange={e=>edit(v=>({...v,sunday_date:e.target.value}))}/></label><label>Print format<select value={current.layout} onChange={e=>edit(v=>({...v,layout:e.target.value as BulletinLayout}))}><option value="folded">Four-panel folded</option><option value="letter">Full-page letter</option></select></label><label>Status<select value={current.status} onChange={e=>edit(v=>({...v,status:e.target.value as BulletinStatus}))}><option value="draft">Draft</option><option value="published">Final / approved</option></select></label></div>
  <div className="bulletin-actions"><button type="button" className="salt-button salt-button--dark" disabled={busy} onClick={()=>void save(current)}>{busy?"Saving…":"Save bulletin"}</button><button type="button" onClick={duplicate}>Duplicate</button><button type="button" disabled={!current.id} onClick={remove}>Delete</button><button type="button" disabled={dirty||!current.id||(current.layout==="folded"&&overflows.length>0)} onClick={()=>window.print()}>Print / Save PDF</button></div>
  {dirty&&<p className="church-form-hint">Save changes before printing. Existing bulletins autosave shortly after editing.</p>}
  </section>
  <section className="church-admin-panel bulletin-blocks bulletin-no-print">
-  <h2>Content blocks</h2><p>Select a panel to edit. Drag blocks to reorder within a panel, or use the arrows. Use the panel selector to move blocks across pages.</p>
+  <div className="bulletin-editor-intro"><p className="bulletin-library-kicker">STEP 2 · BUILD YOUR CONTENT</p><h2>Content builder</h2><p>Choose the page you want to work on, add content blocks, then drag or use the arrows to arrange them.</p></div>
+  <div className="bulletin-panel-guide"><strong>Choose a page</strong><span>{panelNames[activePanel]} · {panelContent.length} {panelContent.length===1?"block":"blocks"}</span></div>
   <div className="bulletin-panel-tabs" role="group" aria-label="Select bulletin panel">{bulletinPanels.map(panel=><button type="button" key={panel} aria-pressed={activePanel===panel} onClick={()=>setActivePanel(panel)} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(drag)setBlockPanel(drag,panel);setDrag(null);}}>{panelNames[panel]} <span>({current.blocks.filter(b=>normalizePanels(current.blocks).find(x=>x.id===b.id)?.panel===panel).length})</span></button>)}</div>
-  <div className="bulletin-add">{bulletinKinds.map(kind=><button type="button" key={kind} onClick={()=>edit(v=>({...v,blocks:[...v.blocks,createBlock(kind,activePanel)]}))}>+ {kindLabels[kind]}</button>)}</div>
+  <div className="bulletin-block-palette"><div className="bulletin-panel-guide"><strong>Add a content block</strong><span>New blocks go to {panelNames[activePanel].toLowerCase()}</span></div><div className="bulletin-add">{bulletinKinds.map(kind=><button type="button" key={kind} onClick={()=>edit(v=>({...v,blocks:[...v.blocks,createBlock(kind,activePanel)]}))}><span className="bulletin-palette-plus" aria-hidden="true">+</span>{kindLabels[kind]}</button>)}</div></div>
   {events.length>0&&<label className="bulletin-event-picker">Insert upcoming event<select defaultValue="" onChange={e=>{addEvent(e.target.value);e.target.value="";}}><option value="">Choose event…</option>{events.filter(e=>new Date(e.starts_at)>new Date()).slice(0,100).map(e=><option key={e.id} value={e.id}>{e.title} — {new Date(e.starts_at).toLocaleDateString()}</option>)}</select></label>}
   {current&&<label className="bulletin-event-picker">Insert approved announcement<select defaultValue="" onChange={e=>{addAnnouncement(e.target.value);e.target.value="";}}><option value="">Choose announcement…</option>{announcements.filter(a=>availableForBulletin(a,current.sunday_date)).map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>}
   <p className="church-form-hint">Only announcements approved for this Sunday appear here. Select one to insert it as an editable text block; it is not added automatically. Later edits to the announcement do not overwrite saved bulletins.</p>
+  <div className="bulletin-blocks-heading"><strong>{panelNames[activePanel]} blocks</strong><span>{panelContent.length} total</span></div>
+  {panelContent.length===0&&<div className="bulletin-panel-empty"><strong>No blocks on this page yet</strong><p>Use the buttons above to add a heading, paragraph, image, event or other content.</p></div>}
   <div className="bulletin-block-list">{panelContent.map((block,index)=><div className="bulletin-block-editor" key={block.id} draggable onDragStart={e=>{setDrag(block.id);e.dataTransfer.effectAllowed="move";}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(drag)moveWithin(drag,block.id);setDrag(null);}} onDragEnd={()=>setDrag(null)}>
-   <div className="bulletin-block-bar"><span aria-hidden="true">⠿</span><strong>{kindLabels[block.kind]}</strong><div><button type="button" aria-label="Move block up" disabled={index===0} onClick={()=>moveWithin(block.id,panelContent[index-1].id)}>↑</button><button type="button" aria-label="Move block down" disabled={index===panelContent.length-1} onClick={()=>moveWithin(block.id,panelContent[index+1].id)}>↓</button><button type="button" aria-label="Remove block" onClick={()=>edit(v=>({...v,blocks:v.blocks.filter(b=>b.id!==block.id)}))}>Remove</button></div></div>
+   <div className="bulletin-block-bar"><span aria-hidden="true">⠿</span><strong>{index+1}. {kindLabels[block.kind]}{block.title?" · "+block.title.slice(0,48):""}</strong><div><button type="button" aria-label="Move block up" disabled={index===0} onClick={()=>moveWithin(block.id,panelContent[index-1].id)}>↑</button><button type="button" aria-label="Move block down" disabled={index===panelContent.length-1} onClick={()=>moveWithin(block.id,panelContent[index+1].id)}>↓</button><button type="button" aria-label="Remove block" onClick={()=>edit(v=>({...v,blocks:v.blocks.filter(b=>b.id!==block.id)}))}>Remove</button></div></div>
    <label>Panel<select value={block.panel||activePanel} onChange={e=>setBlockPanel(block.id,e.target.value as BulletinPanel)}>{bulletinPanels.map(p=><option key={p} value={p}>{panelNames[p]}</option>)}</select></label>
    {block.kind!=="divider"&&block.kind!=="text"&&<label>{block.kind==="image"?"Caption":block.kind==="heading"?"Heading":"Title"}<input value={block.title} maxLength={180} onChange={e=>update(block.id,{title:e.target.value})}/></label>}
    {["text","event","link"].includes(block.kind)&&<label>{block.kind==="text"?"Paragraph":"Details"}<textarea rows={3} maxLength={3000} value={block.body} onChange={e=>update(block.id,{body:e.target.value})}/></label>}
@@ -181,9 +197,9 @@ export function BulletinStudio(){
  </div></div>
  </>}
  {error&&<p role="alert" className="church-admin-error bulletin-no-print">{error}</p>}{notice&&<p role="status" className="church-admin-notice bulletin-no-print">{notice}</p>}
- {signedIn&&current&&<section className="bulletin-preview-wrap">
+ {signedIn&&current&&<section className="bulletin-preview-wrap" ref={previewSection} id="bulletin-preview">
  <style media="print">{`@page { size: ${current.layout==="folded"?"11in 8.5in":"8.5in 11in"}; margin: 0; }`}</style>
- <div className="bulletin-preview-toolbar bulletin-no-print"><h2>Print preview</h2><p>Folded: US Letter landscape, duplex flip on short edge. Full page: US Letter portrait. Use Print → Save as PDF to export.</p></div>
+ <div className="bulletin-preview-toolbar bulletin-no-print"><div><p className="bulletin-library-kicker">STEP 3 · REVIEW</p><h2>Print preview</h2><p>Folded: US Letter landscape, duplex flip on short edge. Full page: US Letter portrait. Use Print → Save as PDF to export.</p></div><div className="bulletin-preview-actions"><button type="button" onClick={()=>goTo("editor")}>Back to editor</button><button type="button" className="bulletin-preview-print" disabled={busy||dirty||!current.id||(current.layout==="folded"&&overflows.length>0)} onClick={()=>window.print()}>Print / Save PDF</button></div></div>
  {current.layout==="folded"&&overflows.length>0&&<p className="church-admin-error bulletin-no-print" role="alert">Content exceeds the available area on: {overflows.map(x=>panelNames[x as BulletinPanel]||x).join(", ")}. Move or shorten blocks before printing.</p>}
  <p className="bulletin-qr-disclaimer bulletin-no-print">QR codes use a public third-party image service. Use only public URLs; confirm the printed code scans before distributing.</p>
  <BulletinPrint value={current}/>
