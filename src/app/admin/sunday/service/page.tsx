@@ -21,7 +21,7 @@ export default function ServiceDetailsPage(){
   void load();return()=>{active=false;};
  },[date]);
  function update<K extends keyof SundayServiceInput>(key:K,value:SundayServiceInput[K]){setData(prev=>({...prev,[key]:value}));setDirty(true);setNotice("");}
- function changeDate(next:string){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(next))return;if(dirty&&!window.confirm("Leave this Sunday without saving your changes?"))return;setLoading(true);setDate(next);}
+ function changeDate(next:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(next))return;if(dirty&&!window.confirm("Leave this Sunday without saving your changes?"))return;setLoading(true);setDate(next);}
  function addOutlinePoint(){update("sermon_outline",[...data.sermon_outline,{id:crypto.randomUUID(),heading:"New sermon point",notes:"",scripture:""}]);}
  function updateOutline(id:string,key:"heading"|"notes"|"scripture",value:string){update("sermon_outline",data.sermon_outline.map(p=>p.id===id?{...p,[key]:value}:p));}
  function moveOutline(index:number,delta:number){const target=index+delta;if(target<0||target>=data.sermon_outline.length)return;const values=[...data.sermon_outline];[values[index],values[target]]=[values[target],values[index]];update("sermon_outline",values);}
