@@ -18,7 +18,6 @@ const groups:Group[]=[
   {name:"Contact Inquiries",description:"Review incoming questions and messages from the website.",href:"/admin/inquiries",label:"Review inquiries",icon:"IN",keywords:"contact inquiries messages visitors"},
   {name:"Volunteer Interests",description:"Review volunteer applications, notes and follow-up status.",href:"/admin/volunteers",label:"Review volunteers",icon:"VO",keywords:"volunteer interest inquiries applications"},
   {name:"Sunday Publishing Center",description:"Prepare the service bulletin, inserts and Sunday print packet in one guided workflow.",href:"/admin/sunday",label:"Prepare Sunday",icon:"SU",keywords:"sunday service worship publishing print preparation"},
-  {name:"Sunday Bulletin Studio",description:"Create, finalize and retrieve past Sunday bulletins.",href:"/admin/bulletins",label:"Open studio",icon:"BU",keywords:"bulletin sunday print church service"},
   {name:"Announcements Center",description:"Manage church announcements and dates.",href:"/admin/announcements",label:"Manage announcements",icon:"AN",keywords:"announcements communication news"},
   {name:"Media Library",description:"Keep approved church images and media organized.",href:"/admin/media",label:"Open media library",icon:"ME",keywords:"media library uploads images photos"}]}
 ];
@@ -80,7 +79,7 @@ export function AdminOverview(){
  const tasks=[
   {name:"New contact inquiries",count:pendingInquiries,href:"/admin/inquiries",action:"Review messages",detail:"Messages awaiting review"},
   {name:"Volunteer follow-ups",count:pendingVolunteers,href:"/admin/volunteers",action:"Review interests",detail:"New or contacted inquiries"},
-  {name:"Bulletins in draft",count:drafts.length,href:"/admin/bulletins",action:"Open Bulletin Studio",detail:"Saved drafts awaiting finalization"}
+  {name:"Bulletins in draft",count:drafts.length,href:"/admin/sunday",action:"Prepare Sunday",detail:"Saved drafts awaiting finalization"}
  ];
  const quickActions=[
   {label:"Add a person",href:"/admin/people",hint:"Directory"},
@@ -172,7 +171,7 @@ export function AdminOverview(){
     <div className="church-office-lower-grid">
      <section className="church-office-section" id="office-bulletins">
       <div className="church-office-section-heading"><div><p className="church-office-kicker">SUNDAY PREPARATION</p><h2>Bulletin desk</h2></div>
-       <Link href="/admin/bulletins?new=1" className="church-office-small-button">Create bulletin</Link></div>
+       <Link href="/admin/sunday" className="church-office-small-button">Sunday Publishing</Link></div>
       <div className="church-office-bulletin-stats">
        <div><strong>{recentBulletins.length}</strong><span>Saved</span></div>
        <div><strong>{drafts.length}</strong><span>Drafts</span></div>
@@ -183,7 +182,7 @@ export function AdminOverview(){
        <div className="church-office-mini-list">{recentBulletins.slice(0,3).map(b=><Link href={"/admin/bulletins?bulletin="+encodeURIComponent(b.id)} key={b.id}>
         <span><strong>{b.title}</strong><small>{longDate(b.sunday_date)}</small></span><span className="church-office-mini-tag">{b.status==="published"?"Final":"Draft"}</span>
        </Link>)}</div>}
-      <Link href="/admin/bulletins?view=history" className="church-office-text-link">View bulletin history →</Link>
+      <Link href="/admin/sunday" className="church-office-text-link">Open Sunday Publishing Center →</Link>
      </section>
      <section className="church-office-section">
       <div className="church-office-section-heading"><div><p className="church-office-kicker">COMING UP</p><h2>Next events</h2></div><Link href="/admin/events" className="church-office-text-link">All events →</Link></div>
