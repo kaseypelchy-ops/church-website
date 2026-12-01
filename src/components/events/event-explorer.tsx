@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ChurchEvent, CHURCH_TIME_ZONE, eventDate } from "@/lib/church-events";
 import { announcementEventDate } from "@/lib/announcements";
@@ -70,14 +70,31 @@ export function EventExplorer({ events, announcements = [], initialDate }: { eve
 
   const entries = [...churchEvents, ...announcementEntries];
   const monthEntries = entries.filter(entry => entry.start <= monthEnd && entry.end >= monthStart).sort((a,b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
-  const grouped = new Map<string, CalendarEntry[]>();
-  for (const entry of monthEntries) {
-    for (let day = 1; day <= daysInMonth; day++) {
-      const date = keyOf(year, month, day);
-      if (entry.start > date || entry.end < date) continue;
-      grouped.set(date, [...(grouped.get(date) ?? []), entry]);
+  // Allocate one horizontal bar per event per calendar week. A multi-day
+  // announcement occupies a single grid span, while overlapping entries get
+  // their own lanes. Week boundaries split a range into at most one bar per week.
+  const weeks = Array.from({ length: cells / 7 }, (_, weekIndex) => {
+    const firstDay = weekIndex * 7 - startWeekday + 1;
+    const visibleStart = Math.max(1, firstDay);
+    const visibleEnd = Math.min(daysInMonth, firstDay + 6);
+    const segments = monthEntries.flatMap(entry => {
+      const start = keyOf(year, month, visibleStart);
+      const end = keyOf(year, month, visibleEnd);
+      if (entry.start > end || entry.end < start) return [];
+      const first = Array.from({length:visibleEnd-visibleStart+1},(_,i)=>visibleStart+i).find(day=>keyOf(year,month,day)>=entry.start);
+      const last = Array.from({length:visibleEnd-visibleStart+1},(_,i)=>visibleEnd-i).find(day=>keyOf(year,month,day)<=entry.end);
+      if(first===undefined||last===undefined)return [];
+      return [{entry, first:first-firstDay+1, last:last-firstDay+1, lane:0}];
+    }).sort((a,b)=>a.first-b.first||b.last-a.last||a.entry.title.localeCompare(b.entry.title));
+    const lanes:number[][]=[];
+    for(const segment of segments){
+      let lane=lanes.findIndex(occupied=>!occupied.some((day)=>day>=segment.first&&day<=segment.last));
+      if(lane<0){lane=lanes.length;lanes.push([]);}
+      for(let day=segment.first;day<=segment.last;day++)lanes[lane].push(day);
+      segment.lane=lane;
     }
-  }
+    return {weekIndex,firstDay,segments,lanes:lanes.length};
+  });
 
   return <div className="church-event-explorer">
     <div className="church-calendar-controls">
@@ -112,20 +129,28 @@ export function EventExplorer({ events, announcements = [], initialDate }: { eve
             <div className="church-calendar-weekdays" aria-hidden="true">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => <span key={day}>{day}</span>)}
             </div>
-            <div className="church-calendar-grid">
-              {Array.from({ length: cells }, (_, index) => {
-                const dayNumber = index - startWeekday + 1;
-                const outside = dayNumber < 1 || dayNumber > daysInMonth;
-                const cellKey = outside ? "" : keyOf(year, month, dayNumber);
-                const dayEvents = outside ? [] : (grouped.get(cellKey) ?? []);
-                return <div className={`church-calendar-cell${outside ? " church-calendar-cell--outside" : ""}${cellKey === today ? " church-calendar-cell--today" : ""}`} key={index}>
-                  {!outside && <><p className="church-calendar-date">{dayNumber}{cellKey === today ? " · Today" : ""}</p>
-                    {dayEvents.map(entry => <Link className={`church-calendar-event${entry.kind === "announcement" ? " church-calendar-event--announcement" : ""}`} key={entry.key} href={entry.href} title={entry.description}>
-                      {entry.title}
-                    </Link>)}
-                  </>}
-                </div>;
-              })}
+            <div className="church-calendar-grid church-calendar-grid--weeks">
+              {weeks.map(week => (
+                <div key={week.weekIndex} className="church-calendar-week" style={{"--calendar-week-height": Math.max(116, 45 + week.lanes * 32) + "px"} as CSSProperties}>
+                  {Array.from({length:7},(_,weekday)=>{
+                    const dayNumber=week.firstDay+weekday;
+                    const outside=dayNumber<1||dayNumber>daysInMonth;
+                    const cellKey=outside?"":keyOf(year,month,dayNumber);
+                    return <div key={weekday} className={`church-calendar-cell${outside?" church-calendar-cell--outside":""}${cellKey===today?" church-calendar-cell--today":""}`}>
+                      {!outside&&<p className="church-calendar-date">{dayNumber}{cellKey===today?" · Today":""}</p>}
+                    </div>;
+                  })}
+                  <div className="church-calendar-week-events">
+                    {week.segments.map(({entry,first,last,lane})=>(
+                      <Link key={entry.key} className={`church-calendar-event church-calendar-event--span${entry.kind==="announcement"?" church-calendar-event--announcement":""}`}
+                        href={entry.href} title={entry.title+" · "+entry.description}
+                        style={{gridColumn:`${first} / ${last+1}`,gridRow:lane+1}}>
+                        <span className="church-calendar-event-label">{entry.title}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
