@@ -1,104 +1,203 @@
 "use client";
 import Link from "next/link";
-import { FormEvent, useCallback, useEffect, useState } from "react";
-import { eventDate } from "@/lib/church-events";
-import type { Bulletin } from "@/lib/bulletins";
-import { longDate } from "@/lib/bulletins";
-type Overview = { upcomingEvents:number; activeRegistrations:number; newInquiries:number; openVolunteers:number; upcoming:{id:string;title:string;starts_at:string;location:string}[] };
-async function request(url:string,init?:RequestInit) {
+import {FormEvent,useCallback,useEffect,useMemo,useState} from "react";
+import {eventDate} from "@/lib/church-events";
+import type {Bulletin} from "@/lib/bulletins";
+import {longDate} from "@/lib/bulletins";
+
+type Overview={upcomingEvents:number;activeRegistrations:number;newInquiries:number;openVolunteers:number;upcoming:{id:string;title:string;starts_at:string;location:string}[]};
+type Tool={name:string;description:string;href:string;label:string;icon:string;keywords:string};
+type Group={id:string;title:string;intro:string;tools:Tool[]};
+const groups:Group[]=[
+ {id:"people",title:"People & households",intro:"Keep the church directory and family relationships organized.",tools:[
+  {name:"Members & Households",description:"Manage adult records, contact details, households and individual profiles.",href:"/admin/people",label:"Open directory",icon:"PE",keywords:"people person members families families household contact directory"},
+  {name:"Ministries & Scheduling",description:"Assign volunteers to teams, manage shifts and link inquiry records.",href:"/admin/ministries",label:"Manage ministries",icon:"MS",keywords:"volunteers schedule ministry team shifts link"}]},
+ {id:"events",title:"Events & hospitality",intro:"Keep upcoming gatherings and registrations up to date.",tools:[
+  {name:"Events & Registrations",description:"Manage event details, attendee registrations and check-in.",href:"/admin/events",label:"Manage events",icon:"EV",keywords:"events calendar attendee registration check in"}]},
+ {id:"communications",title:"Communications & Sunday services",intro:"Prepare weekly materials and follow up with visitors.",tools:[
+  {name:"Contact Inquiries",description:"Review incoming questions and messages from the website.",href:"/admin/inquiries",label:"Review inquiries",icon:"IN",keywords:"contact inquiries messages visitors"},
+  {name:"Volunteer Interests",description:"Review volunteer applications, notes and follow-up status.",href:"/admin/volunteers",label:"Review volunteers",icon:"VO",keywords:"volunteer interest inquiries applications"},
+  {name:"Sunday Bulletin Studio",description:"Create, finalize and retrieve past Sunday bulletins.",href:"/admin/bulletins",label:"Open studio",icon:"BU",keywords:"bulletin sunday print church service"},
+  {name:"Announcements Center",description:"Manage church announcements and dates.",href:"/admin/announcements",label:"Manage announcements",icon:"AN",keywords:"announcements communication news"},
+  {name:"Media Library",description:"Keep approved church images and media organized.",href:"/admin/media",label:"Open media library",icon:"ME",keywords:"media library uploads images photos"}]}
+];
+async function request(url:string,init?:RequestInit){
  const response=await fetch(url,{...init,credentials:"same-origin",cache:"no-store"});
- const result=await response.json().catch(()=>({}));
- if(!response.ok)throw Object.assign(new Error(result.error||"Unable to load dashboard."),{status:response.status});
- return result;
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Object.assign(new Error(data.error||"Unable to load Church Office."),{status:response.status});
+ return data;
 }
 export function AdminOverview(){
  const [ready,setReady]=useState(false),[signedIn,setSignedIn]=useState(false);
- const [data,setData]=useState<Overview|null>(null);
- const [bulletins,setBulletins]=useState<Bulletin[]>([]);
- const [today,setToday]=useState("");
- const [bulletinError,setBulletinError]=useState(false);
+ const [data,setData]=useState<Overview|null>(null),[bulletins,setBulletins]=useState<Bulletin[]>([]);
+ const [bulletinError,setBulletinError]=useState(false),[today,setToday]=useState("");
  const [login,setLogin]=useState({email:"",password:""});
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [toolSearch,setToolSearch]=useState("");
  const refresh=useCallback(async()=>{
   const result=await request("/api/admin/overview") as Overview;
-  setData(result);setSignedIn(true);setToday(new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"}));
-  try{const list=await request("/api/admin/bulletins") as Bulletin[];setBulletins(list);setBulletinError(false);}
+  setData(result);setSignedIn(true);
+  setToday(new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"}));
+  try{setBulletins(await request("/api/admin/bulletins") as Bulletin[]);setBulletinError(false);}
   catch{setBulletinError(true);}
  },[]);
- useEffect(()=>{
-  let active=true;
+ useEffect(()=>{let active=true;
   Promise.allSettled([request("/api/admin/overview"),request("/api/admin/bulletins")]).then(results=>{
    if(!active)return;
    setToday(new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"}));
    if(results[0].status==="fulfilled"){setData(results[0].value as Overview);setSignedIn(true);}
-   else setSignedIn(false);
+   else{setSignedIn(false);setError(results[0].reason?.status===401?"":"Dashboard data is currently unavailable. Sign in again or refresh to retry.");}
    if(results[1].status==="fulfilled"){setBulletins(results[1].value as Bulletin[]);setBulletinError(false);}
    else setBulletinError(true);
-  }).finally(()=>{if(active)setReady(true);});
-  return()=>{active=false;};
+  }).finally(()=>{if(active)setReady(true)});
+  return()=>{active=false};
  },[]);
- async function signIn(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");
- try{await request("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(login)});
- await refresh();setLogin({email:"",password:""});}catch(reason){setError(reason instanceof Error?reason.message:"Sign-in failed.");}finally{setBusy(false);}}
- async function reload(){setBusy(true);setError("");
- try{await refresh();}catch(reason){setError(reason instanceof Error?reason.message:"Refresh failed.");if((reason as {status?:number}).status===401){setSignedIn(false);setData(null);}}finally{setBusy(false);}}
- async function signOut(){setBusy(true);try{await request("/api/admin/logout",{method:"POST"});}catch{}setData(null);setBulletins([]);setSignedIn(false);setBusy(false);}
- const sortedBulletins=[...bulletins].sort((a,b)=>b.sunday_date.localeCompare(a.sunday_date)||b.updated_at.localeCompare(a.updated_at));
- const finalBulletins=sortedBulletins.filter(b=>b.status==="published");
- const drafts=sortedBulletins.filter(b=>b.status==="draft");
- const pastBulletins=sortedBulletins.filter(b=>today&&b.sunday_date<today);
- const recent=sortedBulletins.slice(0,5);
- const cards=[
- {name:"Upcoming events",value:data?.upcomingEvents,href:"/admin/events",action:"Manage events",detail:"Published future events"},
- {name:"Active registrations",value:data?.activeRegistrations,href:"/admin/events",action:"View attendees",detail:"Across all events"},
- {name:"New inquiries",value:data?.newInquiries,href:"/admin/inquiries",action:"Review messages",detail:"Awaiting staff review"},
- {name:"Volunteer follow-ups",value:data?.openVolunteers,href:"/admin/volunteers",action:"Manage volunteers",detail:"New or contacted"}
+ async function signIn(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();setBusy(true);setError("");
+  try{await request("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(login)});
+   await refresh();setLogin({email:"",password:""});}
+  catch(reason){setError(reason instanceof Error?reason.message:"Sign in failed.");}
+  finally{setBusy(false)}
+ }
+ async function reload(){
+  setBusy(true);setError("");
+  try{await refresh();}
+  catch(reason){setError(reason instanceof Error?reason.message:"Unable to refresh.");if((reason as {status?:number}).status===401){setSignedIn(false);setData(null);}}
+  finally{setBusy(false)}
+ }
+ async function signOut(){
+  setBusy(true);try{await request("/api/admin/logout",{method:"POST"});}catch{}
+  setData(null);setBulletins([]);setSignedIn(false);setBusy(false);setError("");
+ }
+ const recentBulletins=useMemo(()=>[...bulletins].sort((a,b)=>b.sunday_date.localeCompare(a.sunday_date)||b.updated_at.localeCompare(a.updated_at)),[bulletins]);
+ const drafts=recentBulletins.filter(b=>b.status==="draft");
+ const published=recentBulletins.filter(b=>b.status==="published");
+ const pastCount=recentBulletins.filter(b=>today&&b.sunday_date<today).length;
+ const search=toolSearch.trim().toLowerCase();
+ const visibleGroups=groups.map(group=>({...group,tools:group.tools.filter(tool=>!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search))})).filter(group=>group.tools.length);
+ const pendingInquiries=data?.newInquiries??0,pendingVolunteers=data?.openVolunteers??0;
+ const tasks=[
+  {name:"New contact inquiries",count:pendingInquiries,href:"/admin/inquiries",action:"Review messages",detail:"Messages awaiting review"},
+  {name:"Volunteer follow-ups",count:pendingVolunteers,href:"/admin/volunteers",action:"Review interests",detail:"New or contacted inquiries"},
+  {name:"Bulletins in draft",count:drafts.length,href:"/admin/bulletins",action:"Open Bulletin Studio",detail:"Saved drafts awaiting finalization"}
  ];
- return <div className="church-admin-wrap">
-  <div className="church-admin-header"><p className="eyebrow dark">SALT & LIGHT CHURCH</p><h1>Church administration</h1>
-  <p>One place to check events, registrations, messages, and volunteer interests.</p></div>
-  {!ready?<p role="status">Checking administrator access…</p>:!signedIn?
-  <section className="church-admin-panel"><h2>Administrator sign in</h2><p>Use an approved church administrator account.</p>
-  <form className="church-event-form" onSubmit={signIn}>
-  <label>Email<input type="email" required autoComplete="username" value={login.email} onChange={e=>setLogin({...login,email:e.target.value})}/></label>
-  <label>Password<input type="password" required autoComplete="current-password" value={login.password} onChange={e=>setLogin({...login,password:e.target.value})}/></label>
-  <button type="submit" className="salt-button salt-button--dark" disabled={busy}>{busy?"Signing in…":"Sign in"}</button></form></section>:<>
-  <div className="church-admin-toolbar"><button type="button" onClick={reload} disabled={busy}>{busy?"Refreshing…":"Refresh overview"}</button>
-  <Link href="/" target="_blank" rel="noopener noreferrer">View public website</Link><button type="button" disabled={busy} onClick={signOut}>Sign out</button></div>
-  <section className="church-admin-dashboard-grid" aria-label="Administration summary">
-  {cards.map(card=><article key={card.name} className="church-admin-panel church-admin-summary-card">
-   <p className="eyebrow dark">{card.name}</p><strong className="church-admin-summary-number">{card.value??"—"}</strong>
-   <p>{card.detail}</p><Link href={card.href}>{card.action} →</Link>
-  </article>)}</section>
-  <section className="church-admin-panel church-admin-bulletin-panel" aria-label="Sunday bulletins">
-   <div className="church-admin-bulletin-heading"><div><p className="eyebrow dark">WEEKLY CHURCH OFFICE</p><h2>Sunday Bulletins</h2><p>Create this Sunday&apos;s bulletin or revisit previous editions.</p></div>
-    <Link className="salt-button salt-button--dark" href="/admin/bulletins?new=1">Create bulletin</Link></div>
-   <div className="church-admin-bulletin-metrics">
-    <div><strong>{bulletins.length}</strong><span>Saved editions</span></div>
-    <div><strong>{finalBulletins.length}</strong><span>Final / approved</span></div>
-    <div><strong>{drafts.length}</strong><span>Drafts</span></div>
-    <div><strong>{pastBulletins.length}</strong><span>Past Sundays</span></div>
+ const quickActions=[
+  {label:"Add a person",href:"/admin/people",hint:"Directory"},
+  {label:"Create a bulletin",href:"/admin/bulletins?new=1",hint:"Sunday service"},
+  {label:"Manage an event",href:"/admin/events",hint:"Calendar"},
+  {label:"Schedule volunteers",href:"/admin/ministries",hint:"Ministry"}
+ ];
+ return <div className="church-admin-wrap church-office">
+  {!ready?<section className="church-admin-panel"><p role="status">Checking Church Office access…</p></section>:!signedIn?
+  <div className="church-office-signin">
+   <div className="church-office-signin-intro"><p className="church-office-kicker">SALT &amp; LIGHT CHURCH</p><h1>Church Office</h1>
+    <p>A private place for your team to manage people, events, volunteers, communications and Sunday services.</p></div>
+   <section className="church-admin-panel"><h2>Staff sign in</h2><p>Use your approved church administrator account.</p>
+    <form className="church-event-form" onSubmit={signIn}>
+     <label>Email<input type="email" autoComplete="username" required value={login.email} onChange={e=>setLogin({...login,email:e.target.value})}/></label>
+     <label>Password<input type="password" autoComplete="current-password" required value={login.password} onChange={e=>setLogin({...login,password:e.target.value})}/></label>
+     <button className="salt-button salt-button--dark" type="submit" disabled={busy}>{busy?"Signing in…":"Sign in to Church Office"}</button>
+    </form>
+   </section>
+   {error&&<p role="alert" className="church-admin-error">{error}</p>}
+  </div>:
+  <div className="church-office-layout">
+   <aside className="church-office-sidebar" aria-label="Church Office navigation">
+    <div className="church-office-sidebar-heading"><span className="church-office-sidebar-mark" aria-hidden="true">S<span>&amp;</span>L</span>
+     <div><strong>Church Office</strong><small>Staff workspace</small></div>
+    </div>
+    <nav aria-label="Management areas">
+     <a href="#office-overview">Overview</a>
+     <a href="#office-attention">Needs attention</a>
+     {groups.map(group=><a href={"#office-"+group.id} key={group.id}>{group.title}</a>)}
+     <a href="#office-bulletins">Sunday bulletins</a>
+     <a href="#office-giving">Giving — on hold</a>
+    </nav>
+    <div className="church-office-sidebar-note"><strong>Website editing is restricted</strong><p>This workspace manages church operations, not the public website design or content.</p></div>
+   </aside>
+   <div className="church-office-main">
+    <header className="church-office-topbar" id="office-overview">
+     <div><p className="church-office-kicker">SALT &amp; LIGHT · PRIVATE STAFF DASHBOARD</p><h1>Church Office</h1>
+      <p>Everything your team needs for daily church operations, in one place.</p></div>
+     <div className="church-office-top-actions">
+      <button type="button" disabled={busy} onClick={reload}>{busy?"Refreshing…":"Refresh data"}</button>
+      <Link href="/" target="_blank" rel="noopener noreferrer">View website ↗</Link>
+      <button type="button" disabled={busy} onClick={signOut}>Sign out</button>
+     </div>
+    </header>
+    {error&&<p role="alert" className="church-admin-error">{error}</p>}
+    <section aria-label="Church activity at a glance" className="church-office-metrics">
+     {[
+      {label:"Upcoming events",number:data?.upcomingEvents,detail:"Published events",href:"/admin/events"},
+      {label:"Active registrations",number:data?.activeRegistrations,detail:"Not cancelled",href:"/admin/events"},
+      {label:"New inquiries",number:data?.newInquiries,detail:"Awaiting review",href:"/admin/inquiries"},
+      {label:"Volunteer follow-ups",number:data?.openVolunteers,detail:"Need a response",href:"/admin/volunteers"}
+     ].map(metric=><Link className="church-office-metric" href={metric.href} key={metric.label}>
+      <span>{metric.label}</span><strong>{metric.number??"—"}</strong><small>{metric.detail}</small>
+     </Link>)}
+    </section>
+    <section className="church-office-section" id="office-attention">
+     <div className="church-office-section-heading"><div><p className="church-office-kicker">DAILY WORK</p><h2>Needs attention</h2><p>Start with these items when you open Church Office.</p></div></div>
+     <div className="church-office-attention-grid">
+      {tasks.map(task=><article key={task.name} className="church-office-attention-card">
+       <div><span className="church-office-task-number">{task.count}</span><div><h3>{task.name}</h3><p>{task.detail}</p></div></div>
+       <Link href={task.href}>{task.action} <span aria-hidden="true">→</span></Link>
+      </article>)}
+     </div>
+    </section>
+    <section className="church-office-section">
+     <div className="church-office-section-heading"><div><p className="church-office-kicker">SHORTCUTS</p><h2>Quick actions</h2></div></div>
+     <div className="church-office-quick-grid">
+      {quickActions.map(action=><Link href={action.href} key={action.label} className="church-office-quick-action">
+       <span>{action.hint}</span><strong>{action.label}</strong><span className="church-office-quick-arrow" aria-hidden="true">↗</span>
+      </Link>)}
+     </div>
+    </section>
+    <section className="church-office-section church-office-tools" id="office-tools">
+     <div className="church-office-section-heading"><div><p className="church-office-kicker">WORKSPACE</p><h2>Management areas</h2><p>Choose the area that matches what you need to do.</p></div>
+      <label className="church-office-search"><span>Find a tool</span><input type="search" value={toolSearch} onChange={e=>setToolSearch(e.target.value)} placeholder="Search management tools…" aria-label="Search management tools"/></label>
+     </div>
+     {visibleGroups.length===0?<p role="status" className="church-office-no-results">No matching tools. Try a different search.</p>:
+      visibleGroups.map(group=><div className="church-office-group" id={"office-"+group.id} key={group.id}>
+       <div className="church-office-group-heading"><h3>{group.title}</h3><p>{group.intro}</p></div>
+       <div className="church-office-tool-grid">{group.tools.map(tool=><Link key={tool.href} href={tool.href} className="church-office-tool-card">
+        <span className="church-office-tool-initials" aria-hidden="true">{tool.icon}</span>
+        <strong>{tool.name}</strong><span className="church-office-tool-description">{tool.description}</span>
+        <span className="church-office-tool-link">{tool.label} <span aria-hidden="true">→</span></span>
+       </Link>)}</div>
+      </div>)
+     }
+    </section>
+    <div className="church-office-lower-grid">
+     <section className="church-office-section" id="office-bulletins">
+      <div className="church-office-section-heading"><div><p className="church-office-kicker">SUNDAY PREPARATION</p><h2>Bulletin desk</h2></div>
+       <Link href="/admin/bulletins?new=1" className="church-office-small-button">Create bulletin</Link></div>
+      <div className="church-office-bulletin-stats">
+       <div><strong>{recentBulletins.length}</strong><span>Saved</span></div>
+       <div><strong>{drafts.length}</strong><span>Drafts</span></div>
+       <div><strong>{published.length}</strong><span>Final</span></div>
+       <div><strong>{pastCount}</strong><span>Past Sundays</span></div>
+      </div>
+      {bulletinError?<p role="status">Bulletin history is unavailable. You can still open Bulletin Studio.</p>:recentBulletins.length===0?<p>No bulletins saved yet.</p>:
+       <div className="church-office-mini-list">{recentBulletins.slice(0,3).map(b=><Link href={"/admin/bulletins?bulletin="+encodeURIComponent(b.id)} key={b.id}>
+        <span><strong>{b.title}</strong><small>{longDate(b.sunday_date)}</small></span><span className="church-office-mini-tag">{b.status==="published"?"Final":"Draft"}</span>
+       </Link>)}</div>}
+      <Link href="/admin/bulletins?view=history" className="church-office-text-link">View bulletin history →</Link>
+     </section>
+     <section className="church-office-section">
+      <div className="church-office-section-heading"><div><p className="church-office-kicker">COMING UP</p><h2>Next events</h2></div><Link href="/admin/events" className="church-office-text-link">All events →</Link></div>
+      {!data?.upcoming.length?<p>No published upcoming events.</p>:
+       <div className="church-office-mini-list">{data.upcoming.map(event=><Link key={event.id} href="/admin/events">
+        <span><strong>{event.title}</strong><small>{eventDate(event.starts_at)}{event.location?" · "+event.location:""}</small></span><span aria-hidden="true">→</span>
+       </Link>)}</div>}
+     </section>
+    </div>
+    <section className="church-office-giving" id="office-giving" aria-label="Giving module status">
+     <div><p className="church-office-kicker">FUTURE MODULE</p><h2>Giving &amp; Donations</h2><p>On hold until the church provides authorized Tithely access. Financial data and permissions remain separate from general staff tools.</p></div>
+     <span className="church-office-hold-label">On hold</span>
+    </section>
+    <footer className="church-office-footer"><span>Salt &amp; Light Church · Private administration</span><span>All data stays in its existing management module. Website content and design are not editable here.</span></footer>
    </div>
-   <div className="church-admin-toolbar"><h3>Recent bulletins</h3><Link href="/admin/bulletins?view=history">View complete history →</Link></div>
-   {bulletinError?<p role="status">Bulletin history could not be loaded. Open Bulletin Studio to try again.</p>:
-    recent.length===0?<p>No bulletins saved yet. Create the first Sunday bulletin to begin your archive.</p>:
-    <div className="church-admin-bulletin-list">{recent.map(b=><article className="church-admin-bulletin-row" key={b.id}>
-      <div><strong>{b.title}</strong><p>{longDate(b.sunday_date)}</p>
-       <span className={"church-admin-bulletin-status "+(b.status==="published"?"is-final":"")}>{b.status==="published"?"Final / approved":"Draft"}</span></div>
-      <Link href={"/admin/bulletins?bulletin="+encodeURIComponent(b.id)}>Open bulletin →</Link>
-    </article>)}</div>}
-   <p className="church-form-hint">Bulletins are saved by Sunday date. Existing editions remain available until an administrator deletes them.</p>
-  </section>
-  <section className="church-admin-panel"><div className="church-admin-toolbar"><h2>Next five events</h2><Link href="/admin/events">All events →</Link></div>
-  {!data?.upcoming.length?<p>No published upcoming events.</p>:<div className="church-admin-events">
-   {data.upcoming.map(event=><article key={event.id} className="church-admin-event"><div><strong>{event.title}</strong>
-   <p>{eventDate(event.starts_at)}</p><small>{event.location||"Location not specified"}</small></div>
-   <Link href="/admin/events">Manage →</Link></article>)}</div>}</section>
-  <section className="church-admin-panel"><h2>Management areas</h2>
-   <div className="church-admin-toolbar"><Link href="/admin/people">Members &amp; Households</Link><Link href="/admin/ministries">Ministries &amp; Scheduling</Link><Link href="/admin/giving">Giving &amp; Donations</Link><Link href="/admin/media">Media Library</Link><Link href="/admin/announcements">Announcements Center</Link><Link href="/admin/bulletins">Sunday Bulletin Studio</Link><Link href="/admin/events">Events & registrations</Link><Link href="/admin/inquiries">Contact inquiries</Link><Link href="/admin/volunteers">Volunteer interests</Link></div>
-   <p className="church-form-hint">Counts refresh when you select Refresh overview. An active registration is one that has not been cancelled. Staff notes remain private in their respective management areas.</p>
-  </section>
-  </>}
-  {error&&<p role="alert" className="church-admin-error">{error}</p>}
+  </div>}
  </div>;
 }
