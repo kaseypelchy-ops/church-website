@@ -68,3 +68,6 @@
 .sermon-outline-point-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
 .sermon-outline-point-heading strong{font-size:14px}
 @media(max-width:670px){.sermon-suggestions{grid-template-columns:1fr}.sermon-saved-reference{align-items:start;flex-direction:column}}
+
+.sermon-header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+@media(max-width:560px){.sermon-header-actions{width:100%}.sermon-header-actions>*{flex:1}}
