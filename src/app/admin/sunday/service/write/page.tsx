@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useCallback,useEffect,useMemo,useRef,useState} from "react";
+import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties} from "react";
 import {longDate,nextSunday} from "@/lib/bulletins";
 import {recommendPassages} from "@/lib/sermon-scripture-study";
 import {SermonFormattedText} from "@/components/sermons/sermon-formatted-text";
@@ -22,6 +22,7 @@ export default function SermonWritingStudio(){
  const [mode,setMode]=useState<"write"|"preview"|"pulpit">("write");
  const [historyOpen,setHistoryOpen]=useState(false);
  const [fontSize,setFontSize]=useState(24);
+ const [printSizing,setPrintSizing]=useState<"auto"|"standard"|"large">("auto");
  const [retry,setRetry]=useState(0);
  const [focus,setFocus]=useState(false);
  const [topic,setTopic]=useState("");
@@ -30,6 +31,15 @@ export default function SermonWritingStudio(){
  const [loaded,setLoaded]=useState(false);
  const wordCount=useMemo(()=>words(content),[content]);
  const minutes=Math.max(1,Math.ceil(wordCount/130));
+ // Print density is estimated from words and section headings. The browser remains
+ // free to flow longer manuscripts onto new sheets rather than clipping content.
+ const headingCount=useMemo(()=>content.split("\\n").filter(line=>/^\\s{0,3}#{1,6}\\s/.test(line)).length,[content]);
+ const effectiveWords=wordCount+headingCount*20;
+ const estimatedPages=Math.max(1,Math.ceil(effectiveWords/510));
+ const density=effectiveWords/estimatedPages;
+ const autoPrintSize=density>455?12:density>400?13:14;
+ const printFontSize=printSizing==="large"?16:printSizing==="standard"?14:autoPrintSize;
+ const printStyle={"--sermon-print-size":printFontSize+"pt"} as CSSProperties;
  const research=useMemo(()=>recommendPassages(service?.scripture||"",topic||service?.sermon_big_idea||service?.sermon_title||""),[service,topic]);
  const update=(text:string)=>{contentRef.current=text;setContent(text);setState("unsaved");stateRef.current="unsaved";setError("");};
  const loadRevisions=useCallback(async(day:string)=>{
@@ -73,9 +83,9 @@ export default function SermonWritingStudio(){
   if(res.ok){void loadRevisions(date);setError("");}else setError("Unable to create checkpoint.");};
  const restore=(rev:Revision)=>{if(!window.confirm("Restore this version into the editor? Your current saved copy remains in history only if a checkpoint was made."))return;update(rev.content);setHistoryOpen(false);};
  const leaveHref="/admin/sunday/service?date="+encodeURIComponent(date);
- return <main className={"church-admin-page manuscript-studio"+(focus?" is-focused":"")+(mode==="pulpit"?" is-pulpit":"")}>
+ return <main style={printStyle} className={"church-admin-page manuscript-studio"+(focus?" is-focused":"")+(mode==="pulpit"?" is-pulpit":"")}>
   <header className="manuscript-header manuscript-no-print"><div><p className="service-kicker">SALT &amp; LIGHT / SERMON PREPARATION</p><h1>Writing Studio</h1><p>{printDate(date)} · {service?.sermon_title||"Untitled message"}</p></div>
-   <div className="manuscript-actions"><span className={"manuscript-save-state is-"+state} role="status">{({loading:"Loading…",saving:"Saving…",saved:"All changes saved",unsaved:"Unsaved changes",error:"Save needs attention",conflict:"Conflicting edits"} as const)[state]}</span><Link href={leaveHref} className="service-secondary">Service planning</Link><button type="button" className="service-secondary" onClick={exportText}>Export text</button><button type="button" className="service-secondary" onClick={()=>window.print()}>Print / PDF</button></div>
+   <div className="manuscript-actions"><span className={"manuscript-save-state is-"+state} role="status">{({loading:"Loading…",saving:"Saving…",saved:"All changes saved",unsaved:"Unsaved changes",error:"Save needs attention",conflict:"Conflicting edits"} as const)[state]}</span><Link href={leaveHref} className="service-secondary">Service planning</Link><button type="button" className="service-secondary" onClick={exportText}>Export text</button><label className="manuscript-print-setting">Print layout <select aria-label="Printed sermon font size" value={printSizing} onChange={e=>setPrintSizing(e.target.value as "auto"|"standard"|"large")}><option value="auto">Auto-fit ({autoPrintSize} pt)</option><option value="standard">Standard (14 pt)</option><option value="large">Large print (16 pt)</option></select></label><button type="button" className="service-secondary" onClick={()=>window.print()}>Print / PDF</button></div>
   </header>
   {error&&<div className="service-message service-message-error manuscript-no-print" role="alert">{error} <button type="button" onClick={exportText}>Export draft</button> {state==="error"&&loaded&&<button type="button" onClick={()=>{setState("unsaved");stateRef.current="unsaved";setRetry(x=>x+1);setError("");}}>Retry save</button>}</div>}
   <div className="manuscript-topline manuscript-no-print"><div className="manuscript-switch"><button type="button" aria-pressed={mode==="write"} onClick={()=>setMode("write")}>Write</button><button type="button" aria-pressed={mode==="preview"} onClick={()=>setMode("preview")}>Formatted preview</button><button type="button" aria-pressed={mode==="pulpit"} onClick={()=>setMode("pulpit")}>Pulpit view</button></div>
