@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import {MediaPicker} from "@/components/admin/media-picker";
 import {BulletinInsertStudio} from "@/components/bulletins/bulletin-inserts";
+import type {SundayService} from "@/lib/sunday-services";
+import {serviceBulletinText} from "@/lib/sunday-services";
 import {FormEvent,useCallback,useEffect,useRef,useState} from "react";
 import {Bulletin,BulletinBlock,BulletinKind,BulletinLayout,BulletinStatus,BulletinPanel,bulletinKinds,bulletinPanels,createBlock,initialBlocks,longDate,nextSunday,normalizePanels,panelBlocks} from "@/lib/bulletins";
 import type {ChurchEvent} from "@/lib/church-events";
@@ -30,7 +32,7 @@ function PrintedBlock({block}:{block:BulletinBlock}){
  if(block.kind==="heading")return <h3>{block.title}</h3>;
  if(block.kind==="link")return <p className="bulletin-link"><strong>{block.title||"Learn more"}:</strong> {block.body||"More information online."}{block.url&&<span className="bulletin-short-url"> {block.url.split("/")[2]||block.url}</span>}</p>;
  if(block.kind==="event")return <div className="bulletin-event"><div><strong>{block.title}</strong><p>{block.body}</p></div>{block.url&&<BulletinQr url={block.url} label="Event details" compact/>}</div>;
- return <p className="bulletin-paragraph">{block.body}</p>;
+ return <p className="bulletin-paragraph" style={{whiteSpace:"pre-line"}}>{block.body}</p>;
 }
 function BulletinPrint({value}:{value:Editor}){
  const cover=<div className="bulletin-cover">
@@ -60,6 +62,8 @@ export function BulletinStudio(){
  const [historyYear,setHistoryYear]=useState("all");
  const [libraryOpen,setLibraryOpen]=useState(true);
  const [workspaceTab,setWorkspaceTab]=useState<"bulletin"|"inserts">("bulletin");
+ const [service,setService]=useState<SundayService|null>(null);
+ const [serviceError,setServiceError]=useState("");
  const editorSection=useRef<HTMLElement|null>(null);
  const previewSection=useRef<HTMLElement|null>(null);
  const handledQuery=useRef<string|null>(null);
@@ -74,6 +78,32 @@ export function BulletinStudio(){
  const refresh=useCallback(async()=>{const data=await json("/api/admin/bulletins") as Bulletin[];setItems(data);setSignedIn(true);return data;},[]);
  useEffect(()=>{let active=true;json("/api/admin/bulletins").then((data:Bulletin[])=>{if(active){setItems(data);setSignedIn(true);}}).catch(()=>{if(active)setSignedIn(false);}).finally(()=>{if(active)setReady(true);});return()=>{active=false;};},[]);
  useEffect(()=>{if(!signedIn)return;json("/api/admin/events").then((data:ChurchEvent[])=>setEvents(data.filter(e=>e.status==="published"))).catch(()=>setEvents([]));json("/api/admin/announcements").then((data:Announcement[])=>setAnnouncements(data)).catch(()=>setAnnouncements([]));},[signedIn]);
+ useEffect(()=>{let active=true;if(!signedIn||!current?.sunday_date)return;
+  const date=current.sunday_date;
+  fetch("/api/admin/sunday-services?date="+encodeURIComponent(date),{credentials:"same-origin",cache:"no-store"})
+   .then(async res=>{const data=await res.json().catch(()=>[]);if(!res.ok)throw new Error("Unable to load saved Sunday service.");return data as SundayService[];})
+   .then(rows=>{if(active){setService(rows[0]||null);setServiceError("");}})
+   .catch(()=>{if(active){setService(null);setServiceError("Service details could not be loaded.");}});
+  return()=>{active=false;};
+ },[signedIn,current?.sunday_date]);
+ const insertService=()=>{
+  if(!current||!service||!service.include_in_bulletin)return;
+  if(service.sunday_date!==current.sunday_date){setError("The service date does not match this bulletin.");return;}
+  if(current.status==="published"&&!window.confirm("This bulletin is published. Update its content anyway?"))return;
+  const content=serviceBulletinText(service);
+  if(!content.sermon&&!content.order){setError("Add sermon information or an order of worship before importing.");return;}
+  if(content.sermon.length>3000||content.order.length>3000){setError("Service content is too long for a bulletin block. Shorten the sermon summary or order notes.");return;}
+  const markerS="SUNDAY_SERVICE_SERMON",markerO="SUNDAY_SERVICE_ORDER";
+  const existing=current.blocks.filter(b=>b.title===markerS||b.title===markerO);
+  if(existing.length&&!window.confirm("Replace the existing imported service blocks with the latest saved service details?"))return;
+  const blocks=current.blocks.filter(b=>b.title!==markerS&&b.title!==markerO);
+  const next:BulletinBlock[]=[];
+  if(content.sermon)next.push({id:existing.find(b=>b.title===markerS)?.id||crypto.randomUUID(),kind:"text",panel:existing.find(b=>b.title===markerS)?.panel||"inside-left",title:markerS,body:"SERMON\\n"+content.sermon,url:""});
+  if(content.order)next.push({id:existing.find(b=>b.title===markerO)?.id||crypto.randomUUID(),kind:"text",panel:existing.find(b=>b.title===markerO)?.panel||"inside-right",title:markerO,body:"ORDER OF WORSHIP\\n"+content.order,url:""});
+  if(blocks.length+next.length>35){setError("The bulletin has reached its 35-block limit. Remove some content before importing.");return;}
+  edit(v=>({...v,blocks:[...blocks,...next]}));setWorkspaceTab("bulletin");
+  setNotice("Service details added to the bulletin. Review the print layout and save your changes.");
+ };
  const edit=(change:(v:Editor)=>Editor)=>{editVersion.current++;setCurrent(v=>v?change(v):v);setDirty(true);setNotice("");};
  const update=(id:string,part:Partial<BulletinBlock>)=>edit(v=>({...v,blocks:v.blocks.map(b=>b.id===id?{...b,...part}:b)}));
  const open=(b:Bulletin)=>{if(dirty&&!window.confirm("Discard unsaved edits?"))return;setWorkspaceTab("bulletin");setLibraryOpen(false);editVersion.current++;setCurrent({id:b.id,title:b.title,sunday_date:b.sunday_date,layout:b.layout,status:b.status,blocks:normalizePanels(b.blocks)});setDirty(false);setError("");setNotice("");};
@@ -92,7 +122,7 @@ export function BulletinStudio(){
     if(match){setLibraryOpen(false);setCurrent({id:match.id,title:match.title,sunday_date:match.sunday_date,layout:match.layout,status:match.status,blocks:normalizePanels(match.blocks)});setWorkspaceTab(params.get("tab")==="inserts"?"inserts":"bulletin");setDirty(false);setError("");}
     else setError("That bulletin could not be found in the loaded archive.");
    }else if(params.get("new")==="1"){
-    const next=makeEditor();setLibraryOpen(false);setCurrent({...next,blocks:normalizePanels(next.blocks)});setDirty(true);setActivePanel("inside-left");
+    const next=makeEditor();const requestedDate=params.get("date");if(requestedDate&&/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate))next.sunday_date=requestedDate;setLibraryOpen(false);setCurrent({...next,blocks:normalizePanels(next.blocks)});setDirty(true);setActivePanel("inside-left");
    }
    handledQuery.current=query;
   });
@@ -244,6 +274,16 @@ export function BulletinStudio(){
  <p className="bulletin-canvas-tip">Tip: Drag a content block onto another page to move it. Drop it onto an existing block to place it before that block. Use the up/down arrows for keyboard-friendly ordering. The canvas uses ordered blocks; final page geometry is controlled by the print template.</p>
   <div className="bulletin-panel-guide"><strong>Choose a page</strong><span>{panelNames[activePanel]} · {panelContent.length} {panelContent.length===1?"block":"blocks"}</span></div>
   <div className="bulletin-panel-tabs" role="group" aria-label="Select bulletin panel">{bulletinPanels.map(panel=><button type="button" key={panel} aria-pressed={activePanel===panel} onClick={()=>setActivePanel(panel)} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(drag)setBlockPanel(drag,panel);setDrag(null);}}>{panelNames[panel]} <span>({current.blocks.filter(b=>normalizePanels(current.blocks).find(x=>x.id===b.id)?.panel===panel).length})</span></button>)}</div>
+  {current&&<div className="church-admin-panel bulletin-service-source bulletin-no-print" style={{margin:"16px 0",padding:"18px",borderRadius:10}}>
+   <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+    <div><strong>Sunday sermon &amp; service</strong><p className="church-form-hint">{service?service.sermon_title||"Service details saved":serviceError||"No service details saved for this Sunday yet."} {service?.status==="ready"?"· Ready":service?"· Draft":""}</p></div>
+    <div style={{display:"flex",gap:9,flexWrap:"wrap",alignItems:"center"}}>
+     <Link className="salt-button" href={"/admin/sunday/service?date="+encodeURIComponent(current.sunday_date)}>Edit service details</Link>
+     <button className="salt-button salt-button--dark" type="button" disabled={!service?.include_in_bulletin} onClick={insertService}>Insert / refresh in bulletin</button>
+    </div>
+   </div>
+   <p className="church-form-hint">Inserts a copy of saved sermon and worship-order details as editable blocks. Existing imported service blocks are replaced, not duplicated. Other bulletin content is preserved.</p>
+  </div>}
   <div className="bulletin-block-palette"><div className="bulletin-panel-guide"><strong>Add a content block</strong><span>New blocks go to {panelNames[activePanel].toLowerCase()}</span></div><div className="bulletin-add">{bulletinKinds.map(kind=><button type="button" key={kind} draggable onDragStart={e=>{e.dataTransfer.setData("application/x-salt-bulletin-kind",kind);e.dataTransfer.effectAllowed="copy";}} onClick={()=>addCanvasBlock(kind,activePanel)}><span className="bulletin-palette-plus" aria-hidden="true">+</span>{kindLabels[kind]}</button>)}</div></div>
   {events.length>0&&<label className="bulletin-event-picker">Insert upcoming event<select defaultValue="" onChange={e=>{addEvent(e.target.value);e.target.value="";}}><option value="">Choose event…</option>{events.filter(e=>new Date(e.starts_at)>new Date()).slice(0,100).map(e=><option key={e.id} value={e.id}>{e.title} — {new Date(e.starts_at).toLocaleDateString()}</option>)}</select></label>}
   {current&&<label className="bulletin-event-picker">Insert approved announcement<select defaultValue="" onChange={e=>{addAnnouncement(e.target.value);e.target.value="";}}><option value="">Choose announcement…</option>{announcements.filter(a=>availableForBulletin(a,current.sunday_date)).map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>}
