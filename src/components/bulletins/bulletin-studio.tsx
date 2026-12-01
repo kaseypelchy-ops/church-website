@@ -189,7 +189,7 @@ export function BulletinStudio(){
   inspect();
   void document.fonts?.ready.then(()=>{if(!cancelled)inspect();}).catch(()=>{});
   return ()=>{cancelled=true;resize.disconnect();images.forEach(image=>image.removeEventListener("load",inspect));};
- },[current]);
+ },[current,workspaceTab]);
  const years=Array.from(new Set(items.map(x=>x.sunday_date.slice(0,4)))).sort((a,b)=>b.localeCompare(a));
  const matchingBulletins=items.filter(b=>(historyStatus==="all"||b.status===historyStatus)
   &&(historyYear==="all"||b.sunday_date.startsWith(historyYear))
@@ -334,7 +334,7 @@ export function BulletinStudio(){
  {signedIn&&workspaceTab==="inserts"&&current&&!current.id&&<section id="bulletin-inserts" className="church-admin-panel bulletin-no-print bulletin-insert-save-first"><h2>Save the bulletin to add inserts</h2><p>Announcement slicks are attached to a saved Sunday edition. Return to the four-panel bulletin and choose <strong>Save bulletin</strong> first. You can then create full-, half-, or quarter-page inserts here.</p><button type="button" className="salt-button salt-button--dark" onClick={()=>setWorkspaceTab("bulletin")}>Return to bulletin editor</button></section>}
  {signedIn&&current&&workspaceTab==="bulletin"&&<section className="bulletin-preview-wrap" ref={previewSection} id="bulletin-preview">
  <style media="print">{`@page { size: ${current.layout==="folded"?"11in 8.5in":"8.5in 11in"}; margin: 0; }`}</style>
- <div className="bulletin-preview-toolbar bulletin-no-print"><div><p className="bulletin-library-kicker">STEP 3 · REVIEW</p><h2>Print preview</h2><p>Content automatically scales within each printed panel, down to a readable limit. Folded: US Letter landscape, duplex flip on short edge. Full page: US Letter portrait. Use Print → Save as PDF to export.</p></div><div className="bulletin-preview-actions"><button type="button" onClick={()=>goTo("editor")}>Back to editor</button><button type="button" className="bulletin-preview-print" disabled={busy||dirty||!current.id||(current.layout==="folded"&&overflows.length>0)} onClick={()=>window.print()}>Print / Save PDF</button></div></div>
+ <div className="bulletin-preview-toolbar bulletin-no-print"><div><p className="bulletin-library-kicker">STEP 3 · REVIEW</p><h2>Print preview</h2><p>Content automatically scales within each printed panel, down to a readable limit. Folded: US Letter landscape, duplex flip on short edge. Full page: US Letter portrait. Use Print → Save as PDF to export.</p></div><div className="bulletin-preview-actions"><button type="button" onClick={()=>goTo("editor")}>Back to editor</button><button type="button" className="bulletin-preview-print" disabled={busy||dirty||!current.id||(overflows.length>0)} onClick={()=>window.print()}>Print / Save PDF</button></div></div>
  {overflows.length>0&&<p className="church-admin-error bulletin-no-print" role="alert">Automatic fitting reached its readability limit on: {overflows.map(x=>panelNames[x as BulletinPanel]||"Full page").join(", ")}. Move or shorten content before printing.</p>}
  <p className="bulletin-qr-disclaimer bulletin-no-print">QR codes use a public third-party image service. Use only public URLs; confirm the printed code scans before distributing.</p>
  <BulletinPrint value={current}/>
