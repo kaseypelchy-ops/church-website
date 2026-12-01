@@ -19,7 +19,7 @@ export async function GET(req:NextRequest){
 export async function POST(req:NextRequest){
  if(!sameOrigin(req))return fail("Invalid origin.",403);
  const token=await authorizedToken(req);if(!token)return fail("Church administrator sign-in required.",401);
- if(Number(req.headers.get("content-length")||0)>25000)return fail("Service details are too large.",413);
+ if(Number(req.headers.get("content-length")||0)>120000)return fail("Service details are too large.",413);
  const value=validateSundayService(await req.json().catch(()=>null));if(!value)return fail("Check the Sunday date, service details, links, and order of worship.",400);
  const base=endpoint();if(!base)return fail("Service database unavailable.",503);
  const url=new URL(base);url.searchParams.set("on_conflict","sunday_date");
