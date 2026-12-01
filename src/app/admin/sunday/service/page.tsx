@@ -27,6 +27,33 @@ export default function ServiceDetailsPage(){
  function moveOutline(index:number,delta:number){const target=index+delta;if(target<0||target>=data.sermon_outline.length)return;const values=[...data.sermon_outline];[values[index],values[target]]=[values[target],values[index]];update("sermon_outline",values);}
  function addReference(reference:string,reason:string,connection:string){if(data.supporting_scriptures.some(s=>s.reference.toLowerCase()===reference.toLowerCase()))return;update("supporting_scriptures",[...data.supporting_scriptures,{reference,reason,connection}]);}
  function addManualReference(){const value=window.prompt("Enter a Bible passage reference (for example, Romans 8:28):");if(value&&value.trim()&&value.length<=180)addReference(value.trim(),"Pastor-selected passage","Additional study");}
+ function downloadManuscript(){
+  const lines=[
+   data.sermon_title||"Untitled Sermon",
+   "Sunday: "+date,
+   data.speaker?"Speaker: "+data.speaker:"",
+   data.sermon_series?"Series: "+data.sermon_series:"",
+   data.scripture?"Primary Scripture (NLT): "+data.scripture:"",
+   "",
+   "CENTRAL MESSAGE",
+   data.sermon_big_idea,
+   "",
+   "SERMON OUTLINE",
+   ...data.sermon_outline.flatMap((point,index)=>[(index+1)+". "+point.heading,point.scripture?"Scripture: "+point.scripture:"",point.notes,""]),
+   "SUPPORTING SCRIPTURE",
+   ...data.supporting_scriptures.map(item=>item.reference+(item.reason?" — "+item.reason:"")),
+   "",
+   "APPLICATION / INVITATION",
+   data.application_notes,
+   "",
+   "CLOSING PRAYER",
+   data.closing_prayer,
+   "",
+   "Scripture references are intended to be read in the NLT. This export does not include Bible text."
+  ].join("\n");
+  const url=URL.createObjectURL(new Blob([lines],{type:"text/plain;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download="sermon-"+date+".txt";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
  function addOrderItem(){update("order_of_service",[...data.order_of_service,{id:crypto.randomUUID(),label:"New service item",notes:""}]);}
  function moveItem(index:number,amount:number){const to=index+amount;if(to<0||to>=data.order_of_service.length)return;const items=[...data.order_of_service];[items[index],items[to]]=[items[to],items[index]];update("order_of_service",items);}
  function updateItem(id:string,key:"label"|"notes",value:string){update("order_of_service",data.order_of_service.map(item=>item.id===id?{...item,[key]:value}:item));}
@@ -38,7 +65,7 @@ export default function ServiceDetailsPage(){
  return <main className="church-admin-page service-workspace">
   <header className="service-workspace-heading"><div><p className="service-kicker">SUNDAY PUBLISHING / SERVICE DETAILS</p><h1>Pastor&apos;s Sermon Builder</h1><p>Develop your message, explore related Scripture references in the NLT, and prepare the Sunday service in one private workspace.</p></div><Link className="service-back" href={"/admin/sunday?date="+encodeURIComponent(date)}>← Sunday Publishing Center</Link></header>
   <form onSubmit={save}>
-   <section className="service-card service-date-card"><div><label htmlFor="service-date">Sunday service date</label><input id="service-date" type="date" value={date} onChange={e=>changeDate(e.target.value)} required/></div><div><span className="service-small-label">Current selection</span><strong>{longDate(date)}</strong><span className="service-muted">{dirty?"Unsaved changes":"Service planning workspace"}</span></div><button className="service-save" type="submit" disabled={saving||loading}>{saving?"Saving…":"Save service details"}</button></section>
+   <section className="service-card service-date-card"><div><label htmlFor="service-date">Sunday service date</label><input id="service-date" type="date" value={date} onChange={e=>changeDate(e.target.value)} required/></div><div><span className="service-small-label">Current selection</span><strong>{longDate(date)}</strong><span className="service-muted">{dirty?"Unsaved changes":"Service planning workspace"}</span></div><div className="sermon-header-actions"><button type="button" className="service-secondary" onClick={downloadManuscript} disabled={loading}>Export sermon notes</button><button className="service-save" type="submit" disabled={saving||loading}>{saving?"Saving…":"Save service details"}</button></div></section>
    {error&&<p role="alert" className="service-message service-message-error">{error}</p>}{notice&&<p role="status" className="service-message">{notice}</p>}
    {loading?<section className="service-card" role="status">Loading saved service details…</section>:
    <div className="service-workspace-grid">
