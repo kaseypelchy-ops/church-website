@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import {useCallback,useEffect,useState} from "react";
 import {MediaPicker} from "@/components/admin/media-picker";
 import {bulletinKinds,type BulletinKind} from "@/lib/bulletins";
@@ -30,7 +29,7 @@ export function BulletinInsertStudio({bulletinId,sundayDate}:{bulletinId:string;
   setRecords(list);return list;
  },[bulletinId]);
  useEffect(()=>{let live=true;
-  load().catch(e=>{if(live)setError(e instanceof Error?e.message:"Unable to load inserts.");}).finally(()=>{if(live)setLoading(false)});
+  void Promise.resolve().then(()=>load()).catch(e=>{if(live)setError(e instanceof Error?e.message:"Unable to load inserts.");}).finally(()=>{if(live)setLoading(false)});
   return()=>{live=false};
  },[load]);
  const change=(fn:(v:Draft)=>Draft)=>{setDraft(v=>v?fn(v):v);setDirty(true);setNotice("");};
