@@ -96,11 +96,11 @@ export function PeopleAdmin(){
  {tab==="people"?matches.length===0?<p>No matching people yet.</p>:<div className="church-admin-bulletin-list">{matches.map(p=><article className="church-admin-bulletin-row" key={p.id}><div>
  <strong>{p.first_name} {p.last_name}</strong><p>{p.person_status}{p.archived?" · Archived":""}{p.household_id?" · "+(households.find(h=>h.id===p.household_id)?.name||"Household not found"):""}</p>
  <small>{[p.email,p.phone].filter(Boolean).join(" · ")||"No contact details"}</small></div>
- <div><Link href={"/admin/people/"+encodeURIComponent(p.id)}>View profile →</Link> <button type="button" onClick={()=>editPerson(p)}>Edit</button></div></article>)}</div>:
+ <div className="church-directory-row-actions"><Link href={"/admin/people/"+encodeURIComponent(p.id)}>View profile →</Link><button type="button" onClick={()=>editPerson(p)} aria-label={"Edit "+p.first_name+" "+p.last_name}>Edit</button></div></article>)}</div>:
  householdMatches.length===0?<p>No matching households yet.</p>:<div className="church-admin-bulletin-list">{householdMatches.map(h=><article className="church-admin-bulletin-row" key={h.id}><div>
  <strong>{h.name}</strong><p>{people.filter(p=>p.household_id===h.id&&!p.archived).length} active people{!h.active?" · Inactive":""}</p>
  <small>{[h.city,h.state,h.email,h.phone].filter(Boolean).join(" · ")||"No contact details"}</small></div>
- <div><Link href={"/admin/households/"+encodeURIComponent(h.id)}>Open household →</Link> <button type="button" onClick={()=>editHousehold(h)}>Edit</button></div></article>)}</div>}
+ <div className="church-directory-row-actions"><Link href={"/admin/households/"+encodeURIComponent(h.id)}>Open household →</Link><button type="button" onClick={()=>editHousehold(h)} aria-label={"Edit "+h.name}>Edit</button></div></article>)}</div>}
  </section></>}
  </div>;
 }
