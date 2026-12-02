@@ -14,7 +14,8 @@ const groups:Group[]=[
  {id:"people",title:"People & households",intro:"Keep the church directory and family relationships organized.",tools:[
   {name:"Members & Households",description:"Manage adult records, contact details, households and individual profiles.",href:"/admin/people",label:"Open directory",icon:"PE",keywords:"people person members families families household contact directory"},
   {name:"Import Congregation",description:"Upload a spreadsheet of people, families and ministry team assignments.",href:"/admin/people/import",label:"Import CSV",icon:"IM",keywords:"csv import bulk spreadsheet directory people families members teams"},
-  {name:"Ministries & Scheduling",description:"Assign volunteers to teams, manage shifts and link inquiry records.",href:"/admin/ministries",label:"Manage ministries",icon:"MS",keywords:"volunteers schedule ministry team shifts link"}]},
+  {name:"Ministries & Scheduling",description:"Assign volunteers to teams, manage shifts and link inquiry records.",href:"/admin/ministries",label:"Manage ministries",icon:"MS",keywords:"volunteers schedule ministry team shifts link"},
+  {name:"Volunteer Planner",description:"Plan monthly volunteer schedules and print a PDF calendar with names.",href:"/admin/volunteer-planner",label:"Plan volunteers",icon:"VP",keywords:"volunteers schedule month planner calendar pdf print"}]},
  {id:"events",title:"Events & hospitality",intro:"Keep upcoming gatherings and registrations up to date.",tools:[
   {name:"Events & Registrations",description:"Manage event details, attendee registrations and check-in.",href:"/admin/events",label:"Manage events",icon:"EV",keywords:"events calendar attendee registration check in"}]},
  {id:"communications",title:"Communications & Sunday services",intro:"Prepare weekly materials and follow up with visitors.",tools:[
@@ -91,6 +92,7 @@ export function AdminOverview(){
   {label:"Prepare Sunday",href:"/admin/sunday",hint:"Sunday service"},
   {label:"Manage an event",href:"/admin/events",hint:"Calendar"},
   {label:"Schedule volunteers",href:"/admin/ministries",hint:"Ministry"},
+  {label:"Monthly volunteer planner",href:"/admin/volunteer-planner",hint:"Scheduling"},
   {label:"Review inquiries",href:"/admin/inquiries",hint:"Visitors"},
   {label:"Review volunteers",href:"/admin/volunteers",hint:"Volunteers"},
   {label:"Manage announcements",href:"/admin/announcements",hint:"Communications"},

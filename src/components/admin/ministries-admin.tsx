@@ -81,7 +81,7 @@ export function MinistriesAdmin(){
  </div>;
  return <div className="church-admin-wrap">
  <div className="church-admin-header"><p className="eyebrow dark">SALT &amp; LIGHT CHURCH OFFICE</p><h1>Ministries &amp; Volunteer Scheduling</h1><p>Coordinate adult volunteers and connect existing ministry inquiries to their directory records. No automatic identity matching.</p></div>
- <div className="church-admin-toolbar"><Link href="/admin">← Church administration</Link><Link href="/admin/people">Members &amp; Households</Link></div>
+ <div className="church-admin-toolbar"><Link href="/admin">← Church administration</Link><Link href="/admin/people">Members &amp; Households</Link><Link href="/admin/volunteer-planner">Monthly Volunteer Planner →</Link></div>
  {state==="loading"?<p role="status">Checking ministry access…</p>:state==="error"?<section className="church-admin-panel"><p role="alert">{error}</p></section>:<>
  <section className="church-admin-panel"><h2>Ministry teams</h2><p>{teams.filter(t=>t.active).length} active teams · {members.filter(m=>m.status==="active").length} active participants · {shifts.filter(s=>s.status==="assigned"||s.status==="confirmed").length} scheduled shifts</p>
  <form className="church-event-form" onSubmit={e=>submit(e,"teams")}><label>Team name<input required minLength={2} maxLength={100} value={team.name} onChange={e=>setTeam({...team,name:e.target.value})}/></label>

@@ -12,6 +12,7 @@ const routes:Destination[]=[
  {name:"People & Households",href:"/admin/people",category:"People"},
  {name:"Import Congregation",href:"/admin/people/import",category:"People"},
  {name:"Ministries & Scheduling",href:"/admin/ministries",category:"People"},
+ {name:"Volunteer Planner",href:"/admin/volunteer-planner",category:"People"},
  {name:"Events & Registrations",href:"/admin/events",category:"Operations"},
  {name:"Volunteer Interests",href:"/admin/volunteers",category:"Operations"},
  {name:"Contact Inquiries",href:"/admin/inquiries",category:"Operations"},
