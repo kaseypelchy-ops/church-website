@@ -16,7 +16,7 @@ export type ClearanceInput={
  submitted_on:string|null;verified_on:string|null;expires_on:string|null;provider:string;external_reference:string
 };
 const validDate=(s:unknown)=>s===null||(typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s)));
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function validateClearance(input:unknown):ClearanceInput|null{
  if(!input||typeof input!=="object"||Array.isArray(input))return null;
  const v=input as Record<string,unknown>;
