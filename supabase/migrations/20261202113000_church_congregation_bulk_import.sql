@@ -61,7 +61,7 @@ declare
   if key=any(seen_people) then raise exception 'Duplicate person within CSV at row %',idx using errcode='22023'; end if;
   seen_people:=array_append(seen_people,key);
   if household_name<>'' then
-   select count(*),min(id) into matched,household_id from public.church_households where lower(btrim(name))=lower(household_name);
+   select count(*),(array_agg(id order by id))[1] into matched,household_id from public.church_households where lower(btrim(name))=lower(household_name);
    if matched>1 then raise exception 'Ambiguous household name at CSV row %',idx using errcode='22023'; end if;
    if matched=0 then
     if not lower(household_name)=any(seen_households) then
@@ -78,13 +78,13 @@ declare
    else households_matched:=households_matched+1; end if;
   end if;
   if mail<>'' then
-   select count(*),min(id) into matched,person_id from public.church_people where lower(btrim(email))=mail;
+   select count(*),(array_agg(id order by id))[1] into matched,person_id from public.church_people where lower(btrim(email))=mail;
    if matched>1 then raise exception 'Multiple people have the email at CSV row %',idx using errcode='22023';end if;
    if matched=1 and exists(select 1 from public.church_people where id=person_id and
     (lower(btrim(first_name))<>lower(given) or lower(btrim(last_name))<>lower(family)))
    then raise exception 'Email belongs to a different name at CSV row %',idx using errcode='22023';end if;
   else
-   select count(*),min(p.id) into matched,person_id from public.church_people p
+   select count(*),(array_agg(p.id order by p.id))[1] into matched,person_id from public.church_people p
     join public.church_households h on h.id=p.household_id
     where lower(btrim(p.first_name))=lower(given) and lower(btrim(p.last_name))=lower(family)
       and lower(btrim(h.name))=lower(household_name);
@@ -119,7 +119,7 @@ declare
   if team_names<>'' then
    for team_name in select btrim(value) from unnest(string_to_array(team_names,';')) as value loop
     if length(team_name)<2 or length(team_name)>100 then raise exception 'Invalid team name at CSV row %',idx using errcode='22023';end if;
-    select count(*),min(id) into matched,team_id from public.ministry_teams where lower(btrim(name))=lower(team_name);
+    select count(*),(array_agg(id order by id))[1] into matched,team_id from public.ministry_teams where lower(btrim(name))=lower(team_name);
     if matched>1 then raise exception 'Ambiguous ministry team at CSV row %',idx using errcode='22023';end if;
     if matched=0 then
      team_action:='create';
