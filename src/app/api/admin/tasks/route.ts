@@ -44,8 +44,9 @@ export async function GET(req:NextRequest){
    {id:"service",title:"Complete upcoming service preparation",detail:"Draft Sunday service plans in the next 14 days",area:"sunday",href:"/admin/sunday/service",count:services.filter(s=>inRange(s.sunday_date)).length,kind:"system"},
    {id:"supplies",title:"Review supplies that need purchasing",detail:"Out of stock or below target; configure target quantities where needed",area:"hospitality",href:"/admin/hospitality-inventory",count:supplies.filter(i=>Number(i.quantity)===0||Number(i.quantity)<Number(i.target_quantity)).length,kind:"system"},
    {id:"shifts",title:"Review unconfirmed volunteer shifts",detail:"Assigned, not yet confirmed volunteer shifts in the next 14 days",area:"volunteers",href:"/admin/volunteer-planner",count:shifts.filter(s=>typeof s.starts_at==="string"&&inRange(churchDate(new Date(s.starts_at)))).length,kind:"system"}
-  ].filter(s=>s.count>0);
-  return NextResponse.json({tasks:tasks as ChurchTask[],signals,userId:identity.id},{headers});
+  ];
+  const actionableSignals=signals.filter(s=>s.count>0);
+  return NextResponse.json({tasks:tasks as ChurchTask[],signals:actionableSignals,userId:identity.id},{headers});
  }catch{return fail("Some task sources are unavailable. Refresh or try again.",503);}
 }
 export async function POST(req:NextRequest){
