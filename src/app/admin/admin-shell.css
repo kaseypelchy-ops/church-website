@@ -1247,3 +1247,31 @@ body:has(.church-backoffice-shell) #main-content>main{overflow:visible}
  .volunteer-planner-entry-time{font:7.2pt/1.12 Arial,sans-serif!important;color:#355940!important}
  .volunteer-planner-print-footer{display:block!important;margin:9px 0 0;font:8pt/1.3 Arial,sans-serif;color:#546458}
 }
+
+/* Volunteer schedule views and printable service roster. */
+.volunteer-planner-view-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.volunteer-planner-view-tabs button{border:1px solid #b6cdb9;border-radius:8px;background:#f5f8f3;color:#214b33;padding:10px 16px;font-weight:750;cursor:pointer}
+.volunteer-planner-view-tabs button[aria-pressed="true"]{background:#1d4b36;color:#fff;border-color:#1d4b36}
+.volunteer-planner-actions input[type="date"]{min-height:42px;border:1px solid #bfcebf;border-radius:7px;padding:8px;color:#234936;background:#fff}
+.volunteer-planner-day-link{background:none;border:0;padding:0;color:#34563b;font-size:13px;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.volunteer-planner-count{background:#e8f1e6;border-left-color:#3c7350}
+.volunteer-planner-count strong{font-size:11px}
+.volunteer-planner-roster{background:#fff;border:1px solid #bdcfc0;border-radius:10px;padding:20px;margin-top:8px}
+.volunteer-planner-roster-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}
+.volunteer-planner-roster-heading h2{font:500 1.6rem Georgia,serif;color:#173b2b;margin:0}
+.volunteer-planner-roster-heading p{color:#5d7060;margin:0;font-size:13px}
+.volunteer-planner-roster-group{margin-bottom:22px;break-inside:avoid-page}
+.volunteer-planner-roster-group h3{font:600 1.2rem Georgia,serif;color:#234b35;margin:0 0 9px;padding:10px 12px;background:#e9f0e8;display:flex;justify-content:space-between;gap:12px}
+.volunteer-planner-roster-group h3 span{font:700 12px Arial,sans-serif}
+.volunteer-planner-roster-group table{width:100%;border-collapse:collapse;text-align:left;font-size:12px;color:#253d2c}
+.volunteer-planner-roster-group th,.volunteer-planner-roster-group td{border-bottom:1px solid #dbe6dc;padding:9px 10px;vertical-align:top}
+.volunteer-planner-roster-group th{background:#f6f9f5;font-size:11px;color:#4a6452}
+@media(max-width:650px){.volunteer-planner-roster{overflow-x:auto}.volunteer-planner-roster-group table{min-width:550px}}
+@media print{
+ .volunteer-planner-roster{display:block!important;border:0!important;margin:0!important;padding:0!important;break-inside:auto}
+ .volunteer-planner-roster-group{margin:0 0 14px!important;break-inside:avoid-page}
+ .volunteer-planner-roster-group h3{background:#e9efe9!important;padding:6px 8px!important;font:600 12pt Georgia,serif!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .volunteer-planner-roster-group th,.volunteer-planner-roster-group td{padding:5px 7px!important;font:9pt/1.3 Arial,sans-serif!important}
+ .volunteer-planner-roster-group th{font-weight:700!important}
+ .volunteer-planner-day-link{text-decoration:none!important;font-weight:700!important;color:#173e29!important}
+}

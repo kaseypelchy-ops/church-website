@@ -64,6 +64,10 @@ export function VolunteerPlanner(){
  const weeks=Math.ceil((firstWeekday+days)/7);
  const [form,setForm]=useState<Form>(()=>emptyForm(dayKey(zonePart(today,"year"),zonePart(today,"month")-1,zonePart(today,"day"))));
  const [showDetails,setShowDetails]=useState(true);
+ const [view,setView]=useState<"calendar"|"roster">("calendar");
+ const [displayMode,setDisplayMode]=useState<"counts"|"names">("counts");
+ const [rosterDay,setRosterDay]=useState(dayKey(zonePart(today,"year"),zonePart(today,"month")-1,zonePart(today,"day")));
+ const effectiveDisplay=teamFilter==="all"?displayMode:"names";
 
  const reload=useCallback(async()=>{
   const [p,t,m,s]=await Promise.all([
@@ -112,6 +116,13 @@ export function VolunteerPlanner(){
   for(const item of entries)map.set(item.day,[...(map.get(item.day)||[]),item]);
   return map;
  },[entries]);
+ const rosterEntries=useMemo(()=>entries.filter(e=>e.day===rosterDay),[entries,rosterDay]);
+ const rosterGroups=useMemo(()=>{
+  const groups=new Map<string,Entry[]>();
+  for(const entry of rosterEntries)groups.set(entry.team.name,[...(groups.get(entry.team.name)||[]),entry]);
+  return [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+ },[rosterEntries]);
+ const rosterLabel=new Date(rosterDay+"T12:00:00Z").toLocaleDateString("en-US",{timeZone:"UTC",weekday:"long",month:"long",day:"numeric",year:"numeric"});
  const memberLabel=(m:Member)=>{
   const person=people.find(p=>p.id===m.person_id);
   const team=teams.find(t=>t.id===m.team_id);
@@ -158,13 +169,17 @@ export function VolunteerPlanner(){
   finally{setBusy(false);}
  }
  function exportPDF(){
-  if(!entries.length){setError("No scheduled volunteers are visible for this month. Select a month or ministry with assignments first.");return;}
+  if(view==="roster"&&!rosterEntries.length){setError("No assignments on the selected service date. Choose a date with volunteers.");return;}
+  if(view==="calendar"&&!entries.length){setError("No scheduled volunteers are visible for this month. Select a month or ministry with assignments first.");return;}
   setError("");window.print();
  }
- function changeMonth(offset:number){setMonthIndex(v=>v+offset);setSelectedDay(null);setEditing(null);setNotice("");setError("");}
+ function changeMonth(offset:number){
+  const next=monthIndex+offset,y=Math.floor(next/12),m=((next%12)+12)%12;
+  setMonthIndex(next);setRosterDay(dayKey(y,m,1));setSelectedDay(null);setEditing(null);setNotice("");setError("");
+ }
  return <div className="church-admin-wrap volunteer-planner">
   <header className="church-admin-header volunteer-planner-screen"><p className="eyebrow dark">SALT &amp; LIGHT CHURCH OFFICE · VOLUNTEERS</p><h1>Monthly Volunteer Planner</h1>
-   <p>Plan months ahead, assign active volunteers to their ministries, and print a monthly roster with every scheduled name visible.</p>
+   <p>Plan months ahead, assign active volunteers to their ministries, and print ministry calendars or full Sunday service rosters.</p>
   </header>
   <div className="church-admin-toolbar volunteer-planner-screen">
    <Link href="/admin/ministries">← Ministries &amp; Scheduling</Link>
@@ -179,7 +194,11 @@ export function VolunteerPlanner(){
      <button type="button" aria-label="Previous month" onClick={()=>changeMonth(-1)}>‹</button>
      <h2 aria-live="polite">{monthLabel}</h2>
      <button type="button" aria-label="Next month" onClick={()=>changeMonth(1)}>›</button>
-     <button type="button" onClick={()=>setMonthIndex(zonePart(new Date(),"year")*12+zonePart(new Date(),"month")-1)}>This month</button>
+     <button type="button" onClick={()=>{const now=new Date(),y=zonePart(now,"year"),m=zonePart(now,"month")-1;setMonthIndex(y*12+m);setRosterDay(dayKey(y,m,zonePart(now,"day")));}}>This month</button>
+    </div>
+    <div className="volunteer-planner-view-tabs" role="group" aria-label="Schedule view">
+     <button type="button" aria-pressed={view==="calendar"} onClick={()=>setView("calendar")}>Monthly calendar</button>
+     <button type="button" aria-pressed={view==="roster"} onClick={()=>setView("roster")}>Service roster</button>
     </div>
     <div className="volunteer-planner-actions">
      <label>Ministry
@@ -188,14 +207,18 @@ export function VolunteerPlanner(){
        {teams.filter(t=>t.active).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
       </select>
      </label>
+     {view==="calendar"&&<label>Calendar detail<select value={effectiveDisplay} disabled={teamFilter!=="all"} onChange={e=>setDisplayMode(e.target.value as "counts"|"names")}>
+      <option value="counts">Ministry counts</option><option value="names">Full volunteer names</option>
+     </select></label>}
+     {view==="roster"&&<label>Service date<input type="date" min={dayKey(year,month,1)} max={dayKey(year,month,days)} value={rosterDay} onChange={e=>setRosterDay(e.target.value)}/></label>}
      <label className="volunteer-planner-check"><input type="checkbox" checked={showCancelled} onChange={e=>setShowCancelled(e.target.checked)}/> Include cancelled shifts</label>
      <button type="button" onClick={()=>{setSelectedDay(null);setShowDetails(v=>!v);}}>{showDetails?"Hide assignment list":"Show assignment list"}</button>
      <button type="button" className="volunteer-planner-export" onClick={exportPDF}>Export PDF / Print</button>
     </div>
     <p className="volunteer-planner-summary">{entries.length} assignments this month · {confirmedCount} confirmed · {pendingCount} awaiting confirmation · All times Eastern</p>
    </section>
-   <div className="volunteer-planner-print-header"><div className="volunteer-planner-print-brand">SALT &amp; LIGHT CHURCH</div><h1>{monthLabel} Volunteer Schedule</h1><p>{teamFilter==="all"?"All ministries":teams.find(t=>t.id===teamFilter)?.name||"Ministry"} · Times Eastern</p></div>
-   <section className="volunteer-planner-calendar" aria-label={monthLabel+" volunteer schedule"}>
+   <div className="volunteer-planner-print-header"><div className="volunteer-planner-print-brand">SALT &amp; LIGHT CHURCH</div><h1>{view==="calendar"?monthLabel+" Volunteer Schedule":rosterLabel+" Service Roster"}</h1><p>{teamFilter==="all"?"All ministries":teams.find(t=>t.id===teamFilter)?.name||"Ministry"} · Times Eastern</p></div>
+   {view==="calendar"&&<section className="volunteer-planner-calendar" aria-label={monthLabel+" volunteer schedule"}>
     <div className="volunteer-planner-weekdays">{weekdays.map(d=><div key={d}>{d}</div>)}</div>
     <div className="volunteer-planner-grid" style={{"--planner-weeks":weeks} as CSSProperties}>
     {Array.from({length:weeks*7},(_,i)=>{
@@ -204,11 +227,17 @@ export function VolunteerPlanner(){
      const dayEntries=outside?[]:grouped.get(key)||[];
      return <div key={i} className={"volunteer-planner-day"+(outside?" is-outside":"")+(selectedDay===key?" is-selected":"")} data-day={key||undefined}>
       {!outside&&<>
-       <div className="volunteer-planner-day-top"><strong>{day}</strong>
+       <div className="volunteer-planner-day-top"><button type="button" className="volunteer-planner-day-link" title={"View roster for "+key} onClick={()=>{setRosterDay(key);setView("roster")}}>{day}</button>
         <button className="volunteer-planner-add volunteer-planner-screen" type="button" aria-label={"Schedule volunteer on "+key} onClick={()=>chooseDay(key)}>+ Add</button>
        </div>
        <div className="volunteer-planner-day-entries">
-        {dayEntries.map(entry=><button key={entry.shift.id} type="button" className={"volunteer-planner-entry status-"+entry.shift.status} onClick={()=>edit(entry)}
+        {effectiveDisplay==="counts"?
+         [...new Map<string,Team>(dayEntries.map(e=>[e.team.id,e.team])).values()].sort((a,b)=>a.name.localeCompare(b.name)).map(team=>{
+          const count=dayEntries.filter(e=>e.team.id===team.id).length;
+          return <button key={team.id} type="button" className="volunteer-planner-entry volunteer-planner-count" onClick={()=>{setRosterDay(key);setView("roster")}}>
+           <strong>{team.name}</strong><small>{count} {count===1?"assignment":"assignments"}</small></button>;
+         }):
+         dayEntries.map(entry=><button key={entry.shift.id} type="button" className={"volunteer-planner-entry status-"+entry.shift.status} onClick={()=>edit(entry)}
            title={memberLabel(entry.member)+" — "+friendlyTime(entry.shift.starts_at)+" — "+entry.shift.status}>
          <span className="volunteer-planner-entry-time">{friendlyTime(entry.shift.starts_at)}</span>
          <strong>{entry.person.first_name} {entry.person.last_name}</strong>
@@ -219,7 +248,17 @@ export function VolunteerPlanner(){
      </div>;
     })}
     </div>
-   </section>
+   </section>}
+   {view==="roster"&&<section className="volunteer-planner-roster" aria-label={rosterLabel+" service roster"}>
+    <div className="volunteer-planner-roster-heading volunteer-planner-screen"><h2>{rosterLabel}</h2><p>{rosterEntries.length} assignments</p></div>
+    {rosterGroups.length===0?<p>No volunteers scheduled for this date and filter.</p>:rosterGroups.map(([name,items])=><div className="volunteer-planner-roster-group" key={name}>
+     <h3>{name} <span>{items.length}</span></h3>
+     <table><thead><tr><th>Volunteer</th><th>Role</th><th>Time</th><th>Location</th><th>Status</th></tr></thead><tbody>
+      {items.map(entry=><tr key={entry.shift.id}><td>{entry.person.first_name} {entry.person.last_name}</td><td>{entry.member.team_role||"Volunteer"}</td>
+       <td>{friendlyTime(entry.shift.starts_at)} – {friendlyTime(entry.shift.ends_at)}</td><td>{entry.shift.location||"—"}</td><td>{entry.shift.status}</td></tr>)}
+     </tbody></table>
+    </div>)}
+   </section>}
    <div className="volunteer-planner-print-footer">Prepared by Salt &amp; Light Church Office · Please confirm any schedule changes with your ministry coordinator.</div>
    {selectedDay&&<section className="church-admin-panel volunteer-planner-editor volunteer-planner-screen">
     <div className="volunteer-planner-edit-header"><div><p className="eyebrow dark">VOLUNTEER ASSIGNMENT</p><h2>{editing?"Edit assignment":"Schedule a volunteer"}</h2><p>{new Date(form.date+"T12:00:00Z").toLocaleDateString("en-US",{timeZone:"UTC",weekday:"long",month:"long",day:"numeric",year:"numeric"})}</p></div><button type="button" onClick={()=>{setSelectedDay(null);setEditing(null);}}>Close</button></div>
@@ -257,7 +296,7 @@ export function VolunteerPlanner(){
      </div>
     </div>)}</div>}
    </section>}
-   <p className="church-form-hint volunteer-planner-screen">To create a PDF, select <strong>Export PDF / Print</strong>, choose <strong>Save as PDF</strong> as the printer destination, and save the landscape monthly calendar. Printouts include names and ministries, not private contacts or clearance records.</p>
+   <p className="church-form-hint volunteer-planner-screen">For ministry handouts, select a ministry and print its named monthly calendar. For a full Sunday list, choose Service roster and a date. Use Export PDF / Print then Save as PDF. Private contacts and clearances are never printed.</p>
   </>}
  </div>;
 }
