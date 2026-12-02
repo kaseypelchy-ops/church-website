@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {FormEvent,useCallback,useEffect,useState} from "react";
-import {VolunteerInterest,VolunteerCategory,VolunteerStatus,volunteerCategories,volunteerStatuses,filterVolunteers} from "@/lib/volunteers";
+import {VolunteerInterest,VolunteerCategory,VolunteerStatus,volunteerCategories,volunteerStatuses,backgroundCheckSelfReports,filterVolunteers} from "@/lib/volunteers";
 type StatusFilter=VolunteerStatus|"all";type InterestFilter=VolunteerCategory|"all";
 async function json(url:string,init?:RequestInit){
  const response=await fetch(url,{...init,credentials:"same-origin",cache:"no-store"});
@@ -62,6 +62,8 @@ export function VolunteerManager(){
  {selected&&<section className="church-admin-panel"><div className="church-admin-toolbar"><h2>{selected.full_name}</h2><button type="button" onClick={()=>setChosen(null)}>Close</button></div>
  <p><strong>Email:</strong> <a href={"mailto:"+selected.email}>{selected.email}</a></p>
  <p><strong>Interested in:</strong> {volunteerCategories[selected.interest]}</p>
+ <p><strong>Background screening (self-reported):</strong> {backgroundCheckSelfReports[selected.background_check_self_report]||"Not provided"}</p>
+ {selected.person_id?<p><Link href={"/admin/people/"+selected.person_id+"#volunteer-clearances"}>View the linked person’s staff-verified clearances →</Link></p>:<p className="church-form-hint">Not yet linked to a person record. Link this volunteer through Ministries &amp; Scheduling after checking their identity. A self-report never means approved or cleared.</p>}
  <p><strong>Availability:</strong> {selected.availability||"Not provided"}</p>
  <p className="church-form-hint">Submitted {formatDate(selected.created_at)}</p>
  {selected.message&&<div className="church-inquiry-message">{selected.message}</div>}
