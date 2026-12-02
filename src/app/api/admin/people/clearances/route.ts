@@ -37,7 +37,8 @@ export async function PUT(req:NextRequest){
   if(!auth.ok)return fail("Authorization expired.",401);
   const user=await auth.json() as {id:string};
   const record={...item,reviewed_by:user.id,updated_at:new Date().toISOString()};
-  const result=await fetch(base,{method:"POST",headers:{...publicHeaders(token),Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify(record),cache:"no-store",signal:AbortSignal.timeout(12000)});
+  const writeUrl=new URL(base);writeUrl.searchParams.set("on_conflict","person_id,check_type");
+  const result=await fetch(writeUrl,{method:"POST",headers:{...publicHeaders(token),Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify(record),cache:"no-store",signal:AbortSignal.timeout(12000)});
   if(!result.ok)return fail("Unable to save clearance record.",503);
   const saved=await result.json() as unknown[];if(saved.length!==1)return fail("Unable to save clearance record.",503);
   return NextResponse.json(saved[0],{headers});
