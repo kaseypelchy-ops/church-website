@@ -55,7 +55,7 @@ export function ChurchTaskCenter({compact=false,workspace="all"}:{compact?:boole
   }catch(e){setError(e instanceof Error?e.message:"Unable to update task.")}finally{setBusy(false)}
  };
  if(compact)return <section className="church-office-section church-unified-work" aria-label="Unified task management">
-  <div className="church-office-section-heading"><div><p className="church-office-kicker">TODAY'S WORK</p><h2>Work to do</h2><p>Follow-ups and preparation from across Church Office, in one place.</p></div><Link className="church-office-small-button" href="/admin/tasks">Open task center</Link></div>
+  <div className="church-office-section-heading"><div><p className="church-office-kicker">TODAY&apos;S WORK</p><h2>Work to do</h2><p>Follow-ups and preparation from across Church Office, in one place.</p></div><Link className="church-office-small-button" href="/admin/tasks">Open task center</Link></div>
   {loading?<p role="status">Checking tasks…</p>:error?<p role="alert" className="church-admin-error">{error}</p>:
    <div className="church-unified-work-summary"><div><strong>{pendingTasks.length}</strong><span>Staff tasks</span></div><div><strong>{pendingSignals.reduce((n,s)=>n+s.count,0)}</strong><span>Items needing attention</span></div><div><strong>{overdue}</strong><span>Overdue tasks</span></div></div>}
   {!loading&&!error&&<div className="church-unified-work-previews">
