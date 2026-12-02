@@ -102,15 +102,13 @@ declare
    action:='match';people_matched:=people_matched+1;
    if household_id is not null and exists(select 1 from public.church_people p where p.id=person_id and p.household_id is not null and p.household_id<>household_id)
    then raise exception 'Person belongs to a different household at CSV row %',idx using errcode='22023';end if;
-   -- Updating existing records fills missing contact/household details only.
-   -- Explicit membership status may be changed, but no implicit consent opt-in.
+   -- Existing records only receive missing contact details and household links.
+   -- Do not overwrite existing membership decisions or communication consent.
    if not p_dry_run then
     update public.church_people p set
       email=case when p.email='' then mail else p.email end,
       phone=case when p.phone='' then person_phone else p.phone end,
       household_id=coalesce(p.household_id,household_id),
-      person_status=status_value,
-      communication_opt_in=(p.communication_opt_in or consent='yes'),
       updated_at=now()
     where p.id=person_id;
     people_updated:=people_updated+1;
@@ -136,7 +134,9 @@ declare
     else team_action:='match';teams_matched:=teams_matched+1;end if;
     teams_data:=teams_data||jsonb_build_array(jsonb_build_object('name',team_name,'action',team_action));
     if p_dry_run then
-     assignments_created:=assignments_created+1;
+     if person_id is not null and team_id is not null and exists(select 1 from public.ministry_participation mp where mp.team_id=team_id and mp.person_id=person_id) then
+      assignments_matched:=assignments_matched+1;
+     else assignments_created:=assignments_created+1; end if;
     elsif not exists(select 1 from public.ministry_participation mp where mp.team_id=team_id and mp.person_id=person_id) then
      insert into public.ministry_participation(team_id,person_id,team_role,status)
       values(team_id,person_id,team_role_value,member_status);
