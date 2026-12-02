@@ -2,7 +2,7 @@
 
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from "react";
 import Link from "next/link";
-import {inventoryCategories,inventoryStarterItems,inventoryNeeded,inventoryStatus,type InventoryItem,type InventoryMovement,type InventoryCategory} from "@/lib/hospitality-inventory";
+import {inventoryCategories,inventoryStarterItems,inventoryNeeded,inventoryNeedsPurchasing,inventoryStatus,type InventoryItem,type InventoryMovement,type InventoryCategory} from "@/lib/hospitality-inventory";
 
 type Editor={name:string;category:InventoryCategory;unit:string;minimum_quantity:number;target_quantity:number;storage_location:string;notes:string;active:boolean};
 type StockEditor={id:string;name:string;mode:"add"|"use"|"correct";amount:string;note:string};
@@ -28,11 +28,11 @@ export function HospitalityInventory(){
  useEffect(()=>{let alive=true;request<InventoryItem[]>("/api/admin/hospitality-inventory").then(data=>{if(alive)setItems(data);}).catch(e=>{if(alive)setError(e instanceof Error?e.message:"Unable to load supplies.");}).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false};},[]);
  const active=items.filter(i=>i.active);
  const low=active.filter(i=>i.quantity<=i.minimum_quantity);
- const shopping=active.filter(i=>inventoryNeeded(i)>0);
+ const shopping=active.filter(inventoryNeedsPurchasing);
  const shown=items.filter(i=>{
   if(view==="inactive"?i.active:!i.active)return false;
   if(view==="low"&&i.quantity>i.minimum_quantity)return false;
-  if(view==="shopping"&&inventoryNeeded(i)===0)return false;
+  if(view==="shopping"&&!inventoryNeedsPurchasing(i))return false;
   if(category!=="all"&&i.category!==category)return false;
   return (i.name+" "+i.storage_location+" "+i.category).toLowerCase().includes(search.trim().toLowerCase());
  }).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
@@ -83,8 +83,8 @@ export function HospitalityInventory(){
  const formatDate=(iso:string)=>new Date(iso).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
  const exportShopping=()=>{
   const rows=shopping.sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
-  if(!rows.length){setMessage("Everything is at or above its target stock level.");return;}
-  const csv=[["Category","Supply","Current","Minimum","Target","To buy","Unit","Storage location"],...rows.map(i=>[i.category,i.name,String(i.quantity),String(i.minimum_quantity),String(i.target_quantity),String(inventoryNeeded(i)),i.unit,i.storage_location])].map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(",")).join("\r\n");
+  if(!rows.length){setMessage("No supplies currently need purchasing.");return;}
+  const csv=[["Category","Supply","Current","Minimum","Target","To buy","Unit","Storage location"],...rows.map(i=>[i.category,i.name,String(i.quantity),String(i.minimum_quantity),String(i.target_quantity),i.target_quantity===0?"Set target":String(inventoryNeeded(i)),i.unit,i.storage_location])].map(row=>row.map(v=>'"'+v.replaceAll('"','""')+'"').join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="hospitality-shopping-list.csv";a.click();URL.revokeObjectURL(url);
  };
@@ -97,7 +97,7 @@ export function HospitalityInventory(){
    <section className="hospitality-metrics" aria-label="Supply summary">
     <button type="button" onClick={()=>setView("all")}><span>Active supplies</span><strong>{active.length}</strong><small>Track what we keep in stock</small></button>
     <button type="button" onClick={()=>setView("low")}><span>Low or empty</span><strong>{low.length}</strong><small>At or below minimum</small></button>
-    <button type="button" onClick={()=>setView("shopping")}><span>Needs purchasing</span><strong>{shopping.length}</strong><small>Below target stock</small></button>
+    <button type="button" onClick={()=>setView("shopping")}><span>Needs purchasing</span><strong>{shopping.length}</strong><small>Out of stock or below target</small></button>
    </section>
    <section className="church-admin-panel hospitality-inventory-controls">
     <div className="hospitality-inventory-heading"><div><h2>Supply inventory</h2><p>Choose a supply to add stock, record what was used, or correct its quantity.</p></div>
@@ -138,13 +138,13 @@ export function HospitalityInventory(){
     <div className="hospitality-category-list">{groups.map(group=><section key={group} className="church-admin-panel hospitality-group"><h2>{group}</h2><div className="hospitality-items">{shown.filter(i=>i.category===group).map(i=><article key={i.id} className="hospitality-item">
       <div className="hospitality-item-main"><div className="hospitality-item-title"><strong>{i.name}</strong><span className={"hospitality-status status-"+inventoryStatus(i).toLowerCase().replaceAll(" ","-")}>{i.active?inventoryStatus(i):"Archived"}</span></div>
        <p>{i.storage_location||"Storage location not set"} · Minimum {i.minimum_quantity} · Target {i.target_quantity} {i.unit}</p>{i.notes&&<small>{i.notes}</small>}</div>
-      <div className="hospitality-quantity"><strong>{i.quantity}</strong><span>{i.unit}</span>{inventoryNeeded(i)>0&&i.active&&<small>Buy {inventoryNeeded(i)}</small>}</div>
+      <div className="hospitality-quantity"><strong>{i.quantity}</strong><span>{i.unit}</span>{i.active&&inventoryNeedsPurchasing(i)&&<small>{i.target_quantity===0?"Set target quantity":"Buy "+inventoryNeeded(i)}</small>}</div>
       <div className="hospitality-item-actions">{i.active&&<><button type="button" onClick={()=>stockAction(i,"add")}>+ Add stock</button><button type="button" onClick={()=>stockAction(i,"use")}>− Used</button><button type="button" onClick={()=>stockAction(i,"correct")}>Correct count</button></>}<button type="button" onClick={()=>startEdit(i)}>Edit</button><button type="button" onClick={()=>void viewHistory(i)}>History</button></div>
      </article>)}</div></section>)}</div>}
    {historyId&&<section className="church-admin-panel hospitality-history"><div className="hospitality-inventory-heading"><h2>Stock history — {items.find(i=>i.id===historyId)?.name}</h2><button type="button" onClick={()=>setHistoryId(null)}>Close</button></div>
     {!history.length?<p>No stock changes recorded yet.</p>:<div className="hospitality-history-scroll"><table><thead><tr><th>Date</th><th>Change</th><th>Quantity afterward</th><th>Note</th></tr></thead><tbody>{history.map(h=><tr key={h.id}><td>{formatDate(h.created_at)}</td><td>{h.change_amount>0?"+":""}{h.change_amount}</td><td>{h.quantity_after}</td><td>{h.note||"—"}</td></tr>)}</tbody></table></div>}
    </section>}
-   <p className="church-form-hint">Inventory counts are private to signed-in Church Office staff. Adjusting quantities records a history. Shopping quantities are estimates based on your target stock levels.</p>
+   <p className="church-form-hint">Inventory counts are private to signed-in Church Office staff. Adjusting quantities records a history. Out-of-stock supplies without targets appear in Needs purchasing, marked Set target quantity. Shopping quantities use your configured target stock levels.</p>
   </>}
  </div>;
 }
