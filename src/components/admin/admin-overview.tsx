@@ -208,7 +208,6 @@ export function AdminOverview(){
      <div><p className="church-office-kicker">FUTURE MODULE</p><h2>Giving &amp; Donations</h2><p>On hold until the church provides authorized Tithely access. Financial data and permissions remain separate from general staff tools.</p></div>
      <span className="church-office-hold-label">On hold</span>
     </section>}
-    <footer className="church-office-footer"><span>Salt &amp; Light Church · Private administration</span><span>All data stays in its existing management module. Website content and design are not editable here.</span></footer>
    </div>
   </div>}
  </div>;
