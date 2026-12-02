@@ -189,3 +189,10 @@ body:has(.church-office) .site-footer {display:none}
 .church-office-metrics:has(.church-office-metric:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:850px){.church-office-workspace-intro{align-items:stretch}.church-office-workspace-intro>div:last-child{width:100%}}
 @media(max-width:600px){.church-office-metrics:has(.church-office-metric:nth-child(2):last-child),.church-office-metrics:has(.church-office-metric:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Task-first Church Office home help link */
+.church-office-help-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;padding:20px 23px;margin:18px 0;background:#f6f9f4;border:1px solid #cbdccd;border-radius:9px}
+.church-office-help-banner h2{font:500 21px/1.25 Georgia,serif;color:#17352d;margin:0 0 5px}
+.church-office-help-banner p{font-size:13px;color:#5b6e60;margin:0;line-height:1.5}
+.church-office-help-banner a{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border-radius:7px;background:#1e4a36;color:#fff;font-size:13px;font-weight:700}
+.church-office-help-banner a:hover{background:#315b45;color:#fff}

@@ -6,30 +6,19 @@ import {workspaces} from "@/lib/church-office-workspaces";
 import {useChurchWorkspace,WorkspacePicker} from "@/components/admin/workspace-picker";
 import type {ReactNode} from "react";
 
-type Destination={name:string;href:string;category:string;hint?:string};
-const routes:Destination[]=[
- {name:"Overview",href:"/admin",category:"General"},
- {name:"People & Households",href:"/admin/people",category:"People"},
- {name:"Import Congregation",href:"/admin/people/import",category:"People"},
- {name:"Ministries & Scheduling",href:"/admin/ministries",category:"People"},
- {name:"Volunteer Planner",href:"/admin/volunteer-planner",category:"People"},
- {name:"Events & Registrations",href:"/admin/events",category:"Operations"},
- {name:"Volunteer Interests",href:"/admin/volunteers",category:"Operations"},
- {name:"Contact Inquiries",href:"/admin/inquiries",category:"Operations"},
- {name:"Sunday Publishing Center",href:"/admin/sunday",category:"Communications"},
- {name:"Announcements",href:"/admin/announcements",category:"Communications"},
- {name:"Media Library",href:"/admin/media",category:"Communications"}
-];
-const categories=["General","People","Operations","Communications"];
+import {officeDestinations,officeCategories,officeVisible} from "@/lib/church-office-navigation";
 export function AdminShell({children}:{children:ReactNode}){
  const pathname=usePathname();
  const workspacePreference=useChurchWorkspace(pathname!=="/admin");
  const [allTools,setAllTools]=useState(false);
- const visibleRoutes=routes.filter(route=>allTools||(workspaces[workspacePreference.workspace].navigation as readonly string[]).includes(route.href)||(route.href==="/admin/people/import"&&(workspaces[workspacePreference.workspace].navigation as readonly string[]).includes("/admin/people")));
+ const [navSearch,setNavSearch]=useState("");
+ const allowed=workspaces[workspacePreference.workspace].navigation as readonly string[];
+ const needle=navSearch.trim().toLowerCase();
+ const visibleRoutes=officeDestinations.filter(r=>(allTools||officeVisible(r,allowed))&&(!needle||(r.name+" "+r.description+" "+r.keywords).toLowerCase().includes(needle)));
  // The dashboard has its own first-class responsive navigation and layout.
  if(pathname==="/admin")return <>{children}</>;
  const isGiving=pathname==="/admin/giving";
- const active=routes.find(r=>r.href===(pathname==="/admin/bulletins"?"/admin/sunday":pathname)||r.href!=="/admin"&&pathname.startsWith(r.href+"/"));
+ const active=officeDestinations.find(r=>r.href===(pathname==="/admin/bulletins"?"/admin/sunday":pathname)||r.href!=="/admin"&&pathname.startsWith(r.href+"/"));
  const title=pathname==="/admin/bulletins"?"Sunday Publishing / Bulletin Editor":isGiving?"Giving & Donations":pathname.startsWith("/admin/households/")?"Household Profile":pathname.startsWith("/admin/people/")?"Person Profile":active?.name||"Church Office";
  return <div className="church-backoffice-shell">
   <aside className="church-backoffice-sidebar" aria-label="Church Office sections">
@@ -46,12 +35,14 @@ export function AdminShell({children}:{children:ReactNode}){
     <span><strong>Church Office</strong><small>Salt &amp; Light Church</small></span>
    </Link>
    <div className="church-backoffice-view"><WorkspacePicker compact workspace={workspacePreference.workspace} onChange={workspacePreference.choose} saving={workspacePreference.saving}/>{workspacePreference.error&&<small role="alert">{workspacePreference.error}</small>}</div>
+   <label className="church-office-nav-search">Find a page<input type="search" placeholder="Search church tools…" value={navSearch} onChange={e=>setNavSearch(e.target.value)}/></label>
    <nav aria-label="Church Office navigation">
-    {categories.map(category=><div key={category} className="church-backoffice-nav-section">
-     {category!=="General"&&<p className="church-backoffice-nav-label">{category}</p>}
+    {officeCategories.map(category=><div key={category} className="church-backoffice-nav-section">
+     {category!=="Home"&&<p className="church-backoffice-nav-label">{category}</p>}
      {visibleRoutes.filter(r=>r.category===category).map(r=><Link key={r.href} href={r.href} aria-current={active?.href===r.href?"page":undefined} className={"church-backoffice-nav-link"+(active?.href===r.href?" is-current":"")}>{r.name}</Link>)}
     </div>)}
    </nav>
+   {visibleRoutes.length===0&&<p className="church-office-nav-empty">No matching pages found.</p>}
    <button type="button" className="church-backoffice-all-tools" aria-expanded={allTools} onClick={()=>setAllTools(open=>!open)}>{allTools?"Show my tools":"Show all tools"}</button>
    <div className="church-backoffice-sidebar-footer">
     <p>Website appearance and public content are managed separately.</p>
@@ -61,10 +52,10 @@ export function AdminShell({children}:{children:ReactNode}){
   <div className="church-backoffice-workspace">
    <header className="church-backoffice-topbar">
     <div className="church-backoffice-context"><Link href="/admin">Church Office</Link><span aria-hidden="true">/</span><span aria-current="page">{title}</span></div>
-    <div className="church-backoffice-top-actions"><Link href="/admin">Dashboard</Link><Link href="/" target="_blank" rel="noopener noreferrer">View website ↗</Link></div>
+    <div className="church-backoffice-top-actions"><Link href="/admin">Home</Link><Link href="/admin/help">Help</Link><Link href="/" target="_blank" rel="noopener noreferrer">View website ↗</Link></div>
    </header>
    <div className="church-backoffice-content">{children}</div>
-   <footer className="church-backoffice-footer">Salt &amp; Light Church · Private staff workspace</footer>
+   <footer className="church-backoffice-footer">Salt &amp; Light Church · Private staff workspace · <Link href="/admin/help">Help</Link></footer>
   </div>
  </div>;
 }

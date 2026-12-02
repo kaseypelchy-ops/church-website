@@ -5,6 +5,7 @@ import {eventDate} from "@/lib/church-events";
 import type {Bulletin} from "@/lib/bulletins";
 import {longDate} from "@/lib/bulletins";
 import {workspaces} from "@/lib/church-office-workspaces";
+import {officeDestinations,officeVisible} from "@/lib/church-office-navigation";
 import {useChurchWorkspace,WorkspacePicker} from "@/components/admin/workspace-picker";
 
 type Overview={upcomingEvents:number;activeRegistrations:number;newInquiries:number;openVolunteers:number;upcoming:{id:string;title:string;starts_at:string;location:string}[]};
@@ -12,17 +13,17 @@ type Tool={name:string;description:string;href:string;label:string;icon:string;k
 type Group={id:string;title:string;intro:string;tools:Tool[]};
 const groups:Group[]=[
  {id:"people",title:"People & households",intro:"Keep the church directory and family relationships organized.",tools:[
-  {name:"Members & Households",description:"Manage adult records, contact details, households and individual profiles.",href:"/admin/people",label:"Open directory",icon:"PE",keywords:"people person members families families household contact directory"},
-  {name:"Import Congregation",description:"Upload a spreadsheet of people, families and ministry team assignments.",href:"/admin/people/import",label:"Import CSV",icon:"IM",keywords:"csv import bulk spreadsheet directory people families members teams"},
-  {name:"Ministries & Scheduling",description:"Assign volunteers to teams, manage shifts and link inquiry records.",href:"/admin/ministries",label:"Manage ministries",icon:"MS",keywords:"volunteers schedule ministry team shifts link"},
-  {name:"Volunteer Planner",description:"Plan monthly volunteer schedules and print a PDF calendar with names.",href:"/admin/volunteer-planner",label:"Plan volunteers",icon:"VP",keywords:"volunteers schedule month planner calendar pdf print"}]},
+  {name:"People & Families",description:"Manage adult records, contact details, households and individual profiles.",href:"/admin/people",label:"Open directory",icon:"PE",keywords:"people person members families families household contact directory"},
+  {name:"Import People",description:"Upload a spreadsheet of people, families and ministry team assignments.",href:"/admin/people/import",label:"Import CSV",icon:"IM",keywords:"csv import bulk spreadsheet directory people families members teams"},
+  {name:"Volunteer Teams",description:"Assign volunteers to teams, manage shifts and link inquiry records.",href:"/admin/ministries",label:"Manage ministries",icon:"MS",keywords:"volunteers schedule ministry team shifts link"},
+  {name:"Volunteer Calendar",description:"Plan monthly volunteer schedules and print a PDF calendar with names.",href:"/admin/volunteer-planner",label:"Plan volunteers",icon:"VP",keywords:"volunteers schedule month planner calendar pdf print"}]},
  {id:"events",title:"Events & hospitality",intro:"Keep upcoming gatherings and registrations up to date.",tools:[
-  {name:"Events & Registrations",description:"Manage event details, attendee registrations and check-in.",href:"/admin/events",label:"Manage events",icon:"EV",keywords:"events calendar attendee registration check in"}]},
+  {name:"Events & Signups",description:"Manage event details, attendee registrations and check-in.",href:"/admin/events",label:"Manage events",icon:"EV",keywords:"events calendar attendee registration check in"}]},
  {id:"communications",title:"Communications & Sunday services",intro:"Prepare weekly materials and follow up with visitors.",tools:[
-  {name:"Contact Inquiries",description:"Review incoming questions and messages from the website.",href:"/admin/inquiries",label:"Review inquiries",icon:"IN",keywords:"contact inquiries messages visitors"},
-  {name:"Volunteer Interests",description:"Review volunteer applications, notes and follow-up status.",href:"/admin/volunteers",label:"Review volunteers",icon:"VO",keywords:"volunteer interest inquiries applications"},
-  {name:"Sunday Publishing Center",description:"Prepare the service bulletin, inserts and Sunday print packet in one guided workflow.",href:"/admin/sunday",label:"Prepare Sunday",icon:"SU",keywords:"sunday service worship publishing print preparation"},
-  {name:"Announcements Center",description:"Manage church announcements and dates.",href:"/admin/announcements",label:"Manage announcements",icon:"AN",keywords:"announcements communication news"},
+  {name:"Messages",description:"Review incoming questions and messages from the website.",href:"/admin/inquiries",label:"Review messages",icon:"IN",keywords:"contact inquiries messages visitors"},
+  {name:"Volunteer Requests",description:"Review volunteer applications, notes and follow-up status.",href:"/admin/volunteers",label:"Review volunteer requests",icon:"VO",keywords:"volunteer interest inquiries applications"},
+  {name:"Sunday Service",description:"Prepare the service bulletin, inserts and Sunday print packet in one guided workflow.",href:"/admin/sunday",label:"Prepare Sunday",icon:"SU",keywords:"sunday service worship publishing print preparation"},
+  {name:"Announcements",description:"Manage church announcements and dates.",href:"/admin/announcements",label:"Manage announcements",icon:"AN",keywords:"announcements communication news"},
   {name:"Media Library",description:"Keep approved church images and media organized.",href:"/admin/media",label:"Open media library",icon:"ME",keywords:"media library uploads images photos"}]}
 ];
 async function request(url:string,init?:RequestInit){
@@ -80,7 +81,8 @@ export function AdminOverview(){
  const published=recentBulletins.filter(b=>b.status==="published");
  const pastCount=recentBulletins.filter(b=>today&&b.sunday_date<today).length;
  const search=toolSearch.trim().toLowerCase();
- const visibleGroups=groups.map(group=>({...group,tools:group.tools.filter(tool=>((activeWorkspace.navigation as readonly string[]).includes(tool.href)||(tool.href==="/admin/people/import"&&(activeWorkspace.navigation as readonly string[]).includes("/admin/people")))&&(!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search)))})).filter(group=>group.tools.length);
+ const allowedPages=activeWorkspace.navigation as readonly string[];
+ const visibleGroups=groups.map(group=>({...group,tools:group.tools.filter(tool=>officeVisible(officeDestinations.find(d=>d.href===tool.href)??{name:tool.name,href:tool.href,category:"",description:"",keywords:""},allowedPages)&&(!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search)))})).filter(group=>group.tools.length);
  const pendingInquiries=data?.newInquiries??0,pendingVolunteers=data?.openVolunteers??0;
  const tasks=[
   {name:"New contact inquiries",count:pendingInquiries,href:"/admin/inquiries",action:"Review messages",detail:"Messages awaiting review"},
@@ -88,13 +90,13 @@ export function AdminOverview(){
   {name:"Bulletins in draft",count:drafts.length,href:"/admin/sunday",action:"Prepare Sunday",detail:"Saved drafts awaiting finalization"}
  ];
  const allQuickActions=[
-  {label:"Add a person",href:"/admin/people",hint:"Directory"},
+  {label:"Add or find a person",href:"/admin/people",hint:"Directory"},
   {label:"Prepare Sunday",href:"/admin/sunday",hint:"Sunday service"},
   {label:"Manage an event",href:"/admin/events",hint:"Calendar"},
   {label:"Schedule volunteers",href:"/admin/ministries",hint:"Ministry"},
-  {label:"Monthly volunteer planner",href:"/admin/volunteer-planner",hint:"Scheduling"},
-  {label:"Review inquiries",href:"/admin/inquiries",hint:"Visitors"},
-  {label:"Review volunteers",href:"/admin/volunteers",hint:"Volunteers"},
+  {label:"Volunteer calendar",href:"/admin/volunteer-planner",hint:"Scheduling"},
+  {label:"Review messages",href:"/admin/inquiries",hint:"Visitors"},
+  {label:"Review volunteer requests",href:"/admin/volunteers",hint:"Volunteers"},
   {label:"Manage announcements",href:"/admin/announcements",hint:"Communications"},
   {label:"Open media library",href:"/admin/media",hint:"Worship"}
  ];
@@ -125,8 +127,9 @@ export function AdminOverview(){
     <div className="church-office-sidebar-heading"><span className="church-office-sidebar-mark" aria-hidden="true">S<span>&amp;</span>L</span>
      <div><strong>Church Office</strong><small>Staff workspace</small></div>
     </div>
-    <nav aria-label="Management areas">
-     <a href="#office-overview">Overview</a>
+    <nav aria-label="All your tools">
+     <a href="#office-overview">Home</a>
+     <Link href="/admin/help">Help & How-To</Link>
      {focusedTasks.length>0&&<a href="#office-attention">Needs attention</a>}
      {visibleGroups.map(group=><a href={"#office-"+group.id} key={group.id}>{group.title}</a>)}
      {(activeWorkspace.navigation as readonly string[]).includes("/admin/sunday")&&<a href="#office-bulletins">Sunday bulletins</a>}
@@ -169,8 +172,8 @@ export function AdminOverview(){
      </div>
     </section>
     <section className="church-office-section church-office-tools" id="office-tools">
-     <div className="church-office-section-heading"><div><p className="church-office-kicker">WORKSPACE</p><h2>Management areas</h2><p>Choose the area that matches what you need to do.</p></div>
-      <label className="church-office-search"><span>Find a tool</span><input type="search" value={toolSearch} onChange={e=>setToolSearch(e.target.value)} placeholder="Search management tools…" aria-label="Search management tools"/></label>
+     <div className="church-office-section-heading"><div><p className="church-office-kicker">WORKSPACE</p><h2>All your tools</h2><p>Choose the area that matches what you need to do.</p></div>
+      <label className="church-office-search"><span>Find a page</span><input type="search" value={toolSearch} onChange={e=>setToolSearch(e.target.value)} placeholder="Search people, volunteers, bulletins…" aria-label="Search management tools"/></label>
      </div>
      {visibleGroups.length===0?<p role="status" className="church-office-no-results">No matching tools. Try a different search.</p>:
       visibleGroups.map(group=><div className="church-office-group" id={"office-"+group.id} key={group.id}>
@@ -197,7 +200,7 @@ export function AdminOverview(){
        <div className="church-office-mini-list">{recentBulletins.slice(0,3).map(b=><Link href={"/admin/bulletins?bulletin="+encodeURIComponent(b.id)} key={b.id}>
         <span><strong>{b.title}</strong><small>{longDate(b.sunday_date)}</small></span><span className="church-office-mini-tag">{b.status==="published"?"Final":"Draft"}</span>
        </Link>)}</div>}
-      <Link href="/admin/sunday" className="church-office-text-link">Open Sunday Publishing Center →</Link>
+      <Link href="/admin/sunday" className="church-office-text-link">Open Sunday Service →</Link>
      </section>}
      {(activeWorkspace.navigation as readonly string[]).includes("/admin/events")&&<section className="church-office-section">
       <div className="church-office-section-heading"><div><p className="church-office-kicker">COMING UP</p><h2>Next events</h2></div><Link href="/admin/events" className="church-office-text-link">All events →</Link></div>
@@ -207,6 +210,7 @@ export function AdminOverview(){
        </Link>)}</div>}
      </section>}
     </div>}
+    <section className="church-office-help-banner"><div><h2>Need help finding something?</h2><p>Use the step-by-step guides for everyday church tasks.</p></div><Link href="/admin/help">Open Church Office Help →</Link></section>
     {workspacePreference.workspace==="all"&&<section className="church-office-giving" id="office-giving" aria-label="Giving module status">
      <div><p className="church-office-kicker">FUTURE MODULE</p><h2>Giving &amp; Donations</h2><p>On hold until the church provides authorized Tithely access. Financial data and permissions remain separate from general staff tools.</p></div>
      <span className="church-office-hold-label">On hold</span>
