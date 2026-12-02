@@ -1110,3 +1110,15 @@ body:has(.church-backoffice-shell) #main-content>main{overflow:visible}
 
 /* Inline official mark never depends on a network image request. */
 .church-backoffice-brandmark svg{display:block;width:100%;height:100%;max-width:50px;max-height:50px}
+
+/* Personal workspace: restrained selectors and focused navigation. */
+.church-backoffice-view{padding:0 7px}
+.church-workspace-picker{display:grid;gap:7px;font-size:12px;color:#385644;font-weight:750}
+.church-workspace-picker span{display:block}
+.church-workspace-picker select{min-height:43px;border:1px solid #b6c7b6;border-radius:7px;padding:9px 11px;background:#fff;color:#193f2a;font-size:13px;width:100%}
+.church-backoffice-view .church-workspace-picker{color:#e6eee6}
+.church-backoffice-view .church-workspace-picker select{background:#f9faf5;color:#17352d;border-color:#93ac9a}
+.church-backoffice-view small{font-size:11px;color:#f6d9a0;display:block;margin-top:8px}
+.church-backoffice-all-tools{border:1px solid rgba(255,255,255,.26);color:#ecf3ed;background:transparent;border-radius:7px;padding:10px 12px;text-align:left;font-size:12px;font-weight:700;cursor:pointer;margin:0 7px}
+.church-backoffice-all-tools:hover{background:#315547}
+@media(max-width:820px){.church-backoffice-view{margin:10px 0}.church-backoffice-view .church-workspace-picker{display:flex;align-items:center;flex-wrap:wrap}.church-backoffice-view select{width:min(100%,280px)}.church-backoffice-all-tools{margin-bottom:12px}}

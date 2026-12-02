@@ -1,6 +1,9 @@
 "use client";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
+import {useState} from "react";
+import {workspaces} from "@/lib/church-office-workspaces";
+import {useChurchWorkspace,WorkspacePicker} from "@/components/admin/workspace-picker";
 import type {ReactNode} from "react";
 
 type Destination={name:string;href:string;category:string;hint?:string};
@@ -18,6 +21,9 @@ const routes:Destination[]=[
 const categories=["General","People","Operations","Communications"];
 export function AdminShell({children}:{children:ReactNode}){
  const pathname=usePathname();
+ const workspacePreference=useChurchWorkspace(pathname!=="/admin");
+ const [allTools,setAllTools]=useState(false);
+ const visibleRoutes=routes.filter(route=>allTools||(workspaces[workspacePreference.workspace].navigation as readonly string[]).includes(route.href));
  // The dashboard has its own first-class responsive navigation and layout.
  if(pathname==="/admin")return <>{children}</>;
  const isGiving=pathname==="/admin/giving";
@@ -37,12 +43,14 @@ export function AdminShell({children}:{children:ReactNode}){
     </span>
     <span><strong>Church Office</strong><small>Salt &amp; Light Church</small></span>
    </Link>
+   <div className="church-backoffice-view"><WorkspacePicker compact workspace={workspacePreference.workspace} onChange={workspacePreference.choose} saving={workspacePreference.saving}/>{workspacePreference.error&&<small role="alert">{workspacePreference.error}</small>}</div>
    <nav aria-label="Church Office navigation">
     {categories.map(category=><div key={category} className="church-backoffice-nav-section">
      {category!=="General"&&<p className="church-backoffice-nav-label">{category}</p>}
-     {routes.filter(r=>r.category===category).map(r=><Link key={r.href} href={r.href} aria-current={active?.href===r.href?"page":undefined} className={"church-backoffice-nav-link"+(active?.href===r.href?" is-current":"")}>{r.name}</Link>)}
+     {visibleRoutes.filter(r=>r.category===category).map(r=><Link key={r.href} href={r.href} aria-current={active?.href===r.href?"page":undefined} className={"church-backoffice-nav-link"+(active?.href===r.href?" is-current":"")}>{r.name}</Link>)}
     </div>)}
    </nav>
+   <button type="button" className="church-backoffice-all-tools" aria-expanded={allTools} onClick={()=>setAllTools(open=>!open)}>{allTools?"Show my tools":"Show all tools"}</button>
    <div className="church-backoffice-sidebar-footer">
     <p>Website appearance and public content are managed separately.</p>
     <Link href="/" target="_blank" rel="noopener noreferrer">View public website ↗</Link>
