@@ -8,7 +8,7 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
 export async function GET(request:NextRequest){
  const token=await authorizedToken(request);if(!token)return fail("Administrator sign-in required.",401);
  const url=publicApiUrl("/rest/v1/volunteer_interests");if(!url)return fail("Volunteer data unavailable.",503);
- const endpoint=new URL(url);endpoint.searchParams.set("select","id,full_name,email,interest,availability,message,status,staff_notes,created_at,updated_at");
+ const endpoint=new URL(url);endpoint.searchParams.set("select","id,person_id,full_name,email,interest,availability,message,status,staff_notes,background_check_self_report,created_at,updated_at");
  endpoint.searchParams.set("order","created_at.desc,id.desc");endpoint.searchParams.set("limit","1000");
  try{
  const response=await fetch(endpoint,{headers:publicHeaders(token),cache:"no-store",signal:AbortSignal.timeout(15000)});
