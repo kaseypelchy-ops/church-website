@@ -3,6 +3,7 @@ import Link from "next/link";
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from "react";
 import {areaNames,taskAreas,taskOverdue,type ChurchTask,type TaskArea,type WorkSignal} from "@/lib/church-office-tasks";
 import type {ChurchWorkspace} from "@/lib/church-office-workspaces";
+import {useChurchWorkspace} from "@/components/admin/workspace-picker";
 
 type TaskResponse={tasks:ChurchTask[];signals:WorkSignal[];userId:string};
 type Draft={title:string;details:string;area:TaskArea;priority:"normal"|"high";due_date:string;assigned_to:string;status:"open"|"in_progress"|"done"};
@@ -26,7 +27,8 @@ export function ChurchTaskCenter({compact=false,workspace="all"}:{compact?:boole
  const [error,setError]=useState(""),[message,setMessage]=useState("");
  const [filter,setFilter]=useState<"open"|"all"|"done">("open"),[areaFilter,setAreaFilter]=useState("all");
  const [draft,setDraft]=useState<Draft|null>(null),[editing,setEditing]=useState<string|null>(null);
- const allowed=areaByWorkspace[workspace];
+ const savedView=useChurchWorkspace(!compact);
+ const allowed=areaByWorkspace[compact?workspace:savedView.workspace];
  const load=useCallback(async()=>{setData(await send<TaskResponse>("/api/admin/tasks"));},[]);
  useEffect(()=>{let alive=true;send<TaskResponse>("/api/admin/tasks").then(v=>{if(alive)setData(v)}).catch(e=>{if(alive)setError(e instanceof Error?e.message:"Unable to load tasks.")}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[]);
  const tasks=useMemo(()=>data?.tasks.filter(t=>allowed.includes(t.area))||[],[data,allowed]);
