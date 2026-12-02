@@ -5,7 +5,7 @@ import {validRecordId} from "@/lib/church-people";
 
 const headers={"Cache-Control":"private, no-store"};
 const fail=(error:string,status:number)=>NextResponse.json({error},{status,headers});
-type Table="church_people"|"church_households"|"ministry_participation"|"ministry_teams"|"ministry_shifts"|"event_registrations"|"church_events"|"volunteer_interests";
+type Table="church_people"|"church_households"|"ministry_participation"|"ministry_teams"|"ministry_shifts"|"event_registrations"|"church_events"|"volunteer_interests"|"church_volunteer_clearances";
 async function rows(table:Table,token:string,filter:string,value:string,select:string,limit=500):Promise<Record<string,unknown>[]>{
  const base=publicApiUrl("/rest/v1/"+table);if(!base)throw new Error("Database unavailable.");
  const url=new URL(base);
@@ -38,11 +38,12 @@ export async function GET(req:NextRequest){
   const people=await rows("church_people",token,"id",id,"id,first_name,last_name,email,phone,person_status,household_role,household_id,communication_opt_in,archived,created_at",1);
   if(!people.length)return fail("Person not found.",404);
   const person=people[0];
-  const [households,participation,registrations,volunteers]=await Promise.all([
+  const [households,participation,registrations,volunteers,clearances]=await Promise.all([
    person.household_id?rows("church_households",token,"id",String(person.household_id),"id,name,email,phone,address_line1,address_line2,city,state,postal_code,active",1):Promise.resolve([]),
    rows("ministry_participation",token,"person_id",id,"id,team_id,person_id,team_role,status,created_at"),
    rows("event_registrations",token,"person_id",id,"id,event_id,attendee_name,attendee_email,checked_in_at,created_at"),
-   rows("volunteer_interests",token,"person_id",id,"id,full_name,email,interest,status,created_at")
+   rows("volunteer_interests",token,"person_id",id,"id,full_name,email,interest,status,background_check_self_report,created_at"),
+   rows("church_volunteer_clearances",token,"person_id",id,"id,person_id,check_type,status,submitted_on,verified_on,expires_on,provider,external_reference,reviewed_by,created_at,updated_at")
   ]);
   const teamIds=[...new Set(participation.map(x=>String(x.team_id)).filter(validRecordId))];
   const [teams,shifts,events,members]=await Promise.all([
@@ -51,6 +52,6 @@ export async function GET(req:NextRequest){
    associated("church_events",token,[...new Set(registrations.map(x=>String(x.event_id)).filter(validRecordId))],"id,title,starts_at,location"),
    person.household_id?rows("church_people",token,"household_id",String(person.household_id),"id,first_name,last_name,household_role,archived"):Promise.resolve([])
   ]);
-  return NextResponse.json({person,household:households[0]||null,householdMembers:members,participation,teams,shifts,registrations,events,volunteers},{headers});
+  return NextResponse.json({person,household:households[0]||null,householdMembers:members,participation,teams,shifts,registrations,events,volunteers,clearances},{headers});
  }catch{return fail("Unable to retrieve the person profile.",503);}
 }
