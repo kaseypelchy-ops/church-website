@@ -2,6 +2,7 @@ import Link from "next/link";
 import {officeDestinations} from "@/lib/church-office-navigation";
 export const metadata={title:"Church Office Help | Salt & Light Church",robots:{index:false,follow:false}};
 const guides=[
+ {title:"Manage the church work queue",steps:["Open Task Center from Church Office.","Review automatic alerts from volunteer requests, visitor messages, Sunday preparation, and hospitality stock.","Open each alert to complete its work in the original church module.","Use Add task for staff follow-ups, choose a ministry and a due date, then mark it done when finished."],href:"/admin/tasks",action:"Open Task Center"},
  {title:"Add or update a person",steps:["Open People & Families.","Find the person's name or choose to add a person.","Enter their details, then save.","Reopen the profile to confirm the changes."],href:"/admin/people",action:"Open people"},
  {title:"Schedule a volunteer",steps:["Open Volunteer Calendar.","Choose the month and select + Add on the date.","Select an active volunteer and ministry, then set the time.","Save and confirm the assignment appears on the calendar."],href:"/admin/volunteer-planner",action:"Open calendar"},
  {title:"Print a volunteer schedule",steps:["Open Volunteer Calendar and choose a month.","Choose a ministry for a calendar with full names, or Service roster for a single day.","Select Export PDF / Print.","Choose Save as PDF or a printer. Review the preview before printing."],href:"/admin/volunteer-planner",action:"Open planner"},

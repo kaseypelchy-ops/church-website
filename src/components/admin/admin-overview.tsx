@@ -6,6 +6,7 @@ import type {Bulletin} from "@/lib/bulletins";
 import {longDate} from "@/lib/bulletins";
 import {workspaces} from "@/lib/church-office-workspaces";
 import {officeDestinations,officeVisible} from "@/lib/church-office-navigation";
+import {ChurchTaskCenter} from "@/components/admin/church-task-center";
 import {useChurchWorkspace,WorkspacePicker} from "@/components/admin/workspace-picker";
 
 type Overview={upcomingEvents:number;activeRegistrations:number;newInquiries:number;openVolunteers:number;upcoming:{id:string;title:string;starts_at:string;location:string}[]};
@@ -84,13 +85,9 @@ export function AdminOverview(){
  const search=toolSearch.trim().toLowerCase();
  const allowedPages=activeWorkspace.navigation as readonly string[];
  const visibleGroups=groups.map(group=>({...group,tools:group.tools.filter(tool=>officeVisible(officeDestinations.find(d=>d.href===tool.href)??{name:tool.name,href:tool.href,category:"",description:"",keywords:""},allowedPages)&&(!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search)))})).filter(group=>group.tools.length);
- const pendingInquiries=data?.newInquiries??0,pendingVolunteers=data?.openVolunteers??0;
- const tasks=[
-  {name:"New contact inquiries",count:pendingInquiries,href:"/admin/inquiries",action:"Review messages",detail:"Messages awaiting review"},
-  {name:"Volunteer follow-ups",count:pendingVolunteers,href:"/admin/volunteers",action:"Review interests",detail:"New or contacted inquiries"},
-  {name:"Bulletins in draft",count:drafts.length,href:"/admin/sunday",action:"Prepare Sunday",detail:"Saved drafts awaiting finalization"}
- ];
+
  const allQuickActions=[
+  {label:"Open task center",href:"/admin/tasks",hint:"Church work"},
   {label:"Add or find a person",href:"/admin/people",hint:"Directory"},
   {label:"Prepare Sunday",href:"/admin/sunday",hint:"Sunday service"},
   {label:"Manage an event",href:"/admin/events",hint:"Calendar"},
@@ -103,7 +100,7 @@ export function AdminOverview(){
   {label:"Open media library",href:"/admin/media",hint:"Worship"}
  ];
  const quickActions=allQuickActions.filter(action=>(activeWorkspace.actions as readonly string[]).includes(action.href));
- const focusedTasks=tasks.filter(task=>(activeWorkspace.tasks as readonly string[]).includes(task.href==="/admin/inquiries"?"inquiries":task.href==="/admin/volunteers"?"volunteers":"bulletins"));
+
  const visibleMetrics=[
   {label:"Upcoming events",number:data?.upcomingEvents,detail:"Published events",href:"/admin/events"},
   {label:"Active registrations",number:data?.activeRegistrations,detail:"Not cancelled",href:"/admin/events"},
@@ -132,7 +129,7 @@ export function AdminOverview(){
     <nav aria-label="All your tools">
      <a href="#office-overview">Home</a>
      <Link href="/admin/help">Help & How-To</Link>
-     {focusedTasks.length>0&&<a href="#office-attention">Needs attention</a>}
+     <Link href="/admin/tasks">Task center</Link>
      {visibleGroups.map(group=><a href={"#office-"+group.id} key={group.id}>{group.title}</a>)}
      {(activeWorkspace.navigation as readonly string[]).includes("/admin/sunday")&&<a href="#office-bulletins">Sunday bulletins</a>}
      {workspacePreference.workspace==="all"&&<a href="#office-giving">Giving — on hold</a>}
@@ -151,19 +148,11 @@ export function AdminOverview(){
     </header>
     {error&&<p role="alert" className="church-admin-error">{error}</p>}
     <section className="church-office-workspace-intro" aria-label="Your Church Office workspace"><div><p className="church-office-kicker">YOUR HOME SCREEN</p><h2>Your ministry workspace</h2><p>Choose the tools most relevant to your responsibilities. Your view is saved to your account. This is a display preference, not an access permission.</p></div><div><WorkspacePicker workspace={workspacePreference.workspace} onChange={workspacePreference.choose} saving={workspacePreference.saving}/>{workspacePreference.loading&&<small>Loading your saved view…</small>}{workspacePreference.error&&<small role="alert">{workspacePreference.error}</small>}</div></section>
+    <ChurchTaskCenter compact workspace={workspacePreference.workspace}/>
     {visibleMetrics.length>0&&<section aria-label="Church activity at a glance" className="church-office-metrics">
      {visibleMetrics.map(metric=><Link className="church-office-metric" href={metric.href} key={metric.label}>
       <span>{metric.label}</span><strong>{metric.number??"—"}</strong><small>{metric.detail}</small>
      </Link>)}
-    </section>}
-    {focusedTasks.length>0&&<section className="church-office-section" id="office-attention">
-     <div className="church-office-section-heading"><div><p className="church-office-kicker">DAILY WORK</p><h2>Needs attention</h2><p>Start with these items when you open Church Office.</p></div></div>
-     <div className="church-office-attention-grid">
-      {focusedTasks.map(task=><article key={task.name} className="church-office-attention-card">
-       <div><span className="church-office-task-number">{task.count}</span><div><h3>{task.name}</h3><p>{task.detail}</p></div></div>
-       <Link href={task.href}>{task.action} <span aria-hidden="true">→</span></Link>
-      </article>)}
-     </div>
     </section>}
     <section className="church-office-section">
      <div className="church-office-section-heading"><div><p className="church-office-kicker">SHORTCUTS</p><h2>Quick actions</h2></div></div>

@@ -1,5 +1,6 @@
 export type OfficeDestination={name:string;href:string;category:string;description:string;keywords:string};
 export const officeDestinations:OfficeDestination[]=[
+ {name:"Task Center",href:"/admin/tasks",category:"Home",description:"See all pending church work and staff follow-ups.",keywords:"tasks to do work operations checklist due dates"},
  {name:"Home",href:"/admin",category:"Home",description:"Start your day, see updates, and find your next task.",keywords:"dashboard start overview"},
  {name:"People & Families",href:"/admin/people",category:"People",description:"Find a person, update details, and manage households.",keywords:"members directory contact household families"},
  {name:"Import People",href:"/admin/people/import",category:"People",description:"Add multiple people from a spreadsheet.",keywords:"csv upload bulk import"},

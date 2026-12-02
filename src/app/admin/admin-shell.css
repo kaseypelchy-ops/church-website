@@ -1369,3 +1369,45 @@ body:has(.church-backoffice-shell) #main-content>main{overflow:visible}
 .hospitality-empty p{font-size:14px;color:#607166}
 @media(max-width:800px){.hospitality-inventory-filters{grid-template-columns:1fr 1fr}.hospitality-search{grid-column:1/-1}}
 @media(max-width:580px){.hospitality-metrics{grid-template-columns:1fr}.hospitality-form-grid,.hospitality-inventory-filters{grid-template-columns:1fr}.hospitality-search{grid-column:auto}.hospitality-item{grid-template-columns:1fr auto;gap:12px}.hospitality-inventory-top-actions{width:100%}}
+
+/* Church Office unified task center */
+.church-task-center{max-width:1200px!important}
+.church-task-toolbar,.church-task-section-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.church-task-toolbar{margin-bottom:20px}
+.church-task-toolbar>div,.church-task-actions{display:flex;flex-wrap:wrap;gap:8px}
+.church-task-center button{min-height:42px;padding:10px 13px;border-radius:7px;border:1px solid #b5c9b7;background:#f4f8f3;color:#1a412e;font-weight:700;cursor:pointer}
+.church-task-center button.church-task-primary{background:#1d4b36!important;color:#fff!important;border-color:#1d4b36!important}
+.church-task-center button.church-task-primary:hover{background:#315e44!important;color:#fff!important}
+.church-task-center button:disabled{opacity:.6;cursor:not-allowed}
+.church-task-center .church-admin-panel{margin-bottom:18px}
+.church-task-metrics,.church-unified-work-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.church-task-metrics>div,.church-unified-work-summary>div{display:grid;gap:5px;border-radius:9px;border:1px solid #d3e0d2;background:#f7faf5;padding:18px}
+.church-task-metrics strong,.church-unified-work-summary strong{color:#1b4c35;font:500 30px/1 Georgia,serif}
+.church-task-metrics span,.church-unified-work-summary span{font-size:12px;color:#56705b}
+.church-task-section-head{margin-bottom:15px}
+.church-task-section-head h2{margin:0;font:500 24px Georgia,serif;color:#214532}
+.church-task-section-head p{font-size:13px;color:#627669;margin:8px 0 0}
+.church-task-signal-list,.church-task-manual-list{display:grid;gap:8px}
+.church-task-signal,.church-task-manual{display:flex;gap:16px;justify-content:space-between;align-items:center;border:1px solid #e0e8df;border-radius:9px;padding:14px;background:#fff}
+.church-task-signal>div{display:flex;gap:12px;align-items:center}
+.church-task-count{display:grid;place-items:center;min-width:42px;height:42px;background:#e5eee4;border-radius:9px;font-size:20px;font-weight:750;color:#24523a}
+.church-task-signal h3,.church-task-manual h3{font-size:15px;margin:0 0 5px;color:#214a33}
+.church-task-signal p,.church-task-manual p{font-size:13px;color:#596d60;margin:0 0 6px}
+.church-task-signal small,.church-task-manual small{font-size:11px;color:#657869}
+.church-task-signal a{font-size:12px;font-weight:750;white-space:nowrap}
+.church-task-title-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.church-task-tag{background:#fff0de;border-radius:50px;padding:4px 8px;color:#855019;font-size:11px;font-weight:750}
+.church-task-tag.overdue{background:#fbe9e6;color:#923a2a}
+.church-task-filters,.church-task-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.church-task-filters{margin-bottom:16px}
+.church-task-filters label,.church-task-editor label{display:grid;gap:7px;font-size:12px;font-weight:700;color:#36563e}
+.church-task-center :is(input,select,textarea){min-height:43px}
+.church-task-editor form{display:grid;gap:14px}
+.church-task-empty{color:#6a7a6d;font-size:13px}
+.church-unified-work-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.church-unified-work-previews>a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;border:1px solid #d6e2d5;border-radius:7px;color:#235038;font-size:13px;font-weight:700}
+.church-unified-work-previews strong{background:#e5eee6;border-radius:7px;padding:5px 9px}
+.church-unified-work-previews small{color:#667a69;font-size:11px}
+.church-unified-work-previews p{font-size:13px;color:#627566}
+@media(max-width:760px){.church-task-metrics,.church-unified-work-summary{grid-template-columns:1fr 1fr}.church-task-signal,.church-task-manual{align-items:flex-start;flex-direction:column}.church-unified-work-previews{grid-template-columns:1fr}}
+@media(max-width:520px){.church-task-metrics,.church-unified-work-summary,.church-task-filters,.church-task-form-grid{grid-template-columns:1fr}}
