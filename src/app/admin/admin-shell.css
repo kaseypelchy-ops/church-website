@@ -1122,3 +1122,33 @@ body:has(.church-backoffice-shell) #main-content>main{overflow:visible}
 .church-backoffice-all-tools{border:1px solid rgba(255,255,255,.26);color:#ecf3ed;background:transparent;border-radius:7px;padding:10px 12px;text-align:left;font-size:12px;font-weight:700;cursor:pointer;margin:0 7px}
 .church-backoffice-all-tools:hover{background:#315547}
 @media(max-width:820px){.church-backoffice-view{margin:10px 0}.church-backoffice-view .church-workspace-picker{display:flex;align-items:center;flex-wrap:wrap}.church-backoffice-view select{width:min(100%,280px)}.church-backoffice-all-tools{margin-bottom:12px}}
+
+/* Private congregation CSV import workspace */
+.congregation-import{max-width:1080px}
+.congregation-import .church-admin-panel{margin-bottom:18px}
+.congregation-import-eyebrow{color:#826d40;font-size:11px;letter-spacing:.11em;font-weight:850;text-transform:uppercase;margin-bottom:5px}
+.congregation-import .church-admin-panel>h2{font-family:Georgia,serif;font-size:1.45rem;font-weight:500;color:#16392a;margin:0 0 12px}
+.congregation-import .church-admin-panel>p:not(.congregation-import-eyebrow){color:#5d6a61;font-size:14px;line-height:1.65;max-width:780px}
+.congregation-import-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.congregation-import-guide>div{border:1px solid #d8e3d6;border-radius:8px;background:#f9fbf7;padding:15px}
+.congregation-import-guide strong{font-size:14px;color:#214831}
+.congregation-import-guide p{font-size:12px;color:#637367;line-height:1.6;margin:7px 0 0}
+.congregation-import code{background:#e8eee7;border-radius:4px;padding:2px 4px;color:#17402a;font-family:ui-monospace,monospace;font-size:.92em}
+.congregation-import-file{display:flex;flex-wrap:wrap;gap:16px;align-items:center;max-width:100%;font-weight:700;font-size:13px;color:#24432f;margin:13px 0}
+.congregation-import-file input{display:block;width:min(100%,400px);border:1px solid #c9d6c9;background:#fff;border-radius:7px;padding:11px}
+.congregation-import-file-label,.congregation-import-helper{color:#5c6c60;font-size:12px;margin:10px 0 14px}
+.congregation-import-errors{padding:13px 16px;border-radius:7px}
+.congregation-import-errors ul{padding-left:20px;margin:6px 0;line-height:1.6}
+.congregation-import-table-scroll{margin:15px 0 22px;max-width:100%;overflow:auto;border:1px solid #d5e1d8;border-radius:8px}
+.congregation-import-table{width:100%;border-collapse:collapse;min-width:700px;font-size:12px}
+.congregation-import-table th{background:#ecf2eb;text-align:left;color:#315541;font-weight:800;padding:10px 12px;white-space:nowrap}
+.congregation-import-table td{border-top:1px solid #e1e9df;padding:11px 12px;vertical-align:top;color:#2d4c3a;line-height:1.5}
+.congregation-import-table tbody tr:nth-child(even){background:#fafcf9}
+.congregation-import-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.congregation-import-summary>div{border:1px solid #dbe5d9;background:#f8fbf7;border-radius:8px;padding:14px;display:grid;gap:6px}
+.congregation-import-summary span{font-size:11px;color:#64766a}
+.congregation-import-summary strong{font:500 1.65rem/1 Georgia,serif;color:#163d2a}
+.congregation-import-confirm{border:1px solid #b8ceb9;background:#f1f6ef;border-radius:8px;padding:16px;margin-top:20px}
+.congregation-import-confirm p{font-size:13px;line-height:1.6;color:#385743;margin:0 0 14px}
+.congregation-import-privacy{font-size:12px;color:#617364;margin:24px 0}
+@media(max-width:700px){.congregation-import-guide{grid-template-columns:1fr}.congregation-import-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
