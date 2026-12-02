@@ -194,7 +194,7 @@ export function VolunteerPlanner(){
      <button type="button" aria-label="Previous month" onClick={()=>changeMonth(-1)}>‹</button>
      <h2 aria-live="polite">{monthLabel}</h2>
      <button type="button" aria-label="Next month" onClick={()=>changeMonth(1)}>›</button>
-     <button type="button" onClick={()=>setMonthIndex(zonePart(new Date(),"year")*12+zonePart(new Date(),"month")-1)}>This month</button>
+     <button type="button" onClick={()=>{const now=new Date(),y=zonePart(now,"year"),m=zonePart(now,"month")-1;setMonthIndex(y*12+m);setRosterDay(dayKey(y,m,zonePart(now,"day")));}}>This month</button>
     </div>
     <div className="volunteer-planner-view-tabs" role="group" aria-label="Schedule view">
      <button type="button" aria-pressed={view==="calendar"} onClick={()=>setView("calendar")}>Monthly calendar</button>
@@ -232,7 +232,7 @@ export function VolunteerPlanner(){
        </div>
        <div className="volunteer-planner-day-entries">
         {effectiveDisplay==="counts"?
-         [...new Map(dayEntries.map(e=>[e.team.id,e.team])).values()].sort((a,b)=>a.name.localeCompare(b.name)).map(team=>{
+         [...new Map<string,Team>(dayEntries.map(e=>[e.team.id,e.team])).values()].sort((a,b)=>a.name.localeCompare(b.name)).map(team=>{
           const count=dayEntries.filter(e=>e.team.id===team.id).length;
           return <button key={team.id} type="button" className="volunteer-planner-entry volunteer-planner-count" onClick={()=>{setRosterDay(key);setView("roster")}}>
            <strong>{team.name}</strong><small>{count} {count===1?"assignment":"assignments"}</small></button>;
