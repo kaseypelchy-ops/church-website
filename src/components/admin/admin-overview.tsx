@@ -13,6 +13,7 @@ type Group={id:string;title:string;intro:string;tools:Tool[]};
 const groups:Group[]=[
  {id:"people",title:"People & households",intro:"Keep the church directory and family relationships organized.",tools:[
   {name:"Members & Households",description:"Manage adult records, contact details, households and individual profiles.",href:"/admin/people",label:"Open directory",icon:"PE",keywords:"people person members families families household contact directory"},
+  {name:"Import Congregation",description:"Upload a spreadsheet of people, families and ministry team assignments.",href:"/admin/people/import",label:"Import CSV",icon:"IM",keywords:"csv import bulk spreadsheet directory people families members teams"},
   {name:"Ministries & Scheduling",description:"Assign volunteers to teams, manage shifts and link inquiry records.",href:"/admin/ministries",label:"Manage ministries",icon:"MS",keywords:"volunteers schedule ministry team shifts link"}]},
  {id:"events",title:"Events & hospitality",intro:"Keep upcoming gatherings and registrations up to date.",tools:[
   {name:"Events & Registrations",description:"Manage event details, attendee registrations and check-in.",href:"/admin/events",label:"Manage events",icon:"EV",keywords:"events calendar attendee registration check in"}]},
@@ -78,7 +79,7 @@ export function AdminOverview(){
  const published=recentBulletins.filter(b=>b.status==="published");
  const pastCount=recentBulletins.filter(b=>today&&b.sunday_date<today).length;
  const search=toolSearch.trim().toLowerCase();
- const visibleGroups=groups.map(group=>({...group,tools:group.tools.filter(tool=>(activeWorkspace.navigation as readonly string[]).includes(tool.href)&&(!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search)))})).filter(group=>group.tools.length);
+ const visibleGroups=groups.map(group=>({...group,tools:group.tools.filter(tool=>((activeWorkspace.navigation as readonly string[]).includes(tool.href)||(tool.href==="/admin/people/import"&&(activeWorkspace.navigation as readonly string[]).includes("/admin/people")))&&(!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search)))})).filter(group=>group.tools.length);
  const pendingInquiries=data?.newInquiries??0,pendingVolunteers=data?.openVolunteers??0;
  const tasks=[
   {name:"New contact inquiries",count:pendingInquiries,href:"/admin/inquiries",action:"Review messages",detail:"Messages awaiting review"},

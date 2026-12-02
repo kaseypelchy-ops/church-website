@@ -10,6 +10,7 @@ type Destination={name:string;href:string;category:string;hint?:string};
 const routes:Destination[]=[
  {name:"Overview",href:"/admin",category:"General"},
  {name:"People & Households",href:"/admin/people",category:"People"},
+ {name:"Import Congregation",href:"/admin/people/import",category:"People"},
  {name:"Ministries & Scheduling",href:"/admin/ministries",category:"People"},
  {name:"Events & Registrations",href:"/admin/events",category:"Operations"},
  {name:"Volunteer Interests",href:"/admin/volunteers",category:"Operations"},
@@ -23,7 +24,7 @@ export function AdminShell({children}:{children:ReactNode}){
  const pathname=usePathname();
  const workspacePreference=useChurchWorkspace(pathname!=="/admin");
  const [allTools,setAllTools]=useState(false);
- const visibleRoutes=routes.filter(route=>allTools||(workspaces[workspacePreference.workspace].navigation as readonly string[]).includes(route.href));
+ const visibleRoutes=routes.filter(route=>allTools||(workspaces[workspacePreference.workspace].navigation as readonly string[]).includes(route.href)||(route.href==="/admin/people/import"&&(workspaces[workspacePreference.workspace].navigation as readonly string[]).includes("/admin/people")));
  // The dashboard has its own first-class responsive navigation and layout.
  if(pathname==="/admin")return <>{children}</>;
  const isGiving=pathname==="/admin/giving";
