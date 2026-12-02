@@ -16,7 +16,7 @@ export const volunteerStatuses = {
 export type VolunteerCategory = keyof typeof volunteerCategories;
 export type VolunteerStatus = keyof typeof volunteerStatuses;
 export type VolunteerInterest = {
- id: string; full_name: string; email: string; interest: VolunteerCategory;
+ id: string; person_id: string|null; full_name: string; email: string; interest: VolunteerCategory;
  availability: string; message: string; status: VolunteerStatus;
  staff_notes: string; background_check_self_report: keyof typeof backgroundCheckSelfReports; created_at: string; updated_at: string;
 };
