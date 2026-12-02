@@ -1,7 +1,8 @@
 -- Staff-only, atomic, repeatable CSV import. Uses invoker permissions and existing RLS.
 -- Only summary metadata is returned; no congregation PII is persisted in import logs.
 create or replace function public.church_import_congregation(p_rows jsonb,p_dry_run boolean default true)
-returns jsonb language plpgsql security invoker set search_path = '' as $$
+returns jsonb language plpgsql security invoker set search_path = '' as $
+#variable_conflict use_variable
 declare
  row_data jsonb; idx integer:=0; person_id uuid; household_id uuid; team_id uuid; matched integer;
  given text; family text; mail text; person_phone text; status_value text; household_name text;
