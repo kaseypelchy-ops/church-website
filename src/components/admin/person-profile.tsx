@@ -3,6 +3,7 @@ import Link from "next/link";
 import {useEffect,useState,type FormEvent} from "react";
 import {clearanceTypes,clearanceStatuses,effectiveClearanceStatus,type ClearanceRecord,type ClearanceType,type ClearanceStatus,type ClearanceInput} from "@/lib/volunteer-clearances";
 import {backgroundCheckSelfReports} from "@/lib/volunteers";
+import {PennsylvaniaClearanceGuide} from "@/components/admin/pennsylvania-clearance-guide";
 type Person={id:string;first_name:string;last_name:string;email:string;phone:string;person_status:string;household_role:string;household_id:string|null;communication_opt_in:boolean;archived:boolean;created_at:string};
 type Household={id:string;name:string;email:string;phone:string;address_line1:string;address_line2:string;city:string;state:string;postal_code:string;active:boolean};
 type HouseholdMember={id:string;first_name:string;last_name:string;household_role:string;archived:boolean};
@@ -78,7 +79,7 @@ export function PersonProfile({id}:{id:string}){
   <button type="button" onClick={()=>{setClearanceNotice("");setClearanceError("");setClearanceForm({check_type:record.check_type,status:record.status,submitted_on:record.submitted_on,verified_on:record.verified_on,expires_on:record.expires_on,provider:record.provider,external_reference:record.external_reference})}}>Edit</button>
   </div>;
  })}</div>:<p>No staff-verified screening records yet.</p>}
- <form className="church-event-form" onSubmit={saveClearance}>
+ <form id="volunteer-clearance-form" className="church-event-form" onSubmit={saveClearance}>
  <h3>Record or update a clearance</h3>
  <label>Screening type<select value={clearanceForm.check_type} onChange={e=>{const type=e.target.value as ClearanceType;const current=profile.clearances.find(x=>x.check_type===type);setClearanceForm(current?{check_type:current.check_type,status:current.status,submitted_on:current.submitted_on,verified_on:current.verified_on,expires_on:current.expires_on,provider:current.provider,external_reference:current.external_reference}:{check_type:type,status:"not_started",submitted_on:null,verified_on:null,expires_on:null,provider:"",external_reference:""})}}>{Object.entries(clearanceTypes).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
  <label>Staff review status<select value={clearanceForm.status} onChange={e=>setClearanceForm({...clearanceForm,status:e.target.value as ClearanceStatus})}>{Object.entries(clearanceStatuses).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
@@ -93,6 +94,17 @@ export function PersonProfile({id}:{id:string}){
  {clearanceNotice&&<p role="status" className="church-admin-notice">{clearanceNotice}</p>}
  </form>
  </section>
+ <PennsylvaniaClearanceGuide onSelect={(type)=>{
+  const current=profile.clearances.find(x=>x.check_type===type);
+  setClearanceNotice("");setClearanceError("");
+  setClearanceForm(current?{
+   check_type:current.check_type,status:current.status,submitted_on:current.submitted_on,
+   verified_on:current.verified_on,expires_on:current.expires_on,provider:current.provider,
+   external_reference:current.external_reference
+  }:{check_type:type,status:"pending_review",submitted_on:null,verified_on:null,expires_on:null,
+   provider:type==="child_abuse"?"PA DHS / CWIS":type==="criminal"?"PA State Police / PATCH":type==="fbi"?"PA DHS / IdentoGO":"",
+   external_reference:""});
+ }} />
  <section className="church-admin-panel"><h2>Volunteer shifts</h2>{profile.shifts.length?<div className="church-admin-bulletin-list">{[...profile.shifts].sort((a,b)=>a.starts_at.localeCompare(b.starts_at)).map(s=><div className="church-admin-bulletin-row" key={s.id}><div>
  <strong>{teamName(participation(s.participation_id)?.team_id||"")}</strong><p>{time(s.starts_at)} to {time(s.ends_at)}</p><small>{s.location||"No location"} · {s.status}</small></div></div>)}</div>:<p>No volunteer shifts recorded.</p>}</section>
  <section className="church-admin-panel"><h2>Event registrations</h2>{profile.registrations.length?<div className="church-admin-bulletin-list">{profile.registrations.map(r=><div className="church-admin-bulletin-row" key={r.id}><div>
