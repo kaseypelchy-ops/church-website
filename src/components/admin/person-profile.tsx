@@ -87,7 +87,7 @@ export function PersonProfile({id}:{id:string}){
  <label>Expiration date<input type="date" value={clearanceForm.expires_on||""} onChange={e=>setClearanceForm({...clearanceForm,expires_on:e.target.value||null})}/></label>
  <label>Provider or agency (optional)<input maxLength={120} value={clearanceForm.provider} onChange={e=>setClearanceForm({...clearanceForm,provider:e.target.value})}/></label>
  <label>Safe external tracking reference (optional)<input maxLength={120} value={clearanceForm.external_reference} onChange={e=>setClearanceForm({...clearanceForm,external_reference:e.target.value})}/></label>
- <p className="church-form-hint">Do not store SSNs, government ID numbers, dates of birth, background-check findings or reports here. A "Verified" status requires a verification date; expiry is checked automatically.</p>
+ <p className="church-form-hint">Do not store SSNs, government ID numbers, dates of birth, background-check findings or reports here. A Verified status requires a verification date; expiry is checked automatically.</p>
  <button type="submit" className="salt-button salt-button--dark" disabled={clearanceBusy}>{clearanceBusy?"Saving…":"Save clearance record"}</button>
  {clearanceError&&<p role="alert" className="church-admin-error">{clearanceError}</p>}
  {clearanceNotice&&<p role="status" className="church-admin-notice">{clearanceNotice}</p>}
