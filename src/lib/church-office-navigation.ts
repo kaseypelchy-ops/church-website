@@ -5,6 +5,7 @@ export const officeDestinations:OfficeDestination[]=[
  {name:"Import People",href:"/admin/people/import",category:"People",description:"Add multiple people from a spreadsheet.",keywords:"csv upload bulk import"},
  {name:"Volunteer Teams",href:"/admin/ministries",category:"Volunteers",description:"Manage ministries, team members, and assignments.",keywords:"ministries teams participation shifts"},
  {name:"Volunteer Calendar",href:"/admin/volunteer-planner",category:"Volunteers",description:"Schedule people by month and print volunteer rosters.",keywords:"monthly planner calendar schedule pdf"},
+ {name:"Hospitality Supplies",href:"/admin/hospitality-inventory",category:"Volunteers",description:"Track coffee, cups, restroom supplies, and shopping needs.",keywords:"hospitality inventory stock coffee cups lids toilet paper shopping supplies"},
  {name:"Volunteer Requests",href:"/admin/volunteers",category:"Volunteers",description:"Review people who have offered to volunteer.",keywords:"applications interests inquiries"},
  {name:"Events & Signups",href:"/admin/events",category:"Services & Events",description:"Plan church events, registrations, and attendance.",keywords:"event check in registration"},
  {name:"Sunday Service",href:"/admin/sunday",category:"Services & Events",description:"Prepare bulletins, printouts, and the Sunday service.",keywords:"bulletin publishing sermon worship sunday"},
