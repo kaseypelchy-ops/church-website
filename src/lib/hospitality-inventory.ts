@@ -39,4 +39,5 @@ export function validateInventoryChange(input:unknown){
  return {delta,note};
 }
 export function inventoryNeeded(item:InventoryItem){return Math.max(0,item.target_quantity-item.quantity)}
+export function inventoryNeedsPurchasing(item:InventoryItem){return item.active&&(item.quantity===0||inventoryNeeded(item)>0)}
 export function inventoryStatus(item:InventoryItem){return item.quantity===0?"Out of stock":item.quantity<=item.minimum_quantity?"Low stock":"In stock"}
