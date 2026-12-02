@@ -30,7 +30,7 @@ export function HospitalityInventory(){
  const low=active.filter(i=>i.quantity<=i.minimum_quantity);
  const shopping=active.filter(i=>inventoryNeeded(i)>0);
  const shown=items.filter(i=>{
-  if(view==="inactive"?!i.active:!i.active)return false;
+  if(view==="inactive"?i.active:!i.active)return false;
   if(view==="low"&&i.quantity>i.minimum_quantity)return false;
   if(view==="shopping"&&inventoryNeeded(i)===0)return false;
   if(category!=="all"&&i.category!==category)return false;
