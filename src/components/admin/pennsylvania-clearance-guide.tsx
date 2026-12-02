@@ -35,7 +35,7 @@ export function PennsylvaniaClearanceGuide({onSelect}:{onSelect:(type:ClearanceT
   </article>)}
   </div>
   <div className="pa-clearance-organization">
-   <h3>Set up the church's CWIS organization account</h3>
+   <h3>Set up the church&apos;s CWIS organization account</h3>
    <p>Church leadership must authorize an account administrator. That person registers as a CWIS Organization Business Partner, reviews payment-code and result-access procedures, and limits access to designated screening staff. The government account is separate from Church Office.</p>
    <ol>
     <li>Assign a church clearance coordinator and a backup; decide who can view restricted results.</li>
