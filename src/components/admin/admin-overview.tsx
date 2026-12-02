@@ -78,7 +78,7 @@ export function AdminOverview(){
  const published=recentBulletins.filter(b=>b.status==="published");
  const pastCount=recentBulletins.filter(b=>today&&b.sunday_date<today).length;
  const search=toolSearch.trim().toLowerCase();
- const visibleGroups=groups.filter(group=>(activeWorkspace.areas as readonly string[]).includes(group.id)).map(group=>({...group,tools:group.tools.filter(tool=>!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search))})).filter(group=>group.tools.length);
+ const visibleGroups=groups.map(group=>({...group,tools:group.tools.filter(tool=>(activeWorkspace.navigation as readonly string[]).includes(tool.href)&&(!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search)))})).filter(group=>group.tools.length);
  const pendingInquiries=data?.newInquiries??0,pendingVolunteers=data?.openVolunteers??0;
  const tasks=[
   {name:"New contact inquiries",count:pendingInquiries,href:"/admin/inquiries",action:"Review messages",detail:"Messages awaiting review"},
@@ -89,7 +89,11 @@ export function AdminOverview(){
   {label:"Add a person",href:"/admin/people",hint:"Directory"},
   {label:"Prepare Sunday",href:"/admin/sunday",hint:"Sunday service"},
   {label:"Manage an event",href:"/admin/events",hint:"Calendar"},
-  {label:"Schedule volunteers",href:"/admin/ministries",hint:"Ministry"}
+  {label:"Schedule volunteers",href:"/admin/ministries",hint:"Ministry"},
+  {label:"Review inquiries",href:"/admin/inquiries",hint:"Visitors"},
+  {label:"Review volunteers",href:"/admin/volunteers",hint:"Volunteers"},
+  {label:"Manage announcements",href:"/admin/announcements",hint:"Communications"},
+  {label:"Open media library",href:"/admin/media",hint:"Worship"}
  ];
  const quickActions=allQuickActions.filter(action=>(activeWorkspace.actions as readonly string[]).includes(action.href));
  const focusedTasks=tasks.filter(task=>(activeWorkspace.tasks as readonly string[]).includes(task.href==="/admin/inquiries"?"inquiries":task.href==="/admin/volunteers"?"volunteers":"bulletins"));
@@ -120,7 +124,7 @@ export function AdminOverview(){
     </div>
     <nav aria-label="Management areas">
      <a href="#office-overview">Overview</a>
-     <a href="#office-attention">Needs attention</a>
+     {focusedTasks.length>0&&<a href="#office-attention">Needs attention</a>}
      {visibleGroups.map(group=><a href={"#office-"+group.id} key={group.id}>{group.title}</a>)}
      {(activeWorkspace.navigation as readonly string[]).includes("/admin/sunday")&&<a href="#office-bulletins">Sunday bulletins</a>}
      {workspacePreference.workspace==="all"&&<a href="#office-giving">Giving — on hold</a>}
@@ -138,22 +142,21 @@ export function AdminOverview(){
      </div>
     </header>
     {error&&<p role="alert" className="church-admin-error">{error}</p>}
-    <section className="church-office-workspace-intro" aria-label="Your Church Office workspace"><div><p className="church-office-kicker">YOUR HOME SCREEN</p><h2>Make this your workspace</h2><p>Choose the ministry area you work in. Your selection is saved to your staff account, so you can start with the tasks and tools most relevant to you.</p></div><div><WorkspacePicker workspace={workspacePreference.workspace} onChange={workspacePreference.choose} saving={workspacePreference.saving}/>{workspacePreference.loading&&<small>Loading your saved view…</small>}{workspacePreference.error&&<small role="alert">{workspacePreference.error}</small>}</div></section>
-    <section aria-label="Church activity at a glance" className="church-office-metrics">
+    <section className="church-office-workspace-intro" aria-label="Your Church Office workspace"><div><p className="church-office-kicker">YOUR HOME SCREEN</p><h2>Your ministry workspace</h2><p>Choose the tools most relevant to your responsibilities. Your view is saved to your account. This is a display preference, not an access permission.</p></div><div><WorkspacePicker workspace={workspacePreference.workspace} onChange={workspacePreference.choose} saving={workspacePreference.saving}/>{workspacePreference.loading&&<small>Loading your saved view…</small>}{workspacePreference.error&&<small role="alert">{workspacePreference.error}</small>}</div></section>
+    {visibleMetrics.length>0&&<section aria-label="Church activity at a glance" className="church-office-metrics">
      {visibleMetrics.map(metric=><Link className="church-office-metric" href={metric.href} key={metric.label}>
       <span>{metric.label}</span><strong>{metric.number??"—"}</strong><small>{metric.detail}</small>
      </Link>)}
-    </section>
-    <section className="church-office-section" id="office-attention">
+    </section>}
+    {focusedTasks.length>0&&<section className="church-office-section" id="office-attention">
      <div className="church-office-section-heading"><div><p className="church-office-kicker">DAILY WORK</p><h2>Needs attention</h2><p>Start with these items when you open Church Office.</p></div></div>
      <div className="church-office-attention-grid">
       {focusedTasks.map(task=><article key={task.name} className="church-office-attention-card">
        <div><span className="church-office-task-number">{task.count}</span><div><h3>{task.name}</h3><p>{task.detail}</p></div></div>
        <Link href={task.href}>{task.action} <span aria-hidden="true">→</span></Link>
       </article>)}
-      {focusedTasks.length===0&&<p>Your workspace is ready. Start with one of your shortcuts below.</p>}
      </div>
-    </section>
+    </section>}
     <section className="church-office-section">
      <div className="church-office-section-heading"><div><p className="church-office-kicker">SHORTCUTS</p><h2>Quick actions</h2></div></div>
      <div className="church-office-quick-grid">
@@ -200,8 +203,8 @@ export function AdminOverview(){
         <span><strong>{event.title}</strong><small>{eventDate(event.starts_at)}{event.location?" · "+event.location:""}</small></span><span aria-hidden="true">→</span>
        </Link>)}</div>}
      </section>
-    </div>
-    <section className="church-office-giving" id="office-giving" aria-label="Giving module status">
+    </div>}
+    {workspacePreference.workspace==="all"&&<section className="church-office-giving" id="office-giving" aria-label="Giving module status">
      <div><p className="church-office-kicker">FUTURE MODULE</p><h2>Giving &amp; Donations</h2><p>On hold until the church provides authorized Tithely access. Financial data and permissions remain separate from general staff tools.</p></div>
      <span className="church-office-hold-label">On hold</span>
     </section>}
