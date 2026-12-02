@@ -95,7 +95,7 @@ export function ChurchTaskCenter({compact=false,workspace="all"}:{compact?:boole
       <label>Ministry / area<select value={draft.area} onChange={e=>setDraft({...draft,area:e.target.value as TaskArea})}>{taskAreas.map(a=><option key={a} value={a}>{areaNames[a]}</option>)}</select></label>
       <label>Due date<input type="date" value={draft.due_date} onChange={e=>setDraft({...draft,due_date:e.target.value})}/></label>
       <label>Priority<select value={draft.priority} onChange={e=>setDraft({...draft,priority:e.target.value as Draft["priority"]})}><option value="normal">Normal</option><option value="high">High</option></select></label>
-      <label>Assignment<select value={draft.assigned_to===data?.userId?"me":"none"} onChange={e=>setDraft({...draft,assigned_to:e.target.value==="me"?data?.userId||"":""})}><option value="none">Unassigned</option><option value="me">Assign to me</option></select></label>
+      <label>Assignment<select value={draft.assigned_to===data?.userId?"me":draft.assigned_to?"other":"none"} onChange={e=>setDraft({...draft,assigned_to:e.target.value==="me"?data?.userId||"":""})}><option value="none">Unassigned</option><option value="me">Assign to me</option>{draft.assigned_to&&draft.assigned_to!==data?.userId&&<option value="other" disabled>Another staff member (unchanged)</option>}</select></label>
       <label>Status<select value={draft.status} onChange={e=>setDraft({...draft,status:e.target.value as Draft["status"]})}><option value="open">To do</option><option value="in_progress">In progress</option><option value="done">Completed</option></select></label>
      </div>
      <button className="church-task-primary" disabled={busy} type="submit">{busy?"Saving…":"Save task"}</button>
