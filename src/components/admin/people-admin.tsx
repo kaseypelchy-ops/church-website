@@ -51,7 +51,7 @@ export function PeopleAdmin(){
  return <div className="church-admin-wrap">
  <header className="church-admin-header"><p className="eyebrow dark">SALT &amp; LIGHT CHURCH OFFICE</p><h1>Members &amp; Households</h1>
  <p>Private church directory for adult members, visitors, and family connections. This information is not published to the website.</p></header>
- <div className="church-admin-toolbar"><Link href="/admin">← Church administration</Link></div>
+ <div className="church-admin-toolbar"><Link href="/admin">← Church administration</Link><Link href="/admin/people/import">Import congregation CSV →</Link></div>
  {state==="loading"?<section className="church-admin-panel"><p role="status">Checking directory access…</p></section>:
  state==="unauthorized"?<section className="church-admin-panel"><h2>Administrator access required</h2><p>Sign in from Church Administration to manage the directory.</p><Link href="/admin">Church administration</Link></section>:
  state==="error"?<section className="church-admin-panel"><h2>Directory unavailable</h2><p role="alert">{error}</p></section>:<>
