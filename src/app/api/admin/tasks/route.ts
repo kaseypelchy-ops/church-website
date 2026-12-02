@@ -32,17 +32,18 @@ export async function GET(req:NextRequest){
    getRows(identity.token,"church_bulletins","id,title,status,sunday_date",{status:"eq.draft"}),
    getRows(identity.token,"hospitality_inventory_items","id,quantity,target_quantity,active",{active:"eq.true"}),
    getRows(identity.token,"church_sunday_services","id,sunday_date,status",{status:"eq.draft"}),
-   getRows(identity.token,"ministry_shifts","id,status,starts_at",{status:"eq.scheduled"},1000)
+   getRows(identity.token,"ministry_shifts","id,status,starts_at",{status:"eq.assigned"},1000)
   ]);
-  const today=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
-  const inRange=(v:unknown)=>typeof v==="string"&&v>=today&&v<=new Date(Date.now()+14*86400000).toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+  const churchDate=(date:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+  const today=churchDate(new Date());
+  const inRange=(v:unknown)=>typeof v==="string"&&v>=today&&v<=churchDate(new Date(Date.now()+14*86400000));
   const signals:WorkSignal[]=[
    {id:"inquiries",title:"Respond to visitor messages",detail:"Open or in-progress messages waiting for follow-up",area:"communications",href:"/admin/inquiries",count:inquiries.length,kind:"system"},
    {id:"volunteers",title:"Follow up with potential volunteers",detail:"New and contacted volunteer requests",area:"volunteers",href:"/admin/volunteers",count:volunteers.length,kind:"system"},
    {id:"bulletins",title:"Finish upcoming Sunday bulletins",detail:"Draft bulletins for today or future Sundays",area:"sunday",href:"/admin/sunday",count:bulletins.filter(b=>typeof b.sunday_date==="string"&&b.sunday_date>=today).length,kind:"system"},
    {id:"service",title:"Complete upcoming service preparation",detail:"Draft Sunday service plans in the next 14 days",area:"sunday",href:"/admin/sunday/service",count:services.filter(s=>inRange(s.sunday_date)).length,kind:"system"},
    {id:"supplies",title:"Review supplies that need purchasing",detail:"Out of stock or below target; configure target quantities where needed",area:"hospitality",href:"/admin/hospitality-inventory",count:supplies.filter(i=>Number(i.quantity)===0||Number(i.quantity)<Number(i.target_quantity)).length,kind:"system"},
-   {id:"shifts",title:"Review unconfirmed volunteer shifts",detail:"Scheduled volunteer shifts in the next 14 days",area:"volunteers",href:"/admin/volunteer-planner",count:shifts.filter(s=>typeof s.starts_at==="string"&&inRange(s.starts_at.slice(0,10))).length,kind:"system"}
+   {id:"shifts",title:"Review unconfirmed volunteer shifts",detail:"Assigned, not yet confirmed volunteer shifts in the next 14 days",area:"volunteers",href:"/admin/volunteer-planner",count:shifts.filter(s=>typeof s.starts_at==="string"&&inRange(churchDate(new Date(s.starts_at)))).length,kind:"system"}
   ].filter(s=>s.count>0);
   return NextResponse.json({tasks:tasks as ChurchTask[],signals,userId:identity.id},{headers});
  }catch{return fail("Some task sources are unavailable. Refresh or try again.",503);}
