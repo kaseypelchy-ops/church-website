@@ -202,7 +202,7 @@ export function AdminOverview(){
        <div className="church-office-mini-list">{data.upcoming.map(event=><Link key={event.id} href="/admin/events">
         <span><strong>{event.title}</strong><small>{eventDate(event.starts_at)}{event.location?" · "+event.location:""}</small></span><span aria-hidden="true">→</span>
        </Link>)}</div>}
-     </section>
+     </section>}
     </div>}
     {workspacePreference.workspace==="all"&&<section className="church-office-giving" id="office-giving" aria-label="Giving module status">
      <div><p className="church-office-kicker">FUTURE MODULE</p><h2>Giving &amp; Donations</h2><p>On hold until the church provides authorized Tithely access. Financial data and permissions remain separate from general staff tools.</p></div>
