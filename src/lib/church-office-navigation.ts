@@ -5,6 +5,7 @@ export const officeDestinations:OfficeDestination[]=[
  {name:"Import People",href:"/admin/people/import",category:"People",description:"Add multiple people from a spreadsheet.",keywords:"csv upload bulk import"},
  {name:"Volunteer Teams",href:"/admin/ministries",category:"Volunteers",description:"Manage ministries, team members, and assignments.",keywords:"ministries teams participation shifts"},
  {name:"Volunteer Calendar",href:"/admin/volunteer-planner",category:"Volunteers",description:"Schedule people by month and print volunteer rosters.",keywords:"monthly planner calendar schedule pdf"},
+ {name:"Hospitality Supplies",href:"/admin/hospitality-inventory",category:"Hospitality",description:"Track coffee, cups, restroom supplies, and shopping needs.",keywords:"hospitality inventory stock coffee cups lids toilet paper shopping supplies"},
  {name:"Volunteer Requests",href:"/admin/volunteers",category:"Volunteers",description:"Review people who have offered to volunteer.",keywords:"applications interests inquiries"},
  {name:"Events & Signups",href:"/admin/events",category:"Services & Events",description:"Plan church events, registrations, and attendance.",keywords:"event check in registration"},
  {name:"Sunday Service",href:"/admin/sunday",category:"Services & Events",description:"Prepare bulletins, printouts, and the Sunday service.",keywords:"bulletin publishing sermon worship sunday"},
@@ -13,7 +14,7 @@ export const officeDestinations:OfficeDestination[]=[
  {name:"Media Library",href:"/admin/media",category:"Communication",description:"Find approved church images and uploads.",keywords:"pictures photos files"},
  {name:"Help & How-To",href:"/admin/help",category:"Help",description:"Step-by-step instructions for common Church Office tasks.",keywords:"guide instructions training support"}
 ];
-export const officeCategories=["Home","People","Volunteers","Services & Events","Communication","Help"] as const;
+export const officeCategories=["Home","People","Volunteers","Hospitality","Services & Events","Communication","Help"] as const;
 export function officeVisible(destination:OfficeDestination,allowed:readonly string[]){
  return destination.href==="/admin"||destination.href==="/admin/help"||allowed.includes(destination.href)||
  (destination.href==="/admin/people/import"&&allowed.includes("/admin/people"));

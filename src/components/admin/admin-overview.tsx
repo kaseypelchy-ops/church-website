@@ -16,6 +16,7 @@ const groups:Group[]=[
   {name:"People & Families",description:"Manage adult records, contact details, households and individual profiles.",href:"/admin/people",label:"Open directory",icon:"PE",keywords:"people person members families families household contact directory"},
   {name:"Import People",description:"Upload a spreadsheet of people, families and ministry team assignments.",href:"/admin/people/import",label:"Import CSV",icon:"IM",keywords:"csv import bulk spreadsheet directory people families members teams"},
   {name:"Volunteer Teams",description:"Assign volunteers to teams, manage shifts and link inquiry records.",href:"/admin/ministries",label:"Manage ministries",icon:"MS",keywords:"volunteers schedule ministry team shifts link"},
+  {name:"Hospitality Supplies",description:"Track coffee, cups, paper products, and items that need purchasing.",href:"/admin/hospitality-inventory",label:"Open supplies",icon:"HS",keywords:"hospitality coffee paper cups cleaning stock inventory shopping"},
   {name:"Volunteer Calendar",description:"Plan monthly volunteer schedules and print a PDF calendar with names.",href:"/admin/volunteer-planner",label:"Plan volunteers",icon:"VP",keywords:"volunteers schedule month planner calendar pdf print"}]},
  {id:"events",title:"Events & hospitality",intro:"Keep upcoming gatherings and registrations up to date.",tools:[
   {name:"Events & Signups",description:"Manage event details, attendee registrations and check-in.",href:"/admin/events",label:"Manage events",icon:"EV",keywords:"events calendar attendee registration check in"}]},
@@ -94,6 +95,7 @@ export function AdminOverview(){
   {label:"Prepare Sunday",href:"/admin/sunday",hint:"Sunday service"},
   {label:"Manage an event",href:"/admin/events",hint:"Calendar"},
   {label:"Schedule volunteers",href:"/admin/ministries",hint:"Ministry"},
+  {label:"Hospitality supplies",href:"/admin/hospitality-inventory",hint:"Supplies"},
   {label:"Volunteer calendar",href:"/admin/volunteer-planner",hint:"Scheduling"},
   {label:"Review messages",href:"/admin/inquiries",hint:"Visitors"},
   {label:"Review volunteer requests",href:"/admin/volunteers",hint:"Volunteers"},
