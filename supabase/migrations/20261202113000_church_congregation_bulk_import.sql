@@ -99,7 +99,7 @@ declare
    end if;
   else
    action:='match';people_matched:=people_matched+1;
-   if household_id is not null and exists(select 1 from public.church_people where id=person_id and household_id is not null and household_id<>church_import_congregation.household_id)
+   if household_id is not null and exists(select 1 from public.church_people p where p.id=person_id and p.household_id is not null and p.household_id<>household_id)
    then raise exception 'Person belongs to a different household at CSV row %',idx using errcode='22023';end if;
    -- Updating existing records fills missing contact/household details only.
    -- Explicit membership status may be changed, but no implicit consent opt-in.
@@ -136,7 +136,7 @@ declare
     teams_data:=teams_data||jsonb_build_array(jsonb_build_object('name',team_name,'action',team_action));
     if p_dry_run then
      assignments_created:=assignments_created+1;
-    elsif not exists(select 1 from public.ministry_participation where team_id=church_import_congregation.team_id and person_id=church_import_congregation.person_id) then
+    elsif not exists(select 1 from public.ministry_participation mp where mp.team_id=team_id and mp.person_id=person_id) then
      insert into public.ministry_participation(team_id,person_id,team_role,status)
       values(team_id,person_id,team_role_value,member_status);
      assignments_created:=assignments_created+1;
