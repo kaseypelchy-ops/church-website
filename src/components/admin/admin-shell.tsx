@@ -15,8 +15,6 @@ export function AdminShell({children}:{children:ReactNode}){
  const allowed=workspaces[workspacePreference.workspace].navigation as readonly string[];
  const needle=navSearch.trim().toLowerCase();
  const visibleRoutes=officeDestinations.filter(r=>(allTools||officeVisible(r,allowed))&&(!needle||(r.name+" "+r.description+" "+r.keywords).toLowerCase().includes(needle)));
- // The dashboard has its own first-class responsive navigation and layout.
- if(pathname==="/admin")return <>{children}</>;
  const isGiving=pathname==="/admin/giving";
  const active=officeDestinations.find(r=>r.href===(pathname==="/admin/bulletins"?"/admin/sunday":pathname)||r.href!=="/admin"&&pathname.startsWith(r.href+"/"));
  const title=pathname==="/admin/bulletins"?"Sunday Publishing / Bulletin Editor":isGiving?"Giving & Donations":pathname.startsWith("/admin/households/")?"Household Profile":pathname.startsWith("/admin/people/")?"Person Profile":active?.name||"Church Office";
