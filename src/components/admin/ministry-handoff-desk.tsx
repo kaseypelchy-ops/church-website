@@ -6,10 +6,10 @@ type Team={id:string;name:string;category:string;active:boolean};
 type Handoff={id:string;participation_id:string;person_id:string;team_id:string;status:"new"|"contacted"|"screening"|"ready"|"closed";follow_up_notes:string;created_at:string;updated_at:string};
 const steps=[["new","New — contact needed"],["contacted","Contacted"],["screening","Screening / orientation"],["ready","Ready for approval"],["closed","Closed"]] as const;
 async function call<T>(url:string,opts?:RequestInit):Promise<T>{const res=await fetch(url,{...opts,credentials:"same-origin",cache:"no-store"});const body=await res.json().catch(()=>({error:"Invalid response"}));if(!res.ok)throw new Error(body.error||"Unable to complete request");return body as T;}
-export function MinistryHandoffDesk({initialPersonId=""}:{initialPersonId?:string}){
+export function MinistryHandoffDesk({initialPersonId="",initialTeamId=""}:{initialPersonId?:string;initialTeamId?:string}){
  const [people,setPeople]=useState<Person[]>([]),[teams,setTeams]=useState<Team[]>([]),[handoffs,setHandoffs]=useState<Handoff[]>([]);
  const [personId,setPersonId]=useState(initialPersonId),[teamId,setTeamId]=useState(""),[role,setRole]=useState("volunteer"),[note,setNote]=useState("");
- const [teamFilter,setTeamFilter]=useState("all"),[showClosed,setShowClosed]=useState(false),[editingNotes,setEditingNotes]=useState<Record<string,string>>({});
+ const [teamFilter,setTeamFilter]=useState(initialTeamId||"all"),[showClosed,setShowClosed]=useState(false),[editingNotes,setEditingNotes]=useState<Record<string,string>>({});
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(""),[success,setSuccess]=useState("");
  async function reload(){const [p,t,h]=await Promise.all([call<Person[]>("/api/admin/people?kind=people"),call<Team[]>("/api/admin/ministries?kind=teams"),call<Handoff[]>("/api/admin/ministry-handoffs")]);setPeople(p);setTeams(t);setHandoffs(h);setEditingNotes(Object.fromEntries(h.map(x=>[x.id,x.follow_up_notes])));}
  useEffect(()=>{let alive=true;Promise.all([call<Person[]>("/api/admin/people?kind=people"),call<Team[]>("/api/admin/ministries?kind=teams"),call<Handoff[]>("/api/admin/ministry-handoffs")]).then(([p,t,h])=>{if(alive){setPeople(p);setTeams(t);setHandoffs(h);setEditingNotes(Object.fromEntries(h.map(x=>[x.id,x.follow_up_notes])));}}).catch(e=>{if(alive)setError(String(e))}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[]);
