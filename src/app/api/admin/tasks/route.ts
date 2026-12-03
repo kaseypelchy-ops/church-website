@@ -25,7 +25,7 @@ async function getRows(token:string,name:string,select:string,where:Record<strin
 export async function GET(req:NextRequest){
  const identity=await userIdentity(req);if(!identity)return fail("Church Office sign-in required.",401);
  try{
-  const [tasks,inquiries,volunteers,bulletins,supplies,services,shifts,handoffs]=await Promise.all([
+  const [tasks,inquiries,volunteers,bulletins,supplies,services,shifts,handoffs,ministryTeams]=await Promise.all([
    getRows(identity.token,"church_office_tasks","*",{},600),
    getRows(identity.token,"church_inquiries","id,status",{status:"in.(new,in_progress)"}),
    getRows(identity.token,"volunteer_interests","id,status",{status:"in.(new,contacted)"}),
@@ -33,20 +33,27 @@ export async function GET(req:NextRequest){
    getRows(identity.token,"hospitality_inventory_items","id,quantity,target_quantity,active",{active:"eq.true"}),
    getRows(identity.token,"church_sunday_services","id,sunday_date,status",{status:"eq.draft"}),
    getRows(identity.token,"ministry_shifts","id,status,starts_at",{status:"eq.assigned"},1000),
-   getRows(identity.token,"ministry_handoffs","id,status,team_id",{status:"in.(new,contacted,screening,ready)"})
+   getRows(identity.token,"ministry_handoffs","id,status,team_id",{status:"in.(new,contacted,screening,ready)"}),
+   getRows(identity.token,"ministry_teams","id,name,category",{active:"eq.true"})
   ]);
   const churchDate=(date:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
   const today=churchDate(new Date());
   const inRange=(v:unknown)=>typeof v==="string"&&v>=today&&v<=churchDate(new Date(Date.now()+14*86400000));
   const signals:WorkSignal[]=[
    {id:"inquiries",title:"Respond to visitor messages",detail:"Open or in-progress messages waiting for follow-up",area:"communications",href:"/admin/inquiries",count:inquiries.length,kind:"system"},
-   {id:"handoffs",title:"Ministry handoffs awaiting follow-up",detail:"Welcome-card interests sent to ministry teams; open the ministry inbox to respond",area:"volunteers",href:"/admin/ministry-handoffs",count:handoffs.length,kind:"system"},
    {id:"volunteers",title:"Follow up with potential volunteers",detail:"New and contacted volunteer requests",area:"volunteers",href:"/admin/volunteers",count:volunteers.length,kind:"system"},
    {id:"bulletins",title:"Finish upcoming Sunday bulletins",detail:"Draft bulletins for today or future Sundays",area:"sunday",href:"/admin/sunday",count:bulletins.filter(b=>typeof b.sunday_date==="string"&&b.sunday_date>=today).length,kind:"system"},
    {id:"service",title:"Complete upcoming service preparation",detail:"Draft Sunday service plans in the next 14 days",area:"sunday",href:"/admin/sunday/service",count:services.filter(s=>inRange(s.sunday_date)).length,kind:"system"},
    {id:"supplies",title:"Review supplies that need purchasing",detail:"Out of stock or below target; configure target quantities where needed",area:"hospitality",href:"/admin/hospitality-inventory",count:supplies.filter(i=>Number(i.quantity)===0||Number(i.quantity)<Number(i.target_quantity)).length,kind:"system"},
    {id:"shifts",title:"Review unconfirmed volunteer shifts",detail:"Assigned, not yet confirmed volunteer shifts in the next 14 days",area:"volunteers",href:"/admin/volunteer-planner",count:shifts.filter(s=>typeof s.starts_at==="string"&&inRange(churchDate(new Date(s.starts_at)))).length,kind:"system"}
   ];
+  for(const team of ministryTeams){
+   const count=handoffs.filter(h=>h.team_id===team.id).length;
+   if(!count||typeof team.id!=="string"||typeof team.name!=="string")continue;
+   const category=String(team.category);
+   const area:WorkSignal["area"]=category==="hospitality"?"hospitality":category==="worship"?"worship":category==="missions"?"missions":category==="events"?"events":"volunteers";
+   signals.push({id:"handoff-"+team.id,title:team.name+" volunteer handoffs",detail:"New volunteers awaiting ministry contact, orientation or approval review",area,href:"/admin/ministry-handoffs?team="+encodeURIComponent(team.id),count,kind:"system"});
+  }
   const actionableSignals=signals.filter(s=>s.count>0);
   return NextResponse.json({tasks:tasks as ChurchTask[],signals:actionableSignals,userId:identity.id},{headers});
  }catch{return fail("Some task sources are unavailable. Refresh or try again.",503);}
