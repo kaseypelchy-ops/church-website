@@ -12,7 +12,6 @@ export function MinistryHandoffDesk({initialPersonId=""}:{initialPersonId?:strin
  const [teamFilter,setTeamFilter]=useState("all"),[showClosed,setShowClosed]=useState(false),[editingNotes,setEditingNotes]=useState<Record<string,string>>({});
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(""),[success,setSuccess]=useState("");
  async function reload(){const [p,t,h]=await Promise.all([call<Person[]>("/api/admin/people?kind=people"),call<Team[]>("/api/admin/ministries?kind=teams"),call<Handoff[]>("/api/admin/ministry-handoffs")]);setPeople(p);setTeams(t);setHandoffs(h);setEditingNotes(Object.fromEntries(h.map(x=>[x.id,x.follow_up_notes])));}
- useEffect(()=>{const linked=new URLSearchParams(window.location.search).get("person");if(linked&&/^[0-9a-f-]{36}$/i.test(linked))setPersonId(linked);},[]);
  useEffect(()=>{let alive=true;Promise.all([call<Person[]>("/api/admin/people?kind=people"),call<Team[]>("/api/admin/ministries?kind=teams"),call<Handoff[]>("/api/admin/ministry-handoffs")]).then(([p,t,h])=>{if(alive){setPeople(p);setTeams(t);setHandoffs(h);setEditingNotes(Object.fromEntries(h.map(x=>[x.id,x.follow_up_notes])));}}).catch(e=>{if(alive)setError(String(e))}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[]);
  const name=(id:string)=>{const p=people.find(p=>p.id===id);return p?p.first_name+" "+p.last_name:"Person unavailable"};
  const team=(id:string)=>teams.find(t=>t.id===id)?.name||"Ministry unavailable";
