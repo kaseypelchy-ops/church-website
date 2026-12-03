@@ -25,20 +25,22 @@ async function getRows(token:string,name:string,select:string,where:Record<strin
 export async function GET(req:NextRequest){
  const identity=await userIdentity(req);if(!identity)return fail("Church Office sign-in required.",401);
  try{
-  const [tasks,inquiries,volunteers,bulletins,supplies,services,shifts]=await Promise.all([
+  const [tasks,inquiries,volunteers,bulletins,supplies,services,shifts,handoffs]=await Promise.all([
    getRows(identity.token,"church_office_tasks","*",{},600),
    getRows(identity.token,"church_inquiries","id,status",{status:"in.(new,in_progress)"}),
    getRows(identity.token,"volunteer_interests","id,status",{status:"in.(new,contacted)"}),
    getRows(identity.token,"church_bulletins","id,title,status,sunday_date",{status:"eq.draft"}),
    getRows(identity.token,"hospitality_inventory_items","id,quantity,target_quantity,active",{active:"eq.true"}),
    getRows(identity.token,"church_sunday_services","id,sunday_date,status",{status:"eq.draft"}),
-   getRows(identity.token,"ministry_shifts","id,status,starts_at",{status:"eq.assigned"},1000)
+   getRows(identity.token,"ministry_shifts","id,status,starts_at",{status:"eq.assigned"},1000),
+   getRows(identity.token,"ministry_handoffs","id,status,team_id",{status:"in.(new,contacted,screening,ready)"})
   ]);
   const churchDate=(date:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
   const today=churchDate(new Date());
   const inRange=(v:unknown)=>typeof v==="string"&&v>=today&&v<=churchDate(new Date(Date.now()+14*86400000));
   const signals:WorkSignal[]=[
    {id:"inquiries",title:"Respond to visitor messages",detail:"Open or in-progress messages waiting for follow-up",area:"communications",href:"/admin/inquiries",count:inquiries.length,kind:"system"},
+   {id:"handoffs",title:"Ministry handoffs awaiting follow-up",detail:"Welcome-card interests sent to ministry teams; open the ministry inbox to respond",area:"volunteers",href:"/admin/ministry-handoffs",count:handoffs.length,kind:"system"},
    {id:"volunteers",title:"Follow up with potential volunteers",detail:"New and contacted volunteer requests",area:"volunteers",href:"/admin/volunteers",count:volunteers.length,kind:"system"},
    {id:"bulletins",title:"Finish upcoming Sunday bulletins",detail:"Draft bulletins for today or future Sundays",area:"sunday",href:"/admin/sunday",count:bulletins.filter(b=>typeof b.sunday_date==="string"&&b.sunday_date>=today).length,kind:"system"},
    {id:"service",title:"Complete upcoming service preparation",detail:"Draft Sunday service plans in the next 14 days",area:"sunday",href:"/admin/sunday/service",count:services.filter(s=>inRange(s.sunday_date)).length,kind:"system"},
