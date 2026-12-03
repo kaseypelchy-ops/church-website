@@ -30,6 +30,7 @@ async function change(req:NextRequest,method:"POST"|"PATCH"){
  if(method==="PATCH"&&!isUuid(id))return fail("Invalid record ID.",400);
  const body=await req.json().catch(()=>null);
  const input=validateMinistry(kind,body);if(!input)return fail("Check the ministry fields and dates.",400);
+ if(method==="POST"&&kind==="participation"&&input.status!=="interested")return fail("New ministry participants must begin as Interested. Approve them separately after review.",400);
  const endpoint=publicApiUrl("/rest/v1/"+map[kind]);if(!endpoint)return fail("Database unavailable.",503);
  const url=new URL(endpoint);if(id&&method==="PATCH")url.searchParams.set("id","eq."+id);
  try{

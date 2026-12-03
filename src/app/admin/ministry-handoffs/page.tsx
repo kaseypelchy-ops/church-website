@@ -1,0 +1,3 @@
+import {MinistryHandoffDesk} from "@/components/admin/ministry-handoff-desk";
+export const metadata={title:"Ministry Handoffs | Church Office",robots:{index:false,follow:false}};
+export default async function Page({searchParams}:{searchParams:Promise<{person?:string;team?:string}>}){const {person,team}=await searchParams;const initialPersonId=typeof person==="string"&&/^[0-9a-f-]{36}$/i.test(person)?person:"";const initialTeamId=typeof team==="string"&&/^[0-9a-f-]{36}$/i.test(team)?team:"";return <main className="church-admin-page"><MinistryHandoffDesk initialPersonId={initialPersonId} initialTeamId={initialTeamId}/></main>;}

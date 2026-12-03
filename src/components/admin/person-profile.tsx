@@ -47,7 +47,7 @@ export function PersonProfile({id}:{id:string}){
  const item=(label:string,value:string|boolean|null|undefined)=><p><strong>{label}:</strong> {typeof value==="boolean"?(value?"Yes":"No"):value||"Not provided"}</p>;
  return <div className="church-admin-wrap">
  <header className="church-admin-header"><p className="eyebrow dark">SALT &amp; LIGHT CHURCH OFFICE</p><h1>{p?p.first_name+" "+p.last_name:"Person Profile"}</h1><p>Private directory record and connected church activity.</p></header>
- <div className="church-admin-toolbar"><Link href="/admin/people">← Members &amp; Households</Link><Link href="/admin/ministries">Ministries &amp; Scheduling</Link></div>
+ <div className="church-admin-toolbar"><Link href="/admin/people">← Members &amp; Households</Link><Link href="/admin/ministries">Ministries &amp; Scheduling</Link><Link href={"/admin/ministry-handoffs?person="+encodeURIComponent(id)}>Send ministry handoff →</Link></div>
  {state==="loading"?<section className="church-admin-panel"><p role="status">Loading person profile…</p></section>:
  state==="denied"?<section className="church-admin-panel"><h2>Administrator sign-in required</h2><p>Sign in through Church Administration to see private person details.</p><Link href="/admin">Go to Church Office</Link></section>:
  state==="error"?<section className="church-admin-panel"><h2>Profile unavailable</h2><p role="alert">{message}</p></section>:

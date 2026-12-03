@@ -25,14 +25,16 @@ async function getRows(token:string,name:string,select:string,where:Record<strin
 export async function GET(req:NextRequest){
  const identity=await userIdentity(req);if(!identity)return fail("Church Office sign-in required.",401);
  try{
-  const [tasks,inquiries,volunteers,bulletins,supplies,services,shifts]=await Promise.all([
+  const [tasks,inquiries,volunteers,bulletins,supplies,services,shifts,handoffs,ministryTeams]=await Promise.all([
    getRows(identity.token,"church_office_tasks","*",{},600),
    getRows(identity.token,"church_inquiries","id,status",{status:"in.(new,in_progress)"}),
    getRows(identity.token,"volunteer_interests","id,status",{status:"in.(new,contacted)"}),
    getRows(identity.token,"church_bulletins","id,title,status,sunday_date",{status:"eq.draft"}),
    getRows(identity.token,"hospitality_inventory_items","id,quantity,target_quantity,active",{active:"eq.true"}),
    getRows(identity.token,"church_sunday_services","id,sunday_date,status",{status:"eq.draft"}),
-   getRows(identity.token,"ministry_shifts","id,status,starts_at",{status:"eq.assigned"},1000)
+   getRows(identity.token,"ministry_shifts","id,status,starts_at",{status:"eq.assigned"},1000),
+   getRows(identity.token,"ministry_handoffs","id,status,team_id",{status:"in.(new,contacted,screening,ready)"}),
+   getRows(identity.token,"ministry_teams","id,name,category",{active:"eq.true"})
   ]);
   const churchDate=(date:Date)=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
   const today=churchDate(new Date());
@@ -45,6 +47,13 @@ export async function GET(req:NextRequest){
    {id:"supplies",title:"Review supplies that need purchasing",detail:"Out of stock or below target; configure target quantities where needed",area:"hospitality",href:"/admin/hospitality-inventory",count:supplies.filter(i=>Number(i.quantity)===0||Number(i.quantity)<Number(i.target_quantity)).length,kind:"system"},
    {id:"shifts",title:"Review unconfirmed volunteer shifts",detail:"Assigned, not yet confirmed volunteer shifts in the next 14 days",area:"volunteers",href:"/admin/volunteer-planner",count:shifts.filter(s=>typeof s.starts_at==="string"&&inRange(churchDate(new Date(s.starts_at)))).length,kind:"system"}
   ];
+  for(const team of ministryTeams){
+   const count=handoffs.filter(h=>h.team_id===team.id).length;
+   if(!count||typeof team.id!=="string"||typeof team.name!=="string")continue;
+   const category=String(team.category);
+   const area:WorkSignal["area"]=category==="hospitality"?"hospitality":category==="worship"?"worship":category==="missions"?"missions":category==="events"?"events":"volunteers";
+   signals.push({id:"handoff-"+team.id,title:team.name+" volunteer handoffs",detail:"New volunteers awaiting ministry contact, orientation or approval review",area,href:"/admin/ministry-handoffs?team="+encodeURIComponent(team.id),count,kind:"system"});
+  }
   const actionableSignals=signals.filter(s=>s.count>0);
   return NextResponse.json({tasks:tasks as ChurchTask[],signals:actionableSignals,userId:identity.id},{headers});
  }catch{return fail("Some task sources are unavailable. Refresh or try again.",503);}
