@@ -16,7 +16,7 @@ export function MinistryHandoffDesk({initialPersonId=""}:{initialPersonId?:strin
  useEffect(()=>{let alive=true;Promise.all([call<Person[]>("/api/admin/people?kind=people"),call<Team[]>("/api/admin/ministries?kind=teams"),call<Handoff[]>("/api/admin/ministry-handoffs")]).then(([p,t,h])=>{if(alive){setPeople(p);setTeams(t);setHandoffs(h);setEditingNotes(Object.fromEntries(h.map(x=>[x.id,x.follow_up_notes])));}}).catch(e=>{if(alive)setError(String(e))}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[]);
  const name=(id:string)=>{const p=people.find(p=>p.id===id);return p?p.first_name+" "+p.last_name:"Person unavailable"};
  const team=(id:string)=>teams.find(t=>t.id===id)?.name||"Ministry unavailable";
- const existing=handoffs.some(h=>h.person_id===personId&&h.team_id===teamId&&h.status!=="closed");
+ const existing=handoffs.some(h=>h.person_id===personId&&h.team_id===teamId);
  const visible=handoffs.filter(h=>(teamFilter==="all"||h.team_id===teamFilter)&&(showClosed||h.status!=="closed"));
  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;setBusy(true);setError("");setSuccess("");
   try{await call("/api/admin/ministry-handoffs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({person_id:personId,team_id:teamId,role,note})});await reload();setSuccess("Ministry notification created. The volunteer is Interested, not approved or scheduled.");setTeamId("");setRole("volunteer");setNote("");}
@@ -37,7 +37,7 @@ export function MinistryHandoffDesk({initialPersonId=""}:{initialPersonId?:strin
     <label>Ministry<select required value={teamId} onChange={e=>setTeamId(e.target.value)}><option value="">Select a ministry</option>{teams.filter(t=>t.active).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
     <label>Area of interest / role<input required minLength={2} maxLength={60} value={role} onChange={e=>setRole(e.target.value)} placeholder="Welcome team, hospitality, children's helper…"/></label>
     <label>Notes from the welcome card (optional)<textarea maxLength={1200} rows={3} value={note} onChange={e=>setNote(e.target.value)} placeholder="Best time to contact, preferred role… Do not record sensitive information."/></label>
-    {existing&&<p role="alert" className="church-admin-error">This person already has an open handoff to this team. Review the notification below.</p>}
+    {existing&&<p role="alert" className="church-admin-error">This person already has a ministry handoff for this team. Review or reopen the existing record instead of creating a duplicate.</p>}
     <button className="salt-button salt-button--dark" type="submit" disabled={busy||existing}>{busy?"Saving…":"Send ministry handoff"}</button>
    </form>
   </section>
