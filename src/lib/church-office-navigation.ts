@@ -5,6 +5,7 @@ export const officeDestinations:OfficeDestination[]=[
  {name:"People & Families",href:"/admin/people",category:"People",description:"Find a person, update details, and manage households.",keywords:"members directory contact household families"},
  {name:"Import People",href:"/admin/people/import",category:"People",description:"Add multiple people from a spreadsheet.",keywords:"csv upload bulk import"},
  {name:"Volunteer Teams",href:"/admin/ministries",category:"Volunteers",description:"Manage ministries, team members, and assignments.",keywords:"ministries teams participation shifts"},
+ {name:"Ministry Handoffs",href:"/admin/ministry-handoffs",category:"Volunteers",description:"Send welcome-card volunteer interests to ministry teams and track follow-up.",keywords:"welcome cards volunteer notification ministry handoff team follow up"},
  {name:"Volunteer Calendar",href:"/admin/volunteer-planner",category:"Volunteers",description:"Schedule people by month and print volunteer rosters.",keywords:"monthly planner calendar schedule pdf"},
  {name:"Hospitality Supplies",href:"/admin/hospitality-inventory",category:"Hospitality",description:"Track coffee, cups, restroom supplies, and shopping needs.",keywords:"hospitality inventory stock coffee cups lids toilet paper shopping supplies"},
  {name:"Volunteer Requests",href:"/admin/volunteers",category:"Volunteers",description:"Review people who have offered to volunteer.",keywords:"applications interests inquiries"},
