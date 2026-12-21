@@ -1,5 +1,5 @@
 import {NextRequest,NextResponse} from "next/server";
-import {ACCESS_COOKIE,sameOrigin} from "@/lib/event-admin";
+import {officeSession,sameOrigin} from "@/lib/event-admin";
 import {publicApiUrl,publicHeaders} from "@/lib/church-events";
 import {validateCareMutation,uuid,type CareRole,type CareCase} from "@/lib/pastoral-care";
 const headers={"Cache-Control":"private, no-store"};
@@ -13,13 +13,11 @@ async function read(token:string,table:string,select:string,filters:Record<strin
  const rows:unknown=await res.json(); if(!Array.isArray(rows))throw Error("Unavailable"); return rows;
 }
 async function session(req:NextRequest):Promise<{token:string;role:CareRole}|null>{
- const token=req.cookies.get(ACCESS_COOKIE)?.value; const url=publicApiUrl("/auth/v1/user");
- if(!token||!url)return null;
+ const office=await officeSession(req);
+ if(!office)return null;
+ const {token,access}=office;
  try{
-  const res=await fetch(url,{headers:publicHeaders(token),cache:"no-store",signal:AbortSignal.timeout(10000)});
-  if(!res.ok)return null;
-  const user=await res.json(); if(!uuid(user.id))return null;
-  const rows=await read(token,"pastoral_care_users","role",{user_id:"eq."+user.id,limit:"1"});
+  const rows=await read(token,"pastoral_care_users","role",{user_id:"eq."+access.user_id,limit:"1"});
   const role=rows[0]?.role;
   return role==="pastor"||role==="caregiver"?{token,role}:null;
  }catch{return null;}

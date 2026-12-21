@@ -4,17 +4,20 @@ import {usePathname} from "next/navigation";
 import {useState} from "react";
 import {workspaces} from "@/lib/church-office-workspaces";
 import {useChurchWorkspace,WorkspacePicker} from "@/components/admin/workspace-picker";
+import {useOfficeAccess} from "./use-office-access";
+import {canOpen,officeRoles} from "@/lib/church-office-access";
 import type {ReactNode} from "react";
 
 import {officeDestinations,officeCategories,officeVisible} from "@/lib/church-office-navigation";
 export function AdminShell({children}:{children:ReactNode}){
  const pathname=usePathname();
+ const {access,loading}=useOfficeAccess();
  const workspacePreference=useChurchWorkspace(pathname!=="/admin");
  const [allTools,setAllTools]=useState(false);
  const [navSearch,setNavSearch]=useState("");
  const allowed=workspaces[workspacePreference.workspace].navigation as readonly string[];
  const needle=navSearch.trim().toLowerCase();
- const visibleRoutes=officeDestinations.filter(r=>(allTools||officeVisible(r,allowed))&&(!needle||(r.name+" "+r.description+" "+r.keywords).toLowerCase().includes(needle)));
+ const visibleRoutes=officeDestinations.filter(r=>canOpen(access,r.href)&&(allTools||officeVisible(r,allowed)||access?.role!=="system_admin")&&(!needle||(r.name+" "+r.description+" "+r.keywords).toLowerCase().includes(needle)));
  const isGiving=pathname==="/admin/giving";
  const active=officeDestinations.find(r=>r.href===(pathname==="/admin/bulletins"?"/admin/sunday":pathname)||r.href!=="/admin"&&pathname.startsWith(r.href+"/"));
  const title=pathname==="/admin/bulletins"?"Sunday Publishing / Bulletin Editor":isGiving?"Giving & Donations":pathname.startsWith("/admin/households/")?"Household Profile":pathname.startsWith("/admin/people/")?"Person Profile":active?.name||"Church Office";
@@ -32,10 +35,10 @@ export function AdminShell({children}:{children:ReactNode}){
     </span>
     <span><strong>Church Office</strong><small>Salt &amp; Light Church</small></span>
    </Link>
-   <div className="church-backoffice-view"><WorkspacePicker compact workspace={workspacePreference.workspace} onChange={workspacePreference.choose} saving={workspacePreference.saving}/>{workspacePreference.error&&<small role="alert">{workspacePreference.error}</small>}</div>
+   {access&&<div className="church-backoffice-view"><small>{officeRoles[access.role]}</small><WorkspacePicker compact workspace={workspacePreference.workspace} onChange={workspacePreference.choose} saving={workspacePreference.saving}/>{workspacePreference.error&&<small role="alert">{workspacePreference.error}</small>}</div>}
    <label className="church-office-nav-search">Find a page<input type="search" placeholder="Search church tools…" value={navSearch} onChange={e=>setNavSearch(e.target.value)}/></label>
    <nav aria-label="Church Office navigation">
-    {officeCategories.map(category=><div key={category} className="church-backoffice-nav-section">
+    {officeCategories.filter(category=>visibleRoutes.some(r=>r.category===category)).map(category=><div key={category} className="church-backoffice-nav-section">
      {category!=="Home"&&<p className="church-backoffice-nav-label">{category}</p>}
      {visibleRoutes.filter(r=>r.category===category).map(r=><Link key={r.href} href={r.href} aria-current={active?.href===r.href?"page":undefined} className={"church-backoffice-nav-link"+(active?.href===r.href?" is-current":"")}>{r.name}</Link>)}
     </div>)}
@@ -52,8 +55,9 @@ export function AdminShell({children}:{children:ReactNode}){
     <div className="church-backoffice-context"><Link href="/admin">Church Office</Link><span aria-hidden="true">/</span><span aria-current="page">{title}</span></div>
     <div className="church-backoffice-top-actions"><Link href="/admin">Home</Link><Link href="/admin/help">Help</Link><Link href="/" target="_blank" rel="noopener noreferrer">View website ↗</Link></div>
    </header>
-   <div className="church-backoffice-content">{children}</div>
+   <div className="church-backoffice-content">{pathname==="/admin"||pathname==="/admin/help"||canOpen(access,pathname)?children:loading?<p role="status">Checking permissions…</p>:<main className="church-admin-page"><section className="church-admin-panel"><h1>Access restricted</h1><p>Your Church Office role does not allow this area, or you are not signed in.</p><Link href="/admin">Return to Church Office</Link></section></main>}</div>
    <footer className="church-backoffice-footer">Salt &amp; Light Church · Private staff workspace · <Link href="/admin/help">Help</Link></footer>
   </div>
  </div>;
 }
+

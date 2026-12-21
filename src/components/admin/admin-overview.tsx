@@ -7,6 +7,8 @@ import {longDate} from "@/lib/bulletins";
 import {workspaces} from "@/lib/church-office-workspaces";
 import {officeDestinations,officeVisible} from "@/lib/church-office-navigation";
 import {ChurchTaskCenter} from "@/components/admin/church-task-center";
+import {useOfficeAccess} from "./use-office-access";
+import {canOpen,officeRoles} from "@/lib/church-office-access";
 import {useChurchWorkspace,WorkspacePicker} from "@/components/admin/workspace-picker";
 
 type Overview={upcomingEvents:number;activeRegistrations:number;newInquiries:number;openVolunteers:number;upcoming:{id:string;title:string;starts_at:string;location:string}[]};
@@ -36,6 +38,7 @@ async function request(url:string,init?:RequestInit){
  return data;
 }
 export function AdminOverview(){
+ const {access}=useOfficeAccess();
  const [ready,setReady]=useState(false),[signedIn,setSignedIn]=useState(false);
  const [data,setData]=useState<Overview|null>(null),[bulletins,setBulletins]=useState<Bulletin[]>([]);
  const [bulletinError,setBulletinError]=useState(false),[today,setToday]=useState("");
@@ -65,7 +68,7 @@ export function AdminOverview(){
  async function signIn(e:FormEvent<HTMLFormElement>){
   e.preventDefault();setBusy(true);setError("");
   try{await request("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(login)});
-   await refresh();setLogin({email:"",password:""});}
+   await refresh();window.dispatchEvent(new Event("church-office-access-changed"));setLogin({email:"",password:""});}
   catch(reason){setError(reason instanceof Error?reason.message:"Sign in failed.");}
   finally{setBusy(false)}
  }
@@ -77,15 +80,15 @@ export function AdminOverview(){
  }
  async function signOut(){
   setBusy(true);try{await request("/api/admin/logout",{method:"POST"});}catch{}
-  setData(null);setBulletins([]);setSignedIn(false);setBusy(false);setError("");
+  window.dispatchEvent(new Event("church-office-access-changed"));setData(null);setBulletins([]);setSignedIn(false);setBusy(false);setError("");
  }
  const recentBulletins=useMemo(()=>[...bulletins].sort((a,b)=>b.sunday_date.localeCompare(a.sunday_date)||b.updated_at.localeCompare(a.updated_at)),[bulletins]);
  const drafts=recentBulletins.filter(b=>b.status==="draft");
  const published=recentBulletins.filter(b=>b.status==="published");
  const pastCount=recentBulletins.filter(b=>today&&b.sunday_date<today).length;
  const search=toolSearch.trim().toLowerCase();
- const allowedPages=activeWorkspace.navigation as readonly string[];
- const visibleGroups=groups.map(group=>({...group,tools:group.tools.filter(tool=>officeVisible(officeDestinations.find(d=>d.href===tool.href)??{name:tool.name,href:tool.href,category:"",description:"",keywords:""},allowedPages)&&(!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search)))})).filter(group=>group.tools.length);
+ const allowedPages=officeDestinations.filter(d=>canOpen(access,d.href)&&(access?.role!=="system_admin"||(activeWorkspace.navigation as readonly string[]).includes(d.href))).map(d=>d.href);
+ const visibleGroups=groups.map(group=>({...group,tools:group.tools.filter(tool=>canOpen(access,tool.href)&&officeVisible(officeDestinations.find(d=>d.href===tool.href)??{name:tool.name,href:tool.href,category:"",description:"",keywords:""},allowedPages)&&(!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search)))})).filter(group=>group.tools.length);
 
  const allQuickActions=[
   {label:"Open task center",href:"/admin/tasks",hint:"Church work"},
@@ -101,20 +104,20 @@ export function AdminOverview(){
   {label:"Manage announcements",href:"/admin/announcements",hint:"Communications"},
   {label:"Open media library",href:"/admin/media",hint:"Worship"}
  ];
- const quickActions=allQuickActions.filter(action=>(activeWorkspace.actions as readonly string[]).includes(action.href));
+ const quickActions=[...allQuickActions,{label:"Giving & Donations",href:"/admin/giving",hint:"Finance"},{label:"Pastoral Care",href:"/admin/pastoral-care",hint:"Pastoral care"},{label:"Staff Access",href:"/admin/staff-access",hint:"Administration"}].filter(action=>allowedPages.includes(action.href));
 
  const visibleMetrics=[
   {label:"Upcoming events",number:data?.upcomingEvents,detail:"Published events",href:"/admin/events"},
   {label:"Active registrations",number:data?.activeRegistrations,detail:"Not cancelled",href:"/admin/events"},
   {label:"New inquiries",number:data?.newInquiries,detail:"Awaiting review",href:"/admin/inquiries"},
   {label:"Volunteer follow-ups",number:data?.openVolunteers,detail:"Need a response",href:"/admin/volunteers"}
- ].filter(metric=>(activeWorkspace.navigation as readonly string[]).includes(metric.href));
+ ].filter(metric=>allowedPages.includes(metric.href));
  return <div className="church-admin-wrap church-office">
   {!ready?<section className="church-admin-panel"><p role="status">Checking Church Office access…</p></section>:!signedIn?
   <div className="church-office-signin">
    <div className="church-office-signin-intro"><p className="church-office-kicker">SALT &amp; LIGHT CHURCH</p><h1>Church Office</h1>
     <p>A private place for your team to manage people, events, volunteers, communications and Sunday services.</p></div>
-   <section className="church-admin-panel"><h2>Staff sign in</h2><p>Use your approved church administrator account.</p>
+   <section className="church-admin-panel"><h2>Staff sign in</h2><p>Use your approved individual Church Office account.</p>
     <form className="church-event-form" onSubmit={signIn}>
      <label>Email<input type="email" autoComplete="username" required value={login.email} onChange={e=>setLogin({...login,email:e.target.value})}/></label>
      <label>Password<input type="password" autoComplete="current-password" required value={login.password} onChange={e=>setLogin({...login,password:e.target.value})}/></label>
@@ -131,16 +134,16 @@ export function AdminOverview(){
     <nav aria-label="All your tools">
      <a href="#office-overview">Home</a>
      <Link href="/admin/help">Help & How-To</Link>
-     <Link href="/admin/tasks">Task center</Link>
+     {canOpen(access,"/admin/tasks")&&<Link href="/admin/tasks">Task center</Link>}
      {visibleGroups.map(group=><a href={"#office-"+group.id} key={group.id}>{group.title}</a>)}
-     {(activeWorkspace.navigation as readonly string[]).includes("/admin/sunday")&&<a href="#office-bulletins">Sunday bulletins</a>}
+     {allowedPages.includes("/admin/sunday")&&<a href="#office-bulletins">Sunday bulletins</a>}
      {workspacePreference.workspace==="all"&&<a href="#office-giving">Giving — on hold</a>}
     </nav>
     <div className="church-office-sidebar-note"><strong>Website editing is restricted</strong><p>This workspace manages church operations, not the public website design or content.</p></div>
    </aside>
    <div className="church-office-main">
     <header className="church-office-topbar" id="office-overview">
-     <div><p className="church-office-kicker">SALT &amp; LIGHT · PRIVATE STAFF DASHBOARD</p><h1>{workspacePreference.workspace==="all"?"Church Office":activeWorkspace.label}</h1>
+     <div><p className="church-office-kicker">SALT &amp; LIGHT · PRIVATE STAFF DASHBOARD</p><h1>{access?officeRoles[access.role]:"Church Office"}</h1>
       <p>{activeWorkspace.intro}</p></div>
      <div className="church-office-top-actions">
       <button type="button" disabled={busy} onClick={reload}>{busy?"Refreshing…":"Refresh data"}</button>
@@ -150,7 +153,7 @@ export function AdminOverview(){
     </header>
     {error&&<p role="alert" className="church-admin-error">{error}</p>}
     <section className="church-office-workspace-intro" aria-label="Your Church Office workspace"><div><p className="church-office-kicker">YOUR HOME SCREEN</p><h2>Your ministry workspace</h2><p>Choose the tools most relevant to your responsibilities. Your view is saved to your account. This is a display preference, not an access permission.</p></div><div><WorkspacePicker workspace={workspacePreference.workspace} onChange={workspacePreference.choose} saving={workspacePreference.saving}/>{workspacePreference.loading&&<small>Loading your saved view…</small>}{workspacePreference.error&&<small role="alert">{workspacePreference.error}</small>}</div></section>
-    <ChurchTaskCenter compact workspace={workspacePreference.workspace}/>
+    {canOpen(access,"/admin/tasks")&&<ChurchTaskCenter compact workspace={workspacePreference.workspace}/>}
     {visibleMetrics.length>0&&<section aria-label="Church activity at a glance" className="church-office-metrics">
      {visibleMetrics.map(metric=><Link className="church-office-metric" href={metric.href} key={metric.label}>
       <span>{metric.label}</span><strong>{metric.number??"—"}</strong><small>{metric.detail}</small>
@@ -179,8 +182,8 @@ export function AdminOverview(){
       </div>)
      }
     </section>
-    {((activeWorkspace.navigation as readonly string[]).includes("/admin/sunday")||(activeWorkspace.navigation as readonly string[]).includes("/admin/events"))&&<div className="church-office-lower-grid">
-     {(activeWorkspace.navigation as readonly string[]).includes("/admin/sunday")&&<section className="church-office-section" id="office-bulletins">
+    {(allowedPages.includes("/admin/sunday")||allowedPages.includes("/admin/events"))&&<div className="church-office-lower-grid">
+     {allowedPages.includes("/admin/sunday")&&<section className="church-office-section" id="office-bulletins">
       <div className="church-office-section-heading"><div><p className="church-office-kicker">SUNDAY PREPARATION</p><h2>Bulletin desk</h2></div>
        <Link href="/admin/sunday" className="church-office-small-button">Sunday Publishing</Link></div>
       <div className="church-office-bulletin-stats">
@@ -195,7 +198,7 @@ export function AdminOverview(){
        </Link>)}</div>}
       <Link href="/admin/sunday" className="church-office-text-link">Open Sunday Service →</Link>
      </section>}
-     {(activeWorkspace.navigation as readonly string[]).includes("/admin/events")&&<section className="church-office-section">
+     {allowedPages.includes("/admin/events")&&<section className="church-office-section">
       <div className="church-office-section-heading"><div><p className="church-office-kicker">COMING UP</p><h2>Next events</h2></div><Link href="/admin/events" className="church-office-text-link">All events →</Link></div>
       {!data?.upcoming.length?<p>No published upcoming events.</p>:
        <div className="church-office-mini-list">{data.upcoming.map(event=><Link key={event.id} href="/admin/events">

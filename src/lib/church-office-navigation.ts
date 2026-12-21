@@ -15,9 +15,11 @@ export const officeDestinations:OfficeDestination[]=[
  {name:"Announcements",href:"/admin/announcements",category:"Communication",description:"Create and manage church announcements.",keywords:"news notice calendar"},
  {name:"Messages",href:"/admin/inquiries",category:"Communication",description:"Respond to messages submitted from the website.",keywords:"contact visitor follow up inbox"},
  {name:"Media Library",href:"/admin/media",category:"Communication",description:"Find approved church images and uploads.",keywords:"pictures photos files"},
+ {name:"Giving & Donations",href:"/admin/giving",category:"Administration",description:"Restricted finance area (giving setup is pending).",keywords:"finance giving donations treasurer"},
+ {name:"Staff Access",href:"/admin/staff-access",category:"Administration",description:"Manage individual staff roles and access.",keywords:"roles users permissions staff access"},
  {name:"Help & How-To",href:"/admin/help",category:"Help",description:"Step-by-step instructions for common Church Office tasks.",keywords:"guide instructions training support"}
 ];
-export const officeCategories=["Home","People","Volunteers","Hospitality","Services & Events","Communication","Help"] as const;
+export const officeCategories=["Home","People","Volunteers","Hospitality","Services & Events","Communication","Administration","Help"] as const;
 export function officeVisible(destination:OfficeDestination,allowed:readonly string[]){
  return destination.href==="/admin"||destination.href==="/admin/help"||allowed.includes(destination.href)||
  (destination.href==="/admin/people/import"&&allowed.includes("/admin/people"));

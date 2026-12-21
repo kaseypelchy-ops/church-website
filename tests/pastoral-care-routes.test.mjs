@@ -25,11 +25,11 @@ test("pastoral API fails closed for unauthenticated, unrostered, and cross-origi
  assert.equal((await route.GET(req("GET"))).status,403);assert.equal(fetch.mock.callCount(),2);
 });
 test("caregiver cannot POST private notes or PATCH prayer state even with valid session",async t=>{
- const fetch=t.mock.method(globalThis,"fetch",async url=>new URL(url).pathname==="/auth/v1/user"?Response.json({id:user}):Response.json([{role:"caregiver"}]));
+ const fetch=t.mock.method(globalThis,"fetch",async url=>new URL(url).pathname==="/auth/v1/user"?Response.json({id:user}):new URL(url).pathname.endsWith("/church_office_access")?Response.json([{user_id:user,role:"caregiver",active:true,pastoral_test_access:false}]):Response.json([{role:"caregiver"}]));
  const route=admin();
  assert.equal((await route.POST(req("POST",{kind:"note",case_id:user,body:"private"}))).status,400);
  assert.equal((await route.PATCH(req("PATCH",{kind:"prayer",id:user,status:"closed"}))).status,400);
- assert.equal(fetch.mock.callCount(),4);
+ assert.equal(fetch.mock.callCount(),6);
 });
 test("prayer submission uses only allowlisted fields and never returns request data",async t=>{
  const fetch=t.mock.method(globalThis,"fetch",async (url,options)=>{

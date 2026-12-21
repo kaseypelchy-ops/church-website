@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import {FormEvent,useCallback,useEffect,useMemo,useState} from "react";
+import {useOfficeAccess} from "./use-office-access";
+import {allowed} from "@/lib/church-office-access";
 import {useRouter} from "next/navigation";
 type Household={id:string;name:string;email:string;phone:string;address_line1:string;address_line2:string;city:string;state:string;postal_code:string;active:boolean};
 type Person={id:string;household_id:string|null;first_name:string;last_name:string;email:string;phone:string;person_status:"visitor"|"regular"|"member"|"inactive";household_role:"primary"|"spouse"|"member"|"other";communication_opt_in:boolean;archived:boolean};
@@ -13,6 +15,7 @@ async function api(url:string,options?:RequestInit){
  return body;
 }
 export function PeopleAdmin(){
+ const {access}=useOfficeAccess();const editable=allowed(access,"people_write");
  const router=useRouter();
  const [people,setPeople]=useState<Person[]>([]),[households,setHouseholds]=useState<Household[]>([]);
  const [state,setState]=useState<"loading"|"ready"|"unauthorized"|"error">("loading");
@@ -51,7 +54,7 @@ export function PeopleAdmin(){
  return <div className="church-admin-wrap">
  <header className="church-admin-header"><p className="eyebrow dark">SALT &amp; LIGHT CHURCH OFFICE</p><h1>Members &amp; Households</h1>
  <p>Private church directory for adult members, visitors, and family connections. This information is not published to the website.</p></header>
- <div className="church-admin-toolbar"><Link href="/admin">← Church administration</Link><Link href="/admin/people/import">Import congregation CSV →</Link></div>
+ <div className="church-admin-toolbar"><Link href="/admin">← Church administration</Link>{editable&&<Link href="/admin/people/import">Import congregation CSV →</Link>}</div>
  {state==="loading"?<section className="church-admin-panel"><p role="status">Checking directory access…</p></section>:
  state==="unauthorized"?<section className="church-admin-panel"><h2>Administrator access required</h2><p>Sign in from Church Administration to manage the directory.</p><Link href="/admin">Church administration</Link></section>:
  state==="error"?<section className="church-admin-panel"><h2>Directory unavailable</h2><p role="alert">{error}</p></section>:<>
@@ -60,7 +63,7 @@ export function PeopleAdmin(){
  <button type="button" onClick={()=>{setTab("households");setQuery("");setError("");setNotice("")}} aria-pressed={tab==="households"}>Households ({households.filter(h=>h.active).length})</button></div>
  <p className="church-form-hint">Do not enter children&apos;s profiles, medical information, private counseling notes, or giving amounts in this directory.</p>
  </section>
- {tab==="people"?<section className="church-admin-panel">
+ {editable&&(tab==="people"?<section className="church-admin-panel">
  <h2>{personId?"Edit person":"Add a person"}</h2><form className="church-event-form" onSubmit={e=>save(e,"people")}>
  <label>First name<input required maxLength={80} value={person.first_name} onChange={e=>setPerson({...person,first_name:e.target.value})}/></label>
  <label>Last name<input required maxLength={80} value={person.last_name} onChange={e=>setPerson({...person,last_name:e.target.value})}/></label>
@@ -88,7 +91,7 @@ export function PeopleAdmin(){
  <label>ZIP / postal code<input maxLength={20} value={household.postal_code} onChange={e=>setHousehold({...household,postal_code:e.target.value})}/></label>
  <label><input type="checkbox" checked={household.active} onChange={e=>setHousehold({...household,active:e.target.checked})}/> Active household</label>
  <div className="church-admin-toolbar"><button type="submit" className="salt-button salt-button--dark" disabled={busy}>{busy?"Saving…":householdId?"Update household":"Add household"}</button>
- {householdId&&<button type="button" onClick={()=>{setHousehold({...emptyHousehold});setHouseholdId(null)}}>Cancel edit</button>}</div></form></section>}
+ {householdId&&<button type="button" onClick={()=>{setHousehold({...emptyHousehold});setHouseholdId(null)}}>Cancel edit</button>}</div></form></section>)}
  {notice&&<section className="church-admin-panel"><p role="status">{notice}</p></section>}
  {error&&<section className="church-admin-panel"><p role="alert">{error}</p></section>}
  <section className="church-admin-panel"><div className="church-admin-toolbar"><h2>{tab==="people"?"People directory":"Households"}</h2>
@@ -96,11 +99,11 @@ export function PeopleAdmin(){
  {tab==="people"?matches.length===0?<p>No matching people yet.</p>:<div className="church-admin-bulletin-list">{matches.map(p=><article className="church-admin-bulletin-row" key={p.id}><div>
  <strong>{p.first_name} {p.last_name}</strong><p>{p.person_status}{p.archived?" · Archived":""}{p.household_id?" · "+(households.find(h=>h.id===p.household_id)?.name||"Household not found"):""}</p>
  <small>{[p.email,p.phone].filter(Boolean).join(" · ")||"No contact details"}</small></div>
- <div className="church-directory-row-actions"><Link href={"/admin/people/"+encodeURIComponent(p.id)}>View profile →</Link><button type="button" onClick={()=>editPerson(p)} aria-label={"Edit "+p.first_name+" "+p.last_name}>Edit</button></div></article>)}</div>:
+ <div className="church-directory-row-actions"><Link href={"/admin/people/"+encodeURIComponent(p.id)}>View profile →</Link>{editable&&<button type="button" onClick={()=>editPerson(p)} aria-label={"Edit "+p.first_name+" "+p.last_name}>Edit</button>}</div></article>)}</div>:
  householdMatches.length===0?<p>No matching households yet.</p>:<div className="church-admin-bulletin-list">{householdMatches.map(h=><article className="church-admin-bulletin-row" key={h.id}><div>
  <strong>{h.name}</strong><p>{people.filter(p=>p.household_id===h.id&&!p.archived).length} active people{!h.active?" · Inactive":""}</p>
  <small>{[h.city,h.state,h.email,h.phone].filter(Boolean).join(" · ")||"No contact details"}</small></div>
- <div className="church-directory-row-actions"><Link href={"/admin/households/"+encodeURIComponent(h.id)}>Open household →</Link><button type="button" onClick={()=>editHousehold(h)} aria-label={"Edit "+h.name}>Edit</button></div></article>)}</div>}
+ <div className="church-directory-row-actions"><Link href={"/admin/households/"+encodeURIComponent(h.id)}>Open household →</Link>{editable&&<button type="button" onClick={()=>editHousehold(h)} aria-label={"Edit "+h.name}>Edit</button>}</div></article>)}</div>}
  </section></>}
  </div>;
 }
