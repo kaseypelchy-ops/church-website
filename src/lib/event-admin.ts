@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { publicApiUrl, publicHeaders, supabaseConfigured } from "@/lib/church-events";
 
+import {allowed,routePermission,validOfficeRole,type OfficeAccess} from "@/lib/church-office-access";
+
 export const ACCESS_COOKIE = "salt_event_access";
 
 export function sameOrigin(request: NextRequest) {
@@ -13,30 +15,31 @@ export function sameOrigin(request: NextRequest) {
   }
 }
 
-export async function authorizedToken(request: NextRequest): Promise<string | null> {
-  const token = request.cookies.get(ACCESS_COOKIE)?.value;
-  if (!token || !supabaseConfigured()) return null;
-  const endpoint = publicApiUrl("/auth/v1/user");
-  if (!endpoint) return null;
-  try {
-    const response = await fetch(endpoint, { headers: publicHeaders(token), cache: "no-store" });
-    if (!response.ok) return null;
-    const user = (await response.json()) as { id?: string };
-    if (!user.id) return null;
-    // Only accounts explicitly added to event_admins are allowed in the editor.
-    const adminUrl = publicApiUrl("/rest/v1/event_admins");
-    if (!adminUrl) return null;
-    const check = new URL(adminUrl);
-    check.searchParams.set("select", "user_id");
-    check.searchParams.set("user_id", `eq.${user.id}`);
-    check.searchParams.set("limit", "1");
-    const adminResponse = await fetch(check, { headers: publicHeaders(token), cache: "no-store" });
-    if (!adminResponse.ok) return null;
-    const admins = (await adminResponse.json()) as { user_id: string }[];
-    return admins.length ? token : null;
-  } catch {
-    return null;
-  }
+export async function officeSession(request: NextRequest): Promise<{token:string;access:OfficeAccess}|null> {
+  const token=request.cookies.get(ACCESS_COOKIE)?.value;
+  if(!token||!supabaseConfigured())return null;
+  const endpoint=publicApiUrl("/auth/v1/user");
+  if(!endpoint)return null;
+  try{
+    const response=await fetch(endpoint,{headers:publicHeaders(token),cache:"no-store",signal:AbortSignal.timeout(10000)});
+    if(!response.ok)return null;
+    const user=await response.json() as {id?:string};
+    if(!user.id)return null;
+    const base=publicApiUrl("/rest/v1/church_office_access");
+    if(!base)return null;
+    const url=new URL(base);url.searchParams.set("select","user_id,display_name,role,active,pastoral_test_access");url.searchParams.set("user_id","eq."+user.id);url.searchParams.set("limit","1");
+    const res=await fetch(url,{headers:publicHeaders(token),cache:"no-store",signal:AbortSignal.timeout(10000)});
+    if(!res.ok)return null;
+    const rows=await res.json() as OfficeAccess[];
+    const access=rows[0];
+    return access?.user_id===user.id&&access.active===true&&validOfficeRole(access.role)?{token,access}:null;
+  }catch{return null;}
+}
+export async function authorizedToken(request:NextRequest):Promise<string|null>{
+  const session=await officeSession(request);const permission=routePermission(request.nextUrl.pathname,request.method);
+  // Sunday preparation can reuse public events/announcements; RLS still filters drafts.
+  const sundayLookup=request.method==="GET"&&["/api/admin/events","/api/admin/announcements"].includes(request.nextUrl.pathname)&&allowed(session?.access??null,"sunday");
+  return session&&permission&&(allowed(session.access,permission)||sundayLookup)?session.token:null;
 }
 
 export function authFailure() {
@@ -87,3 +90,4 @@ export function validateEvent(input: unknown): { value?: Record<string, unknown>
   if (item.registration_enabled && registration) return { error: "Use on-site registration or an external link, not both." };
   return { value: { title, description, category, location, starts_at: starts.toISOString(), ends_at: ends?.toISOString() ?? null, status: item.status, registration_url: registration, registration_enabled: item.registration_enabled } };
 }
+

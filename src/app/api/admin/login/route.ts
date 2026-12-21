@@ -22,8 +22,8 @@ export async function POST(request: NextRequest) {
   if (!session.access_token) return NextResponse.json({ error: "Unable to sign in." }, { status: 401 });
   const output = NextResponse.json({ ok: true });
   output.cookies.set(ACCESS_COOKIE, session.access_token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/api/admin", maxAge: Math.min(session.expires_in ?? 3600, 3600) });
-  // Confirm the user is in the allowlisted event_admins table before accepting login.
+  // Confirm the user has an active Church Office role before accepting login.
   const check = new NextRequest(request.url, { headers: { cookie: `${ACCESS_COOKIE}=${session.access_token}` } });
-  if (!(await authorizedToken(check))) return NextResponse.json({ error: "This account is not approved as an event administrator." }, { status: 403 });
+  if (!(await authorizedToken(check))) return NextResponse.json({ error: "This account does not have active Church Office access." }, { status: 403 });
   return output;
 }
