@@ -7,6 +7,7 @@ export const metadata: Metadata = {
 
 import Image from "next/image";
 import { SiteButtonLink } from "@/components/ui/site-button";
+import { PrayerForm } from "@/components/contact/prayer-form";
 import { ContactForm } from "@/components/contact/contact-form";
 export default function ContactPage() {
  return <main className="interior-page">
@@ -20,7 +21,8 @@ export default function ContactPage() {
     <article><span>Location</span><strong>Port Allegany, Pennsylvania</strong></article></div>
   </section>
   <section className="contact-form-section"><div className="contact-form-heading"><p className="eyebrow dark">SEND A MESSAGE</p>
-   <h2>How can we help?</h2><p>Send your question or message to the church team. Church staff will review it privately.</p></div><ContactForm/></section>
+   <h2>How can we help?</h2><p>Send general questions or messages to the church team. For sensitive prayer requests, use the dedicated <a href="#prayer">pastoral prayer form</a> below.</p></div><ContactForm/></section>
+  <section className="contact-form-section" id="prayer"><div className="contact-form-heading"><p className="eyebrow dark">PRAYER</p><h2>How can we pray for you?</h2><p>Share a request directly with pastoral staff.</p></div><PrayerForm/></section>
   <section className="contact-next-steps"><div><p className="eyebrow">NEW HERE?</p><h2>Your next step can be<span>as simple as showing up.</span></h2></div>
    <div><p>If you&apos;re thinking about visiting Salt & Light, our Plan Your Visit page covers Sunday times, Children&apos;s Church, what to expect, and how to get connected.</p>
    <SiteButtonLink href="/visit" variant="light">Plan Your Visit</SiteButtonLink></div></section>
