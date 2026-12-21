@@ -3,6 +3,7 @@ export const officeDestinations:OfficeDestination[]=[
  {name:"Task Center",href:"/admin/tasks",category:"Home",description:"See all pending church work and staff follow-ups.",keywords:"tasks to do work operations checklist due dates"},
  {name:"Home",href:"/admin",category:"Home",description:"Start your day, see updates, and find your next task.",keywords:"dashboard start overview"},
  {name:"People & Families",href:"/admin/people",category:"People",description:"Find a person, update details, and manage households.",keywords:"members directory contact household families"},
+ {name:"Pastoral Care",href:"/admin/pastoral-care",category:"People",description:"Restricted pastoral care and prayer requests.",keywords:"pastor care prayer visits follow-up"},
  {name:"Import People",href:"/admin/people/import",category:"People",description:"Add multiple people from a spreadsheet.",keywords:"csv upload bulk import"},
  {name:"Volunteer Teams",href:"/admin/ministries",category:"Volunteers",description:"Manage ministries, team members, and assignments.",keywords:"ministries teams participation shifts"},
  {name:"Ministry Handoffs",href:"/admin/ministry-handoffs",category:"Volunteers",description:"Send welcome-card volunteer interests to ministry teams and track follow-up.",keywords:"welcome cards volunteer notification ministry handoff team follow up"},
@@ -21,3 +22,4 @@ export function officeVisible(destination:OfficeDestination,allowed:readonly str
  return destination.href==="/admin"||destination.href==="/admin/help"||allowed.includes(destination.href)||
  (destination.href==="/admin/people/import"&&allowed.includes("/admin/people"));
 }
+

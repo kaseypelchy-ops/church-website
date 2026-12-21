@@ -163,8 +163,8 @@ export default function GetInvolvedPage() {
             people to share what they are going through.
           </p>
 
-          <SiteButtonLink href="/contact" variant="light">
-            Contact the Church
+          <SiteButtonLink href="/contact#prayer" variant="light">
+            Submit a prayer request
           </SiteButtonLink>
         </div>
       </section>
