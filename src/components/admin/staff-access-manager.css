@@ -1,0 +1,95 @@
+/* Staff Access: account directory, editor, role reference and audit history. */
+.church-backoffice-content .staff-access{max-width:1280px!important}
+.staff-access .staff-page-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 24px}
+.staff-page-heading h1{font:600 clamp(1.8rem,3vw,2.55rem)/1.15 var(--font-sans),Arial,sans-serif;color:#17352d;margin:0 0 7px;letter-spacing:-.035em}
+.staff-page-heading p{font-size:14px;color:#52685d;margin:0}
+.staff-add{white-space:nowrap}
+.staff-section-nav{display:flex;align-items:center;gap:22px;border-bottom:1px solid #cfd8d1;overflow-x:auto;margin-bottom:20px}
+.staff-access .staff-section-nav button{border:0!important;border-radius:0!important;background:transparent!important;padding:12px 2px 13px!important;color:#53675a!important;min-height:44px;white-space:nowrap;font-size:13px;display:flex;gap:7px;align-items:center;border-bottom:3px solid transparent!important}
+.staff-access .staff-section-nav button[aria-pressed="true"]{border-bottom-color:#1d4b36!important;color:#163d2b!important}
+.staff-tab-count{font-size:11px;line-height:1.4;padding:1px 6px;border-radius:4px;background:#e7ede7;color:#32543e}
+.church-backoffice-content .staff-access .church-admin-panel{padding:20px 22px;margin:0 0 20px;background:#fffdfa;border-radius:10px}
+.staff-access .staff-panel-heading,.staff-access .staff-editor-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.church-backoffice-content .staff-access .church-admin-panel h2{font:650 17px/1.3 var(--font-sans),Arial,sans-serif;letter-spacing:-.015em;margin:0 0 5px}
+.staff-panel-heading p,.staff-editor-heading p{font-size:13px!important;color:#64736a;margin:0}
+.staff-filters{display:grid;grid-template-columns:minmax(160px,1.7fr) minmax(125px,1fr) minmax(115px,.8fr);gap:12px;margin:0 0 18px}
+.staff-filters label,.staff-field-grid label{display:grid;gap:6px;font-size:12px;font-weight:650;color:#344e3e;align-content:start;min-width:0}
+.staff-filters input,.staff-filters select,.staff-field-grid input,.staff-field-grid select{width:100%;min-width:0}
+.staff-table-scroll{overflow-x:auto;border:1px solid #e0e7de;border-radius:8px}
+.staff-access .staff-table{min-width:660px;table-layout:auto}
+.church-backoffice-content .staff-table th{background:#f0f3ef;color:#53675a;font:650 11px/1.3 var(--font-sans),Arial,sans-serif;letter-spacing:.015em;white-space:nowrap}
+.church-backoffice-content .staff-table :is(th,td){padding:13px 14px;vertical-align:top;border-bottom:1px solid #e5eae2;text-align:left}
+.church-backoffice-content .staff-table tbody tr:last-child td{border-bottom:0}
+.staff-table th:first-child{width:33%}
+.staff-table th:nth-child(2){width:34%}
+.staff-table th:nth-child(3){width:13%}
+.staff-name{display:block;font-size:13px;line-height:1.45;color:#1f3e2c}
+.staff-you{font-weight:400;color:#64736a}
+.staff-email{display:block;font-size:12px;color:#617269;overflow-wrap:anywhere;margin:3px 0}
+.staff-test-note{display:block;margin-top:7px;padding:6px 8px;border-radius:5px;background:#fff4dc;color:#714d14;line-height:1.5;font-size:11px;max-width:230px}
+.staff-role-tags{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0 0 4px}
+.staff-role-tag{display:inline-flex;align-items:center;max-width:100%;font-size:11px;line-height:1.4;font-weight:650;padding:4px 8px;border-radius:5px;background:#eaf0e9;color:#35533e;overflow-wrap:anywhere}
+.staff-role-sensitive{background:#f2e8d0;color:#6c501f}
+.staff-status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:4px 8px;border:1px solid #d9e4d9;border-radius:50px;font-size:11px;font-weight:650;background:#edf5ed;color:#285d36}
+.staff-status>span{width:6px;height:6px;border-radius:50%;background:currentColor}
+.staff-status.is-disabled{background:#f2f2ef;color:#6a706a;border-color:#e1e4de}
+.staff-row-actions{display:grid;gap:6px;justify-items:start;min-width:100px}
+.staff-access .staff-row-actions button{font-size:12px;min-height:34px;padding:7px 9px;white-space:nowrap;border-color:#d4dfd2;background:#fffdfa}
+.staff-access .staff-row-actions button:hover:not(:disabled){background:#e9f0e8}
+.staff-access .staff-row-actions .staff-revoke{color:#8d4c25;border-color:#e9c6a3;background:#fff6e9}
+.staff-result-count{font-size:12px!important;color:#627166;margin:12px 0 0}
+.staff-empty{padding:22px 10px;color:#63746a;text-align:center}
+.staff-editor{border-color:#a8bdae!important}
+.staff-editor:focus{outline:0}
+.staff-access .staff-editor-heading>button{min-height:34px;padding:6px 12px;font-size:12px;background:#fff}
+.staff-form{display:grid;gap:20px!important}
+.staff-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.staff-roles-fieldset{border:0;padding:0;margin:0;min-width:0}
+.staff-roles-fieldset legend{font-size:14px;font-weight:700;color:#294536;padding:0}
+.staff-roles-fieldset legend span{font-size:11px;font-weight:600;color:#566b5c;margin-left:8px}
+.staff-roles-fieldset>p{margin:5px 0 12px}
+.staff-role-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.church-backoffice-content .staff-form label.staff-role-choice{display:flex;align-items:flex-start;gap:10px;width:100%;max-width:none;border:1px solid #d8e1d7;border-radius:7px;padding:12px;cursor:pointer;background:#fff;min-height:76px}
+.church-backoffice-content .staff-form label.staff-role-choice.selected{background:#f1f7ef;border-color:#709477}
+.church-backoffice-content .staff-form label.staff-role-choice input{margin-top:3px}
+.staff-role-choice strong{font-size:13px;color:#254b35;display:block}
+.staff-role-choice small{display:block;font-weight:400;margin-top:3px;line-height:1.45}
+.staff-editor-footer{display:flex;gap:9px;justify-content:flex-end;border-top:1px solid #e1e7df;padding-top:16px}
+.staff-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.staff-reference-card{border:1px solid #dde5db;border-radius:8px;padding:16px;background:#fff}
+.church-backoffice-content .staff-reference-card h3{font:650 14px/1.4 var(--font-sans),Arial,sans-serif!important;margin:0 0 6px!important}
+.staff-reference-card p{font-size:13px!important;color:#607166;margin:0 0 12px}
+.staff-reference-card summary{font-size:12px;font-weight:650;cursor:pointer;color:#315b40}
+.staff-reference-card details[open] .staff-role-tags{margin:10px 0 0}
+.staff-history-list{display:grid;gap:0}
+.staff-history-item{display:grid;grid-template-columns:minmax(150px,1fr) minmax(250px,2fr);gap:16px;padding:14px 0;border-top:1px solid #e0e7df}
+.staff-history-person strong,.staff-history-person small{display:block}
+.staff-history-person strong{font-size:13px}
+.staff-history-person small{margin-top:4px;overflow-wrap:anywhere}
+.staff-history-change{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.staff-history-change>div{min-width:0;flex:1}
+.staff-history-change small{display:block;margin-bottom:4px;font-size:11px!important}
+.staff-change-arrow{color:#6b7d6b;margin-top:23px}
+@media(max-width:920px){.staff-filters{grid-template-columns:1fr 1fr}.staff-filters label:first-child{grid-column:1/-1}}
+@media(max-width:600px){
+ .church-backoffice-content .staff-access .church-admin-panel{padding:16px 14px}
+ .staff-section-nav{gap:15px}
+ .staff-page-heading h1{font-size:1.85rem}
+ .staff-page-heading p{font-size:13px}
+ .staff-role-choices,.staff-field-grid,.staff-reference-grid,.staff-history-item{grid-template-columns:1fr}
+ .staff-history-change{flex-wrap:nowrap}
+ .staff-table-scroll{overflow:visible;border:0}
+ .staff-access .staff-table{min-width:0;display:block}
+ .staff-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .staff-table tbody{display:grid;gap:10px}
+ .staff-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;background:white;border:1px solid #dce4da;border-radius:8px;padding:12px;gap:8px 10px}
+ .church-backoffice-content .staff-table td{display:block;border:0!important;padding:0;min-width:0}
+ .staff-table td:first-child{grid-column:1;grid-row:1}
+ .staff-table td:nth-child(2){grid-column:1/-1;grid-row:2}
+ .staff-table td:nth-child(3){grid-column:2;grid-row:1;align-self:start}
+ .staff-table td:last-child{grid-column:1/-1;grid-row:3}
+ .staff-row-actions{display:flex;flex-wrap:wrap}
+ .staff-test-note{max-width:none}
+ .staff-status{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.staff-access *{scroll-behavior:auto!important}}
