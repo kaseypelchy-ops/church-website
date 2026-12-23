@@ -35,7 +35,6 @@ before(async()=>{
   const source=(await readFile(new URL(file,root),"utf8")).replace("create extension if not exists pgcrypto;","");
   try{await db.exec(source)}catch(e){throw new Error(file+" : "+e.message,{cause:e})}
  }
- await db.exec(await readFile(new URL("../supabase/drafts/church_office_multi_roles.sql",import.meta.url),"utf8"));
  await as("authenticated",account.system_admin,async()=>{
   for(const role of roles.filter(r=>r!=="system_admin"))await sql("select public.church_office_assign_staff($1,$2,$3,true)",[role+"@example.test",role,role]);
   await sql("insert into public.church_people(id,first_name,last_name) values($1,'Fictional','Person')",[id]);
