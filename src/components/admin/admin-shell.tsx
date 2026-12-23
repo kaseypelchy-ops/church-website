@@ -5,7 +5,7 @@ import {useState} from "react";
 import {workspaces} from "@/lib/church-office-workspaces";
 import {useChurchWorkspace,WorkspacePicker} from "@/components/admin/workspace-picker";
 import {useOfficeAccess} from "./use-office-access";
-import {canOpen,officeRoles} from "@/lib/church-office-access";
+import {canOpen,roleLabel} from "@/lib/church-office-access";
 import type {ReactNode} from "react";
 
 import {officeDestinations,officeCategories,officeVisible} from "@/lib/church-office-navigation";
@@ -17,7 +17,7 @@ export function AdminShell({children}:{children:ReactNode}){
  const [navSearch,setNavSearch]=useState("");
  const allowed=workspaces[workspacePreference.workspace].navigation as readonly string[];
  const needle=navSearch.trim().toLowerCase();
- const visibleRoutes=officeDestinations.filter(r=>canOpen(access,r.href)&&(allTools||officeVisible(r,allowed)||access?.role!=="system_admin")&&(!needle||(r.name+" "+r.description+" "+r.keywords).toLowerCase().includes(needle)));
+ const visibleRoutes=officeDestinations.filter(r=>canOpen(access,r.href)&&(allTools||officeVisible(r,allowed)||(access?.role!=="system_admin"||!!access.additional_roles?.length))&&(!needle||(r.name+" "+r.description+" "+r.keywords).toLowerCase().includes(needle)));
  const isGiving=pathname==="/admin/giving";
  const active=officeDestinations.find(r=>r.href===(pathname==="/admin/bulletins"?"/admin/sunday":pathname)||r.href!=="/admin"&&pathname.startsWith(r.href+"/"));
  const title=pathname==="/admin/bulletins"?"Sunday Publishing / Bulletin Editor":isGiving?"Giving & Donations":pathname.startsWith("/admin/households/")?"Household Profile":pathname.startsWith("/admin/people/")?"Person Profile":active?.name||"Church Office";
@@ -35,7 +35,7 @@ export function AdminShell({children}:{children:ReactNode}){
     </span>
     <span><strong>Church Office</strong><small>Salt &amp; Light Church</small></span>
    </Link>
-   {access&&<div className="church-backoffice-view"><small>{officeRoles[access.role]}</small><WorkspacePicker compact workspace={workspacePreference.workspace} onChange={workspacePreference.choose} saving={workspacePreference.saving}/>{workspacePreference.error&&<small role="alert">{workspacePreference.error}</small>}</div>}
+   {access&&<div className="church-backoffice-view"><small>{roleLabel(access)}</small><WorkspacePicker compact workspace={workspacePreference.workspace} onChange={workspacePreference.choose} saving={workspacePreference.saving}/>{workspacePreference.error&&<small role="alert">{workspacePreference.error}</small>}</div>}
    <label className="church-office-nav-search">Find a page<input type="search" placeholder="Search church tools…" value={navSearch} onChange={e=>setNavSearch(e.target.value)}/></label>
    <nav aria-label="Church Office navigation">
     {officeCategories.filter(category=>visibleRoutes.some(r=>r.category===category)).map(category=><div key={category} className="church-backoffice-nav-section">
