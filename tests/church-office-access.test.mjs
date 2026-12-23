@@ -122,3 +122,55 @@ test("access changes are recorded and immutable to office users",async()=>{
  });
  await as("authenticated",account.office_staff,async()=>assert.equal((await sql("select * from public.church_office_access_log")).length,0));
 });
+
+test("combined roles grant only their union, can remove secondary access and audit it",async()=>{
+ const {allowed}=loadTypeScript("src/lib/church-office-access.ts");
+ await as("authenticated",account.system_admin,async()=>{
+  await sql("select public.church_office_assign_staff_v2('hospitality@example.test','Hospitality and worship',array['hospitality','worship'],true)");
+  await assert.rejects(sql("select public.church_office_assign_staff('hospitality@example.test','No','hospitality',true)"));
+ });
+ await as("authenticated",account.hospitality,async()=>{
+  const a=(await sql("select * from public.church_office_access"))[0];
+  for(const p of ["hospitality","sunday","media","finance","admin","pastoral","people_read"]){
+   assert.equal((await sql("select office_private.has_permission($1) as ok",[p]))[0].ok,allowed(a,p));
+  }
+  assert.equal(allowed(a,"sunday"),true);assert.equal(allowed(a,"pastoral"),false);
+  assert.equal((await sql("select * from public.pastoral_care_notes")).length,0);
+  await assert.rejects(sql("select public.church_office_assign_staff_v2('hospitality@example.test','No',array['system_admin'],true)"));
+ });
+ await as("authenticated",account.system_admin,async()=>{
+  await sql("select public.church_office_assign_staff_v2('hospitality@example.test','Hospitality',array['hospitality'],true)");
+  const log=await sql("select * from public.church_office_access_log where target_id=$1",[account.hospitality]);
+  assert.ok(log.some(x=>x.previous_additional_roles?.includes("worship")&&x.new_additional_roles.length===0));
+  await assert.rejects(sql("select public.church_office_assign_staff_v2('hospitality@example.test','No',array['hospitality','hospitality'],true)"));
+  await assert.rejects(sql("select public.church_office_assign_staff_v2('hospitality@example.test','No',array['unknown'],true)"));
+  await assert.rejects(sql("select public.church_office_assign_staff_v2('hospitality@example.test','No',array[]::text[],true)"));
+  await assert.rejects(sql("select public.church_office_assign_staff_v2('system_admin@example.test','No',array['pastor'],true)"));
+ });
+ await as("authenticated",account.hospitality,async()=>{
+  assert.equal((await sql("select office_private.has_permission('sunday') as ok"))[0].ok,false);
+ });
+});
+test("secondary pastoral roles explicitly grant and revoke confidential access",async()=>{
+ await as("authenticated",account.system_admin,async()=>{
+  await sql("select public.church_office_assign_staff_v2('office_staff@example.test','Office and care',array['office_staff','caregiver'],true)");
+ });
+ await as("authenticated",account.office_staff,async()=>{
+  assert.equal((await sql("select pastoral_private.care_role() as role"))[0].role,"caregiver");
+  assert.equal((await sql("select * from public.pastoral_care_notes")).length,0);
+ });
+ await as("authenticated",account.system_admin,async()=>{
+  await sql("select public.church_office_assign_staff_v2('office_staff@example.test','Office and pastor',array['office_staff','caregiver','pastor'],true)");
+ });
+ await as("authenticated",account.office_staff,async()=>{
+  assert.equal((await sql("select pastoral_private.care_role() as role"))[0].role,"pastor");
+  assert.equal((await sql("select * from public.pastoral_care_notes")).length,1);
+ });
+ await as("authenticated",account.system_admin,async()=>{
+  await sql("select public.church_office_assign_staff_v2('office_staff@example.test','Office staff',array['office_staff'],true)");
+ });
+ await as("authenticated",account.office_staff,async()=>{
+  assert.equal((await sql("select pastoral_private.care_role() as role"))[0].role,null);
+  assert.equal((await sql("select * from public.pastoral_care_notes")).length,0);
+ });
+});

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { publicApiUrl, publicHeaders, supabaseConfigured } from "@/lib/church-events";
 
-import {allowed,routePermission,validOfficeRole,type OfficeAccess} from "@/lib/church-office-access";
+import {allowed,routePermission,validRoleList,rolesFor,type OfficeAccess} from "@/lib/church-office-access";
 
 export const ACCESS_COOKIE = "salt_event_access";
 
@@ -27,12 +27,12 @@ export async function officeSession(request: NextRequest): Promise<{token:string
     if(!user.id)return null;
     const base=publicApiUrl("/rest/v1/church_office_access");
     if(!base)return null;
-    const url=new URL(base);url.searchParams.set("select","user_id,display_name,role,active,pastoral_test_access");url.searchParams.set("user_id","eq."+user.id);url.searchParams.set("limit","1");
+    const url=new URL(base);url.searchParams.set("select","user_id,display_name,role,additional_roles,active,pastoral_test_access");url.searchParams.set("user_id","eq."+user.id);url.searchParams.set("limit","1");
     const res=await fetch(url,{headers:publicHeaders(token),cache:"no-store",signal:AbortSignal.timeout(10000)});
     if(!res.ok)return null;
     const rows=await res.json() as OfficeAccess[];
     const access=rows[0];
-    return access?.user_id===user.id&&access.active===true&&validOfficeRole(access.role)?{token,access}:null;
+    return access?.user_id===user.id&&access.active===true&&validRoleList(rolesFor(access))?{token,access}:null;
   }catch{return null;}
 }
 export async function authorizedToken(request:NextRequest):Promise<string|null>{

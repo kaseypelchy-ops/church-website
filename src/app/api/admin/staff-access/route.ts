@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import {officeSession,sameOrigin} from "@/lib/event-admin";
-import {allowed,validOfficeRole} from "@/lib/church-office-access";
+import {allowed,validRoleList} from "@/lib/church-office-access";
 import {publicApiUrl,publicHeaders} from "@/lib/church-events";
 const headers={"Cache-Control":"private, no-store"};
 const fail=(error:string,status:number)=>NextResponse.json({error},{status,headers});
@@ -27,7 +27,7 @@ export async function GET(req:NextRequest){
   try{const res=await fetch(url,{headers:publicHeaders(session.token),cache:"no-store",signal:AbortSignal.timeout(12000)});if(!res.ok)return fail("Access history unavailable.",503);return NextResponse.json(await res.json(),{headers});}
   catch{return fail("Access history unavailable.",503);}
  }
- return rpc(session.token,"church_office_list_staff",{});
+ return rpc(session.token,"church_office_list_staff_v2",{});
 }
 export async function POST(req:NextRequest){
  if(!sameOrigin(req))return fail("Invalid origin.",403);
@@ -40,7 +40,7 @@ export async function POST(req:NextRequest){
   if(typeof value.user_id!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.user_id))return fail("Invalid account.",400);
   return rpc(session.token,"church_office_revoke_test_access",{target:value.user_id});
  }
- const {email,display_name,role,active}=value;
- if(typeof email!=="string"||email.length>320||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof display_name!=="string"||!display_name.trim()||display_name.length>120||!validOfficeRole(role)||typeof active!=="boolean")return fail("Check account email, name and role.",400);
- return rpc(session.token,"church_office_assign_staff",{account_email:email.trim(),staff_name:display_name.trim(),staff_role:role,staff_active:active});
+ const {email,display_name,roles,active}=value;
+ if(typeof email!=="string"||email.length>320||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||typeof display_name!=="string"||!display_name.trim()||display_name.length>120||!validRoleList(roles)||typeof active!=="boolean")return fail("Check account email, name and roles.",400);
+ return rpc(session.token,"church_office_assign_staff_v2",{account_email:email.trim(),staff_name:display_name.trim(),staff_roles:roles,staff_active:active});
 }

@@ -1,10 +1,11 @@
 import {NextRequest} from "next/server";
+import {allowed} from "@/lib/church-office-access";
 import {officeSession} from "@/lib/event-admin";
 import {publicApiUrl,publicHeaders} from "@/lib/church-events";
 export type FinanceRole="finance_admin"|"treasurer"|"finance_viewer";
 export async function financeSession(req:NextRequest):Promise<{token:string;role:FinanceRole}|null>{
  const session=await officeSession(req);
- if(!session||session.access.role!=="finance")return null;
+ if(!session||!allowed(session.access,"finance"))return null;
  const {token,access}=session;
  try{
   const base=publicApiUrl("/rest/v1/giving_finance_users");
