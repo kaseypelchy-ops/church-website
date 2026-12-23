@@ -1,0 +1,53 @@
+/* Compact, grouped Church Office navigation. Keep the existing brand and page layouts. */
+.church-backoffice-shell{grid-template-columns:238px minmax(0,1fr)}
+.church-backoffice-sidebar{padding:16px 12px;gap:12px;min-height:100dvh;max-height:100dvh}
+.church-backoffice-brand-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.church-backoffice-brand{gap:10px;padding:0 7px 14px;width:100%}
+.church-backoffice-brandmark{width:42px;height:42px;padding:2px}
+.church-backoffice-brand strong{font-size:15px}
+.church-backoffice-brand small{font-size:11px}
+.church-backoffice-menu{display:flex;flex-direction:column;gap:12px;flex:1;min-width:0}
+.church-backoffice-menu .church-backoffice-view{padding:0 6px 8px;border-bottom:1px solid rgba(255,255,255,.13)}
+.church-backoffice-menu .church-backoffice-view>small{margin:0 0 9px;color:#dfebdf;line-height:1.45;overflow-wrap:anywhere;font-size:11px}
+.church-backoffice-menu .church-workspace-picker{gap:5px}
+.church-backoffice-menu .church-workspace-picker select{min-height:34px;padding:6px 8px;font-size:12px}
+.church-office-nav-search{gap:5px;margin:0 6px}
+.church-office-nav-search input{min-height:37px;padding:7px 10px;border-color:rgba(255,255,255,.23);background:#294a3e;color:#fff;font-size:12px}
+.church-office-nav-search input::placeholder{color:#baccc1}
+.church-office-nav-search .office-search-label{font-size:11px;color:#c6d8cb}
+.church-backoffice-sidebar nav{display:grid;gap:7px;overflow:visible;margin:0;padding:0}
+.church-backoffice-nav-section{display:block;min-width:0}
+.church-backoffice-nav-label{padding:5px 10px;margin:0;text-transform:none;letter-spacing:0;font-weight:650;font-size:12px}
+.church-backoffice-nav-group{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:35px;text-align:left;gap:8px;color:#dae8dc;background:transparent;border:0;border-radius:6px;padding:7px 9px;font:650 12px/1.4 var(--font-sans),Arial,sans-serif;cursor:pointer}
+.church-backoffice-nav-group:hover{background:#294c3e}
+.office-nav-chevron{width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);margin-right:4px}
+.church-backoffice-nav-group[aria-expanded="true"] .office-nav-chevron{transform:rotate(45deg)}
+.church-backoffice-nav-links:not([hidden]){display:grid;gap:2px;padding-left:4px;margin:2px 0}
+.church-backoffice-nav-links[hidden]{display:none}
+.church-backoffice-sidebar .church-backoffice-nav-link{min-height:35px;padding:7px 10px;font-size:12px;line-height:1.4;white-space:normal;border-radius:5px;color:#e9f0e9}
+.church-backoffice-sidebar .church-backoffice-nav-link.is-current{background:#365a48;color:#fff;box-shadow:inset 3px 0 #d9bd7d;font-weight:700}
+.church-backoffice-sidebar .church-backoffice-nav-link:hover{background:#2e5043}
+.church-backoffice-all-tools{margin:0 5px;padding:8px 10px;font-size:11px;min-height:35px}
+.church-backoffice-sidebar-footer{padding:12px 9px 3px;margin-top:auto;font-size:11px}
+.church-backoffice-mobile-toggle{display:none}
+.church-backoffice-topbar{min-height:58px;padding-top:11px;padding-bottom:11px}
+.church-backoffice-content{padding-top:24px}
+@media(max-width:1100px) and (min-width:821px){.church-backoffice-shell{grid-template-columns:214px minmax(0,1fr)}}
+@media(max-width:820px){
+ .church-backoffice-shell{display:block}
+ .church-backoffice-sidebar{min-height:0;max-height:none;padding:12px 15px;gap:8px;position:static}
+ .church-backoffice-brand-row{width:100%}
+ .church-backoffice-brand{padding:0;border:0;width:auto}
+ .church-backoffice-menu{display:none}
+ .church-backoffice-menu.is-open{display:flex;gap:10px;padding:12px 0 4px;border-top:1px solid rgba(255,255,255,.16)}
+ .church-backoffice-mobile-toggle{display:flex;align-items:center;gap:8px;min-height:40px;color:#f1f7f1;background:#284c3f;border:1px solid rgba(255,255,255,.24);border-radius:6px;padding:7px 11px;white-space:nowrap;font:650 13px/1.4 var(--font-sans),Arial,sans-serif}
+ .church-backoffice-menu .church-backoffice-view{margin:0;padding:0 5px 10px}
+ .church-backoffice-menu .church-office-nav-search{width:auto;max-width:none;margin:0 5px}
+ .church-backoffice-menu nav{display:grid;gap:5px}
+ .church-backoffice-menu .church-backoffice-nav-group,.church-backoffice-menu .church-backoffice-nav-link{min-height:42px}
+ .church-backoffice-menu .church-backoffice-sidebar-footer{display:block;margin:0}
+ .church-backoffice-menu .church-backoffice-all-tools{margin:0 5px}
+ .church-backoffice-topbar{min-height:48px;padding:9px 15px}
+ .church-backoffice-content{padding-top:18px}
+}
+@media print{.church-backoffice-mobile-toggle{display:none!important}}
