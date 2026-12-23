@@ -8,7 +8,7 @@ import {workspaces} from "@/lib/church-office-workspaces";
 import {officeDestinations,officeVisible} from "@/lib/church-office-navigation";
 import {ChurchTaskCenter} from "@/components/admin/church-task-center";
 import {useOfficeAccess} from "./use-office-access";
-import {canOpen,officeRoles} from "@/lib/church-office-access";
+import {canOpen,roleLabel} from "@/lib/church-office-access";
 import {useChurchWorkspace,WorkspacePicker} from "@/components/admin/workspace-picker";
 
 type Overview={upcomingEvents:number;activeRegistrations:number;newInquiries:number;openVolunteers:number;upcoming:{id:string;title:string;starts_at:string;location:string}[]};
@@ -87,7 +87,7 @@ export function AdminOverview(){
  const published=recentBulletins.filter(b=>b.status==="published");
  const pastCount=recentBulletins.filter(b=>today&&b.sunday_date<today).length;
  const search=toolSearch.trim().toLowerCase();
- const allowedPages=officeDestinations.filter(d=>canOpen(access,d.href)&&(access?.role!=="system_admin"||(activeWorkspace.navigation as readonly string[]).includes(d.href))).map(d=>d.href);
+ const allowedPages=officeDestinations.filter(d=>canOpen(access,d.href)&&((access?.role!=="system_admin"||!!access.additional_roles?.length)||(activeWorkspace.navigation as readonly string[]).includes(d.href))).map(d=>d.href);
  const visibleGroups=groups.map(group=>({...group,tools:group.tools.filter(tool=>canOpen(access,tool.href)&&officeVisible(officeDestinations.find(d=>d.href===tool.href)??{name:tool.name,href:tool.href,category:"",description:"",keywords:""},allowedPages)&&(!search||[tool.name,tool.description,tool.keywords].join(" ").toLowerCase().includes(search)))})).filter(group=>group.tools.length);
 
  const allQuickActions=[
@@ -143,7 +143,7 @@ export function AdminOverview(){
    </aside>
    <div className="church-office-main">
     <header className="church-office-topbar" id="office-overview">
-     <div><p className="church-office-kicker">SALT &amp; LIGHT · PRIVATE STAFF DASHBOARD</p><h1>{access?officeRoles[access.role]:"Church Office"}</h1>
+     <div><p className="church-office-kicker">SALT &amp; LIGHT · PRIVATE STAFF DASHBOARD</p><h1>{access?roleLabel(access):"Church Office"}</h1>
       <p>{activeWorkspace.intro}</p></div>
      <div className="church-office-top-actions">
       <button type="button" disabled={busy} onClick={reload}>{busy?"Refreshing…":"Refresh data"}</button>
