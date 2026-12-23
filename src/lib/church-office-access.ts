@@ -2,7 +2,7 @@ export const officeRoles={
  system_admin:"System administrator",pastor:"Pastor",caregiver:"Care team",office_staff:"Office staff",ministry_lead:"Ministry lead",hospitality:"Hospitality",worship:"Worship",finance:"Finance",
 } as const;
 export type OfficeRole=keyof typeof officeRoles;
-export type OfficeAccess={user_id:string;display_name:string;role:OfficeRole;active:boolean;pastoral_test_access:boolean};
+export type OfficeAccess={user_id:string;display_name:string;role:OfficeRole;additional_roles?:OfficeRole[];active:boolean;pastoral_test_access:boolean};
 export type StaffAccess=OfficeAccess&{email:string};
 export type Permission="office"|"admin"|"finance"|"pastoral"|"people_read"|"people_write"|"events"|"registration_read"|"inquiries"|"communications"|"sunday"|"sermons"|"media"|"ministries"|"volunteers"|"clearances"|"hospitality"|"tasks";
 const ordinary:Permission[]=["people_read","people_write","events","registration_read","inquiries","communications","sunday","sermons","media","ministries","volunteers","clearances","hospitality","tasks"];
@@ -17,7 +17,10 @@ export const rolePermissions:Record<OfficeRole,readonly Permission[]>={
  finance:["finance"],
 };
 export function validOfficeRole(value:unknown):value is OfficeRole{return typeof value==="string"&&Object.hasOwn(officeRoles,value)}
-export function allowed(access:OfficeAccess|null,permission:Permission){return !!access?.active&&(permission==="office"||rolePermissions[access.role].includes(permission)||permission==="pastoral"&&access.role==="system_admin"&&access.pastoral_test_access);}
+export function rolesFor(access:Pick<OfficeAccess,"role"|"additional_roles">):OfficeRole[]{return [access.role,...(access.additional_roles??[])];}
+export function validRoleList(value:unknown):value is OfficeRole[]{return Array.isArray(value)&&value.length>=1&&value.length<=8&&value.every(validOfficeRole)&&new Set(value).size===value.length;}
+export function roleLabel(access:OfficeAccess){return rolesFor(access).map(r=>officeRoles[r]).join(" · ");}
+export function allowed(access:OfficeAccess|null,permission:Permission){return !!access?.active&&validRoleList(rolesFor(access))&&(permission==="office"||rolesFor(access).some(role=>rolePermissions[role].includes(permission)||permission==="pastoral"&&role==="system_admin"&&access.pastoral_test_access));}
 export function routePermission(path:string,method:string):Permission|null{
  const segment=path.replace(/^\/api\/admin\//,"").split("/");
  switch(segment[0]){
